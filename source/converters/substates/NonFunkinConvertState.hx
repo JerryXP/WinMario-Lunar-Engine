@@ -8,33 +8,19 @@ import flixel.addons.display.FlxBackdrop;
 import flixel.addons.display.FlxGridOverlay;
 import mikolka.compatibility.VsliceOptions;
 
-import backend.Song;
-import backend.StageData;
-import states.editors.content.VSlice;
-import states.editors.content.FileDialogHandler;
-import states.editors.content.PsychJsonPrinter;
-
-import flash.net.FileFilter;
-import haxe.Json;
-import haxe.Exception;
-
 class NonFunkinConvertState extends MusicBeatState {
 	private var osuMania:FlxButton;
     private var stepMania:FlxButton;
 
 	private var exitButton:FlxButton;
-	private var okButton:FlxButton;
-
-	private var nvmButton:FlxButton;
-
-	var statusText:FlxText;
 
 	var bg:FlxSprite;
 	var cinematic:FlxSprite;
 
-	var warnOSUchart:FlxSprite;
+	//var warnOSUchart:FlxSprite;
 
     override public function create():Void {
+		FlxG.mouse.visible = true;
         super.create();
         
         bg = new FlxSprite().loadGraphic(Paths.image('converter/convertBG'));
@@ -54,12 +40,12 @@ class NonFunkinConvertState extends MusicBeatState {
 		cinematic.screenCenter();
         add(cinematic);
 
-        osuMania = new FlxButton(250, 280, "", convertOSUWarning);
+        /*osuMania = new FlxButton(250, 280, "", convertOSU);
         osuMania.loadGraphic(Paths.image('converter/converter_options_choose/osu_mania'));
         add(osuMania);
-        add(osuMania);
+        add(osuMania);*/
 
-		stepMania = new FlxButton(750, 280, "", convertSM);
+		stepMania = new FlxButton(500, 280, "", convertSM);
         stepMania.loadGraphic(Paths.image('converter/converter_options_choose/stepmania'));
         add(stepMania);
         add(stepMania);
@@ -71,7 +57,7 @@ class NonFunkinConvertState extends MusicBeatState {
         add(exitButton);
     }
 
-    function convertOSUWarning():Void {
+    /*function convertOSUWarning():Void {
 		// to prevent them accidently clicking it for no reason.
 		remove(osuMania);
 		remove(stepMania);
@@ -85,25 +71,26 @@ class NonFunkinConvertState extends MusicBeatState {
 
 		nvmButton = new FlxButton(650, 432, "Cancel", closeNo);
         add(nvmButton);
-	}
+	}*/
 
     function exit():Void {
 		MusicBeatState.switchState(new converters.substates.MenuState());
 	}
 
-    function convertOSU():Void {
-		MusicBeatState.switchState(new converters.substates.osu.MasterConverterState());
-    }
+    /*function convertOSU():Void {
+		MusicBeatState.switchState(new converters.substates.osu.WarningOSU());
+    }*/
 
-	function closeNo():Void {
+	/*function closeNo():Void {
 		// to prevent them accidently clicking it for no reason.
 		add(osuMania);
 		add(stepMania);
 
         remove(okButton);
         remove(infoCNEchart);
-    }
+    }*/
 
 	function convertSM():Void {
+		MusicBeatState.switchState(new converters.substates.stepmania.WarningSM());
     }
 }

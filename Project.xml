@@ -57,6 +57,7 @@
 	<!-- Adds support for Lunar's lua/HScript files-->
 	<define name="HSCRIPT_ALLOWED" if="desktop || mobile" />
 	<define name="LUA_ALLOWED" if="cpp" />
+
 	<define name="CUSTOM_CLASSES" unless="debug" />
 
 	<!-- Window Color haxeLib (Windows 11 Only)-->
@@ -76,7 +77,7 @@
 	<!-- <define name="BASE_GAME_FILES" unless="NO_BASEGAME_FILES" if="web"/> -->
 
 	<!-- Adds support for touchscreen devices (like mobiles)-->
-	<define name="TOUCH_CONTROLS_ALLOWED" if="mobile || web || debug" />
+	<define name="TOUCH_CONTROLS_ALLOWED" if="mobile || web || debug || switch" />
 
 	<!-- Do you want to support playing videos in your build?-->
 	<define name="VIDEOS_ALLOWED" if="desktop || mobile || web" unless="32bits || hl" />
@@ -84,12 +85,16 @@
 	<!-- Do we want to use ATSC compression?-->
 	<define name="ATSC_SUPPORT" unless="web"/>
 
+	<!-- Enables special crash handler in case you don't trust your players to report issues properly-->
+	<define name="FIREBASE_CRASH_HANDLER" if="mobile"  />
+
 	<!-- Displays a "Touch here to play" screen-->
 	<define name="TOUCH_HERE_TO_PLAY" if="TOUCH_CONTROLS_ALLOWED debug" />
 
 	<!-- Other stuff -->
 	<define name="ACHIEVEMENTS_ALLOWED" />
 	<define name="TRANSLATIONS_ALLOWED" unless="web" />
+	<define name="MODCHARTS_ALLOWED" if="desktop" />
 
 	<!-- Allows the game to display a loading screen when loading songs-->
 	<define name="SHOW_LOADING_SCREEN" />
@@ -159,6 +164,20 @@
 
 	<classpath name="source" />
 	<java if="android" path="source/external/android/java" />
+
+	<classpath name="source/flux/vendor/moonchart/src" if="MOONCHART_ALLOWED" /> <!-- Moonchart (paquete moonchart) -->
+
+	<!-- FunkinModchart (paquete modchart): lo mismo que hace su haxelib (include.xml y extraParams.hxml) -->
+	<section if="MODCHARTS_ALLOWED">
+		<haxedef name="FM_ENGINE" value="PSLICE" />
+		<haxedef name="FM_ENGINE_VERSION" value="1.0" />
+		<classpath name="source/flux/vendor/funkinmodchart" />
+		<haxeflag name="--macro" value="modchart.backend.macros.Macro.includeFiles()" />
+		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.buildFlxCamera())', 'flixel.FlxCamera')" />
+		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.buildFlxDrawTrianglesItem())', 'flixel.graphics.tile.FlxDrawTrianglesItem')" />
+		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.addModchartStorage())', 'flixel.FlxBasic')" />
+		<assets path="source/flux/vendor/funkinmodchart/assets/modchart" rename="modchart" embed="true" />
+	</section>
 
 	<!-- __________________________ Game Assets & Etc. __________________________ -->
 
@@ -261,6 +280,9 @@
 	stuff needed-->
 	<haxelib name="linc_luajit" if="LUA_ALLOWED" />
 	<haxelib name="hscript-iris" if="HSCRIPT_ALLOWED" version="1.1.3" />
+	<haxelib name="nxscript" if="NXSCRIPT_ALLOWED" version="0.5.8"/>
+	<haxelib name="hscript" if="RULESCRIPT_ALLOWED" version="2.6.0"/> <!-- RuleScript 0.2.0 NO compila con hscript 2.7+ -->
+	<haxelib name="rulescript" if="RULESCRIPT_ALLOWED" version="0.2.0"/>
 	<haxelib name="hscript-improved" if="HSCRIPT_ALLOWED CUSTOM_CLASSES" unless="debug" />
 	<section if="VIDEOS_ALLOWED" unless="web">
 		<haxelib name="hxvlc" />
@@ -381,7 +403,7 @@
 	<haxedef name="message.reporting" value="pretty" />
 
 	<!-- Do whatever you want I'm tired uninstall and install everytime -->
-	<certificate path="key.keystore" password="pslice" alias="pslice" alias-password="pslice"
+	<certificate path="key.keystore" password="lunar" alias="lunar" alias-password="lunar"
 		if="android" unless="debug" />
 
 	<!--Macro

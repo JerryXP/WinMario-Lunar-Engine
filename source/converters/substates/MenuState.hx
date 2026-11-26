@@ -109,19 +109,8 @@ class MenuState extends MusicBeatState {
 		#end
     }
 
-	// I can't do this by myself I just couldn't
 	function notFunkinMenu():Void {
-		remove(non_funkin);
-		remove(nightmare_vision);
-		remove(codename_engine);
-		remove(vslice_funkin);
-
-		infoNonFunkin = new FlxSprite().loadGraphic(Paths.image('converter/pop-up/non_funkin_help_wanted'));
-        infoNonFunkin.screenCenter();
-        add(infoNonFunkin);
-
-        okButton = new FlxButton(630, 385, "OK", closeTheTab);
-        add(okButton);
+		MusicBeatState.switchState(new NonFunkinConvertState());
 	}
 
     function exit():Void {
