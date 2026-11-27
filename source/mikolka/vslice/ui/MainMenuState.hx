@@ -327,7 +327,7 @@ class MainMenuState extends MusicBeatState
 				'temuless engune',
 				'Play B-Sides on FPS+\n(who is still using FPS+?)',
 				'Modding on V-Slice is BS.\n(How on hell did they do it without problems?)',
-				'Modding on CNE is ok.\n(but there is no Lua Supprt)',
+				'Modding on CNE is ok.\n(but there is no Lua Support)',
 				'Thank god we don\'t have to make\nour Mods on Sourced like Kade.',
 				'Suponji Bobu',
 				'Nightmare has a Vision?',
