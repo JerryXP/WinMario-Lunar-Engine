@@ -94,7 +94,6 @@
 	<!-- Other stuff -->
 	<define name="ACHIEVEMENTS_ALLOWED" />
 	<define name="TRANSLATIONS_ALLOWED" unless="web" />
-	<define name="MODCHARTS_ALLOWED" if="desktop" />
 
 	<!-- Allows the game to display a loading screen when loading songs-->
 	<define name="SHOW_LOADING_SCREEN" />
@@ -164,20 +163,6 @@
 
 	<classpath name="source" />
 	<java if="android" path="source/external/android/java" />
-
-	<classpath name="source/flux/vendor/moonchart/src" if="MOONCHART_ALLOWED" /> <!-- Moonchart (paquete moonchart) -->
-
-	<!-- FunkinModchart (paquete modchart): lo mismo que hace su haxelib (include.xml y extraParams.hxml) -->
-	<section if="MODCHARTS_ALLOWED">
-		<haxedef name="FM_ENGINE" value="PSLICE" />
-		<haxedef name="FM_ENGINE_VERSION" value="1.0" />
-		<classpath name="source/flux/vendor/funkinmodchart" />
-		<haxeflag name="--macro" value="modchart.backend.macros.Macro.includeFiles()" />
-		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.buildFlxCamera())', 'flixel.FlxCamera')" />
-		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.buildFlxDrawTrianglesItem())', 'flixel.graphics.tile.FlxDrawTrianglesItem')" />
-		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.addModchartStorage())', 'flixel.FlxBasic')" />
-		<assets path="source/flux/vendor/funkinmodchart/assets/modchart" rename="modchart" embed="true" />
-	</section>
 
 	<!-- __________________________ Game Assets & Etc. __________________________ -->
 
