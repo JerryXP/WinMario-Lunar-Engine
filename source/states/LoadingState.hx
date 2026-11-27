@@ -303,7 +303,7 @@ class LoadingState extends MusicBeatState
 				else
 					stateChangeDelay = Math.max(0, stateChangeDelay - elapsed);
 			}
-			intendedPercent = loaded / loadMax;
+			intendedPercent = (loadMax > 0) ? (loaded / loadMax) : 1.0;
 		}
 
 		if (curPercent != intendedPercent)
@@ -822,8 +822,10 @@ class LoadingState extends MusicBeatState
 		{
 				if (mutex != null)
 				{
-					trace("Mutex already made! Cancelling this request!");
-					return;
+   					mutex.acquire();
+    				loaded++;
+    				trace('$loaded/$loadMax assets loaded');
+    				mutex.release();
 				}
 				mutex = new Mutex();
 				trace("Made mutex");
@@ -885,12 +887,16 @@ class LoadingState extends MusicBeatState
 				});
 		}
 
-			inline private static function preloadCharacter(char:String, ?prefixVocals:String)
+		inline private static function preloadCharacter(char:String, ?prefixVocals:String)
 		{
 				try
 				{
+					// In preloadCharacter():
 					var path:String = Paths.getPath('characters/$char.json', TEXT);
-					var character:Dynamic = Json.parse(NativeFileSystem.getContent(path));
+					var rawJson:String = NativeFileSystem.exists(path) ? NativeFileSystem.getContent(path) : OpenFlAssets.getText(path);
+					if (rawJson == null) return;
+					var character:Dynamic = Json.parse(rawJson);
+
 
 					var isAnimateAtlas:Bool = false;
 					var img:String = character.image;

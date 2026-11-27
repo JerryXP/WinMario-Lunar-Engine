@@ -974,10 +974,14 @@ class PlayState extends MusicBeatState
 
 		#if TOUCH_CONTROLS_ALLOWED
 		addHitbox();
-		hitbox.visible = true;
-		hitbox.onButtonDown.add(onHintPress);
-		hitbox.onButtonUp.add(onHintRelease);
+		if (hitbox != null)
+		{
+			hitbox.visible = true;
+			hitbox.onButtonDown.add(onHintPress);
+			hitbox.onButtonUp.add(onHintRelease);
+		}
 		#end
+
 
 		startCallback();
 		RecalculateRating(false, false);
@@ -3638,8 +3642,10 @@ public var transitioning = false;
 public function endSong()
 {
 	#if TOUCH_CONTROLS_ALLOWED
-	hitbox.visible = #if !android touchPad.visible = #end false;
+	if (hitbox != null) hitbox.visible = false;
+	if (touchPad != null) touchPad.visible = false;
 	#end
+
 	// Should kill you if you tried to cheat
 	if (!startingSong)
 	{
@@ -4302,15 +4308,15 @@ private function keyPressed(key:Int)
 	if (cpuControlled || paused || inCutscene || key < 0 || key >= playerStrums.length || !generatedMusic || endingSong || boyfriend.stunned)
 		return;
 
-	#if MOBILE_CONTROLS_ALLOWED
-	if (touchPad?.buttonP.justPressed)
+	#if TOUCH_CONTROLS_ALLOWED
+	if (touchPad?.buttonP?.justPressed == true)
 		return;
 	#end
 
 	// Key Viewer
-		if(keyViewer != null) {
-			keyViewer.keyPressed(key);
-		}
+	if(keyViewer != null) {
+		keyViewer.keyPressed(key);
+	}
 
 	var ret:Dynamic = callOnScripts('onKeyPressPre', [key]);
 	if (ret == LuaUtils.Function_Stop)
@@ -4438,7 +4444,8 @@ public static function getKeyFromEvent(arr:Array<String>, key:FlxKey):Int
 #if TOUCH_CONTROLS_ALLOWED
 private function onHintPress(button:TouchButton):Void
 {
-	var buttonCode:Int = (button.IDs[0].toString().startsWith('HITBOX')) ? button.IDs[1] : button.IDs[0];
+	if (button == null || button.IDs == null || button.IDs.length == 0) return;
+	var buttonCode:Int = (button.IDs[0].toString().startsWith('HITBOX') && button.IDs.length > 1) ? button.IDs[1] : button.IDs[0];
 	callOnScripts('onHintPressPre', [buttonCode]);
 	if (button.justPressed)
 		keyPressed(buttonCode);
@@ -4447,7 +4454,8 @@ private function onHintPress(button:TouchButton):Void
 
 private function onHintRelease(button:TouchButton):Void
 {
-	var buttonCode:Int = (button.IDs[0].toString().startsWith('HITBOX')) ? button.IDs[1] : button.IDs[0];
+	if (button == null || button.IDs == null || button.IDs.length == 0) return;
+	var buttonCode:Int = (button.IDs[0].toString().startsWith('HITBOX') && button.IDs.length > 1) ? button.IDs[1] : button.IDs[0];
 	callOnScripts('onHintReleasePre', [buttonCode]);
 	if (buttonCode > -1)
 		keyReleased(buttonCode);
