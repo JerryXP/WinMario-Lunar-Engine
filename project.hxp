@@ -646,7 +646,7 @@ class Project extends HXProject
 			}
 		}
 
-		addHaxelib("flixel-animate");
+		// addHaxelib("flixel-animate");
 
 		config.set("mac.category_type", "public.app-category.music-games");
 
