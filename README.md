@@ -28,7 +28,7 @@ You are allowed to use my Engine but if you use it to make a modified version or
 > 3. Do not claim you made this Engine. Because that's plagiarism and it's illegal. (Yes. Seriously.)
 
 > [!WARNING]
-**Number 1:** You may take several codes from this engine but some are mine and some are not mine. So be careful when you are trying to use it. <br><br>
+**Number 1:** You may take several codes from this engine but some are mine and some (or several) are not mine. So be careful when you are trying to use it. <br><br>
 > **Number 2:** Yes, Lunar Engine currently supports [Psych](https://github.com/ShadowMario/FNF-PsychEngine) and [P-Slice](https://github.com/Psych-Slice/P-Slice) Mods but always remember the “`scripts`” folder is now separated. So that's why I want you to check inside the “`scripts`” folder to check if there are Lua or Haxe codes inside. If the code file type is `.lua`, please put it under the “`luaScript`” folder because that's a Lua Code, but if it's `.hx` put it under “`haxeScript`” folder because that's Haxe Code. But again... “`scripts`” folder will NOT WORK. <br><br>
 > **Number 3:** While you use the Converters, it can get the information wrong so... always check if it's correct or not. :)))))<br><br>
 > **Number 4:** For Languages file,  same thing for the different file system between `scripts`, Languages has its own File. please put it under the `languages` folder which is outside of the `data` folder. Otherwise it will not load the Languages File. (_more language text data will come soon if I feel like it_)
