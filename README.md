@@ -108,10 +108,10 @@ Your Computer needs to be 64-Bit<br>
 > [!IMPORTANT]
 I will just use this as Help Wanted because I don't know how to implement them (_cause I suck at coding and I don't know what am I supposed to do. I use Psych Ward and P-Slice Discord Server but nobody is responding to me._) <br><br>
 > Things to add:
-> - Add StepMania and osu!Mania Chart Converters (for Non-Funkin Category)
-> - Modchart Editor
+> - ~~Add StepMania and osu!Mania Chart Converters (for Non-Funkin Category)~~ (☑️Successful but only StepMania made it through.)
+> - ~~Modchart Editor~~ (❌Scrapped because Can't Implemented.)
 > - MultiKey Support
 > - Custom/Scripted States or Classes (like Codename Engines)
-> - Add V-Slice Mod Support
-> - Fix the Soundtrack State Crashes when you are trying to access Erect Remixes
-> - Add a Custom Username String instead of using Systems
+> - ~~Add V-Slice Mod Support~~ (❌Scrapped because it's Impossible)
+> - ~~Fix the Soundtrack State Crashes when you are trying to access Erect Remixes~~ (✅Successful!)
+> - ~~Add a Custom Username String instead of using Systems~~ (❌Scrapped because no reason.)
