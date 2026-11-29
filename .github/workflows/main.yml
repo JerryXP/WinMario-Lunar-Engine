@@ -13,7 +13,7 @@ jobs:
     with:
       os: ubuntu-24.04
       setupScript: sh ./setup/unix.sh
-      CACHE_NAME: LunarEngine.1.0.desktop-cache
+      CACHE_NAME: LunarEngine.1.5.desktop-cache
 
   BuildMacos:
     name: macOS (${{ matrix.archName }})
@@ -36,7 +36,7 @@ jobs:
       buildArgs: ${{ matrix.buildArgs }}
       exportPath: macos
       cachePath: ${{ matrix.cachePath }}
-      cacheLibrariesPath: LunarEngine.1.0.desktop-cache
+      cacheLibrariesPath: LunarEngine.1.5.desktop-cache
       artifactName: ${{ matrix.artifactName }}
       artifactPath: export/release/macos/bin/*
 
@@ -52,7 +52,7 @@ jobs:
             buildArgs: "windows -final"
             exportPath: windows
             artifactName: LunarEngine-windows
-            cacheLibrariesPath: LunarEngine.1.0.desktop-cache
+            cacheLibrariesPath: LunarEngine.1.5.desktop-cache
             cachePath: LunarEngine.build-windows
             artifactPath: export\release\windows\bin\*
           - name: Linux
@@ -61,7 +61,7 @@ jobs:
             exportPath: linux
             artifactName: LunarEngine-linux
             cachePath: LunarEngine.build-linux
-            cacheLibrariesPath: LunarEngine.1.0.desktop-cache
+            cacheLibrariesPath: LunarEngine.1.5.desktop-cache
             artifactPath: export/release/linux/bin/*
 
     uses: ./.github/workflows/build.yml
