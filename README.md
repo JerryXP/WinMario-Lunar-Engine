@@ -39,7 +39,7 @@ And yes... I really hope I can find someone to help me with the Mobile builds (_
 
 > [!TIP]
 _Need to know how to access the other builds? You got it!_<br><br>
-**To access the Legacy/Older builds:** If it's Lunar Engine then look through the Release Tags to look for it. But if it's before it was named “_Lunar Engine_” (which is _WinEngine_) go to the Gamebanana page to download the older versions (by clicking Archived Files). For Source Code, it's either through Gamebanana or GitHub branches (legacy or legacy-alpha)<br><br>
+**To access the Legacy/Older builds:** If it's Lunar Engine then look through the Release Tags to look for it. But if it's before it was named “_Lunar Engine_” (which is _WinEngine_) go to the Gamebanana page to download the older versions (by clicking Archived Files). For Source Code, it's either look through Gamebanana or GitHub branches (legacy or legacy-alpha)<br><br>
 **To access Beta or Dev builds:** You need to have a GitHub account because all you need to do is go to Actions Tab, select the latest Development Version and scroll down to Artifacts and download the latest development version!<br><br>
 > I've finally add new Haxe Script File types! `.hscript`, `.hxc`, & `.hxs`!
 
