@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="chart.png">
+	<!-- Created using the Spritesheet and XML generator -->
+	<!-- https://uncertainprod.github.io/FNF-Spritesheet-XML-generator-Web -->
+	<SubTexture name="selected0000" x="0" y="211" width="983" height="211" frameX="1" frameY="2" frameWidth="980" frameHeight="207"/>
+	<SubTexture name="idle0000" x="0" y="0" width="983" height="211" frameX="1" frameY="2" frameWidth="980" frameHeight="207"/>
+</TextureAtlas>

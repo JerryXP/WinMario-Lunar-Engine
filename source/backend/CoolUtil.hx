@@ -216,7 +216,7 @@ public static function checkForUpdates(url:String = null):String {
 	inline public static function getSavePath():String {
 		final company:String = FlxG.stage.application.meta.get('company');
 		// #if (flixel < "5.0.0") return company; #else
-		return '${company}/${flixel.util.FlxSave.validate("PsychEngine")}'; //! hardcoding for backwards compatibility
+		return '${company}/${flixel.util.FlxSave.validate("LunarEngine")}'; //! hardcoding for backwards compatibility
 		// #end
 	}
 

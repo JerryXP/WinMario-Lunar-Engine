@@ -1,0 +1,3 @@
+Bumps the funny sustains (even if it's toggled off)
+Value 1: Force (default is 4)
+Value 2: if 'set', sets the value instead of adding
