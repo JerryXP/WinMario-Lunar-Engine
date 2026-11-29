@@ -25,8 +25,7 @@ Lunar Engine is a Forked Engine of [P-Slice](https://github.com/Psych-Slice/P-Sl
 You are allowed to use my Engine but if you use it to make a modified version or use it as a Non-Sourced, please credit me. But there is rules: <br>
 > 1. You're not allowed to use my engine for Spamming Track Mod. Yes. Like Dead Serious... please don't. I do not want my engine to be popular because of the Spamming Track Mod you made. (_sorry and not sorry Dave & Bambi (+alikes) people_). <br>
 > 2. Do not use my Engine to program Malware or something Malicious. <br>
-> 3. Please do not use my Engine to train AI. Seriously. Please don't. If you do, then I will request it to take it down. If refused, I will force it to take it down. <br>
-> 4. Do not claim you made this Engine. Because that's plagiarism and it's illegal. (Yes. Seriously.)
+> 3. Do not claim you made this Engine. Because that's plagiarism and it's illegal. (Yes. Seriously.)
 
 > [!WARNING]
 **Number 1:** You may take several codes from this engine but some are mine and some are not mine. So be careful when you are trying to use it. <br><br>
