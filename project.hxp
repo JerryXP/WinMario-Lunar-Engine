@@ -573,7 +573,8 @@ class Project extends HXProject
 		}
 
 		addAssetPath("assets/atsc_shared", "assets/shared");
-
+		addAssetPath("assets/songs");
+		
 		if (BASE_GAME_FILES.isEnabled())
 		{
 			if (isWeb())
