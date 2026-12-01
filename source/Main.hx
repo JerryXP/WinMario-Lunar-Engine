@@ -332,8 +332,11 @@ class Main extends Sprite
 				msgInfo += '${newPos.lineNumber}:';
 			}
 			msgInfo += ' $x';
-			if (PlayState.instance != null)
+			// in a song it goes to the song's debug text, outside of it (menus) to the state scripts' text
+			if (PlayState.instance != null && FlxG.state == PlayState.instance)
 				PlayState.instance.addTextToDebug('WARNING: $msgInfo', FlxColor.YELLOW);
+			else
+				psychlua.StateScripts.print('WARNING: $msgInfo', FlxColor.YELLOW);
 		}
 		Iris.error = function(x, ?pos:haxe.PosInfos)
 		{
@@ -354,8 +357,10 @@ class Main extends Sprite
 				msgInfo += '${newPos.lineNumber}:';
 			}
 			msgInfo += ' $x';
-			if (PlayState.instance != null)
+			if (PlayState.instance != null && FlxG.state == PlayState.instance)
 				PlayState.instance.addTextToDebug('ERROR: $msgInfo', FlxColor.RED);
+			else
+				psychlua.StateScripts.print('ERROR: $msgInfo', FlxColor.RED);
 		}
 		Iris.fatal = function(x, ?pos:haxe.PosInfos)
 		{
@@ -376,8 +381,10 @@ class Main extends Sprite
 				msgInfo += '${newPos.lineNumber}:';
 			}
 			msgInfo += ' $x';
-			if (PlayState.instance != null)
+			if (PlayState.instance != null && FlxG.state == PlayState.instance)
 				PlayState.instance.addTextToDebug('FATAL: $msgInfo', 0xFFBB0000);
+			else
+				psychlua.StateScripts.print('FATAL: $msgInfo', 0xFFBB0000);
 		}
 		#end
 
@@ -402,6 +409,9 @@ class Main extends Sprite
 		gameObject._customSoundTray = mikolka.vslice.components.FunkinSoundTray;
 
 		addChild(gameObject);
+
+		// HScript files in "haxeScript/states/" folders that run on every screen except songs (see docs/STATE_SCRIPTS.md)
+		psychlua.StateScripts.init();
 
 		trace("Finishing up..");
 		debugDisplay = new FunkinDebugDisplay(10, 10, 0xFFFFFF);

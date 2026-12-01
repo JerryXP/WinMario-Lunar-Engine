@@ -127,6 +127,7 @@ class CreditsData {
 			]),
 			
 			section('Special Thanks', [
+				person("VeritonR",		 "veritonr",	   "Helping me adding Custom State and MultiKey Support.",	 "https://github.com/VeritonR",		"8844DD"),
 				person("TintGox",		 "tintgox",	   "Helped me with Kade Engine Color Timebar",	 "https://www.youtube.com/@tintgox10",		"008080"),
 				person("yoshifan66",	"yoshifan66",	"Helped with MultiKey Note Support\n(I know that MCO7's Multi Key support had failed, but hey, I tried.)",		"https://www.youtube.com/@yoshifan66-h",	"00FF00"),
 			]),

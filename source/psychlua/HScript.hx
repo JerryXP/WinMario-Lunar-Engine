@@ -202,14 +202,14 @@ class HScript extends Iris
 		});
 		set('debugPrint', function(text:String, ?color:FlxColor = null) {
 			if(color == null) color = FlxColor.WHITE;
-			PlayState.instance.addTextToDebug(text, color);
+			printToDebug(text, color);
 		});
 		set('getModSetting', function(saveTag:String, ?modName:String = null) {
 			if(modName == null)
 			{
 				if(this.modFolder == null)
 				{
-					PlayState.instance.addTextToDebug('getModSetting: Argument #2 is null and script is not inside a packed Mod folder!', FlxColor.RED);
+					printToDebug('getModSetting: Argument #2 is null and script is not inside a packed Mod folder!', FlxColor.RED);
 					return null;
 				}
 				modName = this.modFolder;
@@ -402,6 +402,18 @@ class HScript extends Iris
 			set('addBehindDad', PlayState.instance.addBehindDad);
 			set('addBehindBF', PlayState.instance.addBehindBF);
 		}
+	}
+
+	/**
+	 * Shows a line on the song's debug text, or on the state scripts' text outside of a song (menus, loading screen...).
+	 * PlayState.instance can be null (or an old, destroyed song) when this runs outside of a song.
+	 */
+	public static function printToDebug(text:String, color:FlxColor)
+	{
+		if(PlayState.instance != null && FlxG.state == PlayState.instance)
+			PlayState.instance.addTextToDebug(text, color);
+		else
+			StateScripts.print(text, color);
 	}
 
 	#if LUA_ALLOWED
