@@ -149,11 +149,8 @@ class Project extends HXProject
 	 */
 	static final LUA_ALLOWED:FeatureFlag = "LUA_ALLOWED";
 
-	/**
-	 * `-DCUSTOM_CLASSES`
-	 * Allows Users to mess around the Game's Interference (DEV!!)
-	 */
-	static final CUSTOM_CLASSES:FeatureFlag = "CUSTOM_CLASSES";
+
+	// static final CUSTOM_CLASSES:FeatureFlag = "CUSTOM_CLASSES";
 
 	/**
 	 * `-DDISCORD_ALLOWED`
@@ -402,7 +399,7 @@ class Project extends HXProject
 		//CHECK_FOR_UPDATES.apply();
 
 		VIDEOS_ALLOWED.apply((isDesktop() || isMobile() || isWeb() || isSwitch()) && !bits32 && !isHashLink());
-		CUSTOM_CLASSES.apply((!debug));
+		// CUSTOM_CLASSES.apply((!debug));
 		ATSC_SUPPORT.apply(!isWeb() || EXPERIMENT_COMPRESSED_TEXTURES.isEnabled());
 		// FIREBASE_CRASH_HANDLER.apply(isMobile());
 		TOUCH_HERE_TO_PLAY.apply(TOUCH_CONTROLS_ALLOWED.isEnabled() && debug);
@@ -631,10 +628,10 @@ class Project extends HXProject
 			addAssetPath("assets/luaScript", "assets/shared/luaScript");
 		}
 
-		if (CUSTOM_CLASSES.isEnabled())
+		/*if (CUSTOM_CLASSES.isEnabled())
 		{
 			addHaxelib("hscript-improved");
-		}
+		}*/
 
 		if (VIDEOS_ALLOWED.isEnabled() && !isWeb())
 		{
