@@ -7,3 +7,6 @@ Future
 Future-(Vanilla)
 Chip
 Chip-(Vanilla)
+Diamond
+Diamond-(Vanilla)
+Square

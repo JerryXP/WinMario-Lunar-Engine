@@ -129,7 +129,7 @@ class CreditsData {
 			section('Special Thanks', [
 				person("VeritonR",		 "veritonr",	   "Helping me adding Custom State and MultiKey Support.",	 "https://github.com/VeritonR",		"8844DD"),
 				person("TintGox",		 "tintgox",	   "Helped me with Kade Engine Color Timebar",	 "https://www.youtube.com/@tintgox10",		"008080"),
-				person("yoshifan66",	"yoshifan66",	"Helped with MultiKey Note Support\n(I know that MCO7's Multi Key support had failed, but hey, I tried.)",		"https://www.youtube.com/@yoshifan66-h",	"00FF00"),
+				person("yoshifan66",	"yoshifan66",	"Sqaure Noteskin",		"https://www.youtube.com/@yoshifan66-h",	"00FF00"),
 			]),
 
 			section('Scripts', [
@@ -160,10 +160,10 @@ class CreditsData {
 				person("pixel_ratto",		"",		"Scared BF & GF (pixel)",			"https://gamebanana.com/members/2004377",		"FF8080"),
 				person("(._.)",		"",		"Expanded Pixel BF",			"https://gamebanana.com/members/1789351",		"000080"),
 				person("OliverGamingAtPaperSchool",	"oliver",      "Noteskin (TABI)",		"https://www.youtube.com/@OliverGamingAtPaperSchool",	"c0c0c0"),
-				person("Olivier99",		"",	"Future & Chip Noteskin (DIVIDE BY ZERO)",			"https://gamebanana.com/members/1860941",		"255d70"),
+				person("Olivier99",		"",	"Future, Chip, and Diamond Noteskin (DIVIDE BY ZERO)",			"https://gamebanana.com/members/1860941",		"255d70"),
 				person("DeliriousPersona",		"",	"Edit the DivideByZero Spritesheet",			"https://gamebanana.com/members/1779588",		"D4AF37"),
 				person("RoboPuff",		"",	"RGB Support for DivideByZero Noteskins",			"https://gamebanana.com/members/2212648",		"ff80c0"),
-				person("BloomEld",	"",      "Entity Noteskin (edit by me)\nShiny Noteskin RGB Support",		"https://gamebanana.com/members/2951815",	"800040"),
+				person("BloomEld",	"",      "Entity & Diamond (Vanilla) Noteskin (edit by me)\nShiny Noteskin RGB Support",		"https://gamebanana.com/members/2951815",	"800040"),
 				person("Ghost1906081",	"",      "Original for Shiny Note",		"https://gamebanana.com/members/1906081",							"808080"),
 				person("Indie Cross",		"indie-cross",			"Note Splash",						"https://gamejolt.com/games/indiecross/643540",					"000000"),
 				person("FNF: ENTITY",		"entity",			"Noteskin",									"https://gamebanana.com/mods/284934",							"FF00FF"),
