@@ -194,6 +194,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var timeLine:FlxSprite;
 	var infoText:FlxText;
 
+	var playbar:ChartPlaybar;
+	var wasPlayingBeforeDrag:Bool = false;
+
 	var autoSaveIcon:FlxSprite;
 	var outputTxt:FlxText;
 
@@ -464,6 +467,96 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		upperBox.bg.visible = false;
 		add(upperBox);
 
+		playbar = new ChartPlaybar();
+		playbar.cameras = [camUI];
+
+		playbar.getTime = function() return Conductor.songPosition;
+		playbar.getLength = function() return (FlxG.sound.music != null) ? FlxG.sound.music.length : 0;
+		playbar.isPlaying = function() return (FlxG.sound.music != null && FlxG.sound.music.playing);
+
+		playbar.getStatus = function() {
+			var secRow:Float = cachedSectionRow[curSec];
+			var secTime:Float = cachedSectionTimes[curSec];
+			var secCrochet:Float = cachedSectionCrochets[curSec];
+			var curBeatFloat:Float = secRow + ((Conductor.songPosition - secTime) / secCrochet);
+
+			return {
+				beat: Math.max(0, curBeatFloat),
+				step: Std.int(Math.max(0, curStep)),
+				bpm: Conductor.bpm,
+				snap: curQuant,
+				difficulty: Difficulty.getString().toUpperCase()
+			};
+		};
+
+		playbar.onDragStart = function() {
+			wasPlayingBeforeDrag = (FlxG.sound.music != null && FlxG.sound.music.playing);
+			if (wasPlayingBeforeDrag) setSongPlaying(false);
+		};
+
+		playbar.onSeek = function(time:Float) {
+			if (FlxG.sound.music == null) return;
+			var bounded:Float = FlxMath.bound(time - Conductor.offset, 0, FlxG.sound.music.length - 1);
+			FlxG.sound.music.time = vocals.time = opponentVocals.time = bounded;
+			Conductor.songPosition = bounded + Conductor.offset;
+
+			var targetSec:Int = curSec;
+			while (targetSec > 0 && Conductor.songPosition < cachedSectionTimes[targetSec])
+				targetSec--;
+			while (targetSec < cachedSectionTimes.length - 1 && Conductor.songPosition >= cachedSectionTimes[targetSec + 1])
+				targetSec++;
+
+			if (targetSec != curSec)
+				loadSection(targetSec);
+
+			updateScrollY();
+		};
+
+		playbar.onDragEnd = function() {
+			if (wasPlayingBeforeDrag) setSongPlaying(true);
+		};
+
+		playbar.onButton = function(name:String) {
+			switch (name) {
+				case 'start':
+					setSongPlaying(false);
+					Conductor.songPosition = FlxG.sound.music.time = 0;
+					loadSection(0);
+
+				case 'end':
+					setSongPlaying(false);
+					Conductor.songPosition = FlxG.sound.music.time = FlxG.sound.music.length - 1;
+					loadSection(PlayState.SONG.notes.length - 1);
+
+				case 'back':
+					if (FlxG.sound.music.playing) setSongPlaying(false);
+					if (curSec > 0) {
+						loadSection(curSec - 1);
+						Conductor.songPosition = FlxG.sound.music.time = cachedSectionTimes[curSec] - Conductor.offset + 0.000001;
+					}
+
+				case 'forward':
+					if (FlxG.sound.music.playing) setSongPlaying(false);
+					if (curSec + 1 < PlayState.SONG.notes.length) {
+						loadSection(curSec + 1);
+						Conductor.songPosition = FlxG.sound.music.time = cachedSectionTimes[curSec] - Conductor.offset + 0.000001;
+					}
+
+				case 'play':
+					setSongPlaying(!FlxG.sound.music.playing);
+
+				case 'snapUp':
+					curQuant = quantizations[Std.int(Math.min(quantizations.indexOf(curQuant) + 1, quantizations.length - 1))];
+					forceDataUpdate = true;
+
+				case 'snapDown':
+					curQuant = quantizations[Std.int(Math.max(quantizations.indexOf(curQuant) - 1, 0))];
+					forceDataUpdate = true;
+			}
+		};
+
+		add(playbar);
+
 		outputTxt = new FlxText(25, FlxG.height - 50, FlxG.width - 50, '', 20);
 		outputTxt.borderSize = 2;
 		outputTxt.borderStyle = OUTLINE_FAST;
@@ -528,7 +621,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		stageDropDown.list = loadFileList('stages/', 'data/stageList.txt');
 		onChartLoaded();
 
-		var tipText:FlxText = new FlxText(FlxG.width - 210, FlxG.height - 30, 200, 'Press ${(controls.mobileC) ? 'F' : 'F1'} for Help', 20);
+		var tipText:FlxText = new FlxText(FlxG.width - 210, FlxG.height - 80, 200, 'Press ${(controls.mobileC) ? 'F' : 'F1'} for Help', 20);
 		tipText.cameras = [camUI];
 		tipText.setFormat(null, 16, FlxColor.WHITE, RIGHT);
 		tipText.borderColor = FlxColor.BLACK;
@@ -748,6 +841,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var lastBeatHit:Int = 0;
 	override function update(elapsed:Float)
 	{
+
 		if(!fileDialog.completed)
 		{
 			lastFocus = PsychUIInputText.focusOn;
@@ -1336,7 +1430,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			selectionBox.visible = true;
 			updateSelectionBox();
 		}
-		if(FlxG.mouse.justPressed && (FlxG.mouse.overlaps(mainBox,camUI) || FlxG.mouse.overlaps(infoBox,camUI)))
+		if(playbar.mouseOver() || (FlxG.mouse.justPressed && (FlxG.mouse.overlaps(mainBox, camUI) || FlxG.mouse.overlaps(infoBox, camUI))))
 			ignoreClickForThisFrame = true;
 		#if TOUCH_CONTROLS_ALLOWED
 		if (controls.mobileC)
@@ -2030,7 +2124,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	{
 		trace(message);
 		outputTxt.text = message;
-		outputTxt.y = FlxG.height - outputTxt.height - 30;
+		outputTxt.y = FlxG.height - outputTxt.height - 75;
 		outputAlpha = 4;
 		if(isError)
 		{
