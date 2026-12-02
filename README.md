@@ -90,7 +90,6 @@ FNF Emulator Version: 0.7.6<br>
 ### -☆- Requirements -☆-
 [Windows](https://www.microsoft.com/windows), [MacOS](https://www.apple.com/mac/), and/or [Linux](https://www.linux.org/pages/download/) PC is needed.<br>
 (Linux Only) [Install VLC](https://www.videolan.org/vlc/)<br>
-(MacOS w/ ARM or Apple Silicon Chips Only) [Install Rosetta](https://support.apple.com/102527)<br>
 Storage: 256 GB<br>
 RAM: 8 GB<br>
 Your Computer needs to be 64-Bit<br>
