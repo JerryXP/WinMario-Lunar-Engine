@@ -48,6 +48,12 @@ class LunarSettings extends BaseOptionsMenu
 			BOOL);
 		addOption(option);
 
+		var option:Option = new Option('Wavy Sustain Notes',
+			'If unchecked, The Sustain Note will not do a Wavy Animation.\n(And the Events will not be activated too.)',
+			'wavyNoteSustain',
+			BOOL);
+		addOption(option);
+
 		var option:Option = new Option('Show Key Viewer',
 			'If checked, shows a key viewer displaying which keys are being pressed.',
 			'showKeyViewer',

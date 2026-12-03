@@ -146,6 +146,7 @@ class CreditsData {
 				person("BloonyFox",		        "bloonyfox",		        "Icon Colored Strumlines & Notes",					  "https://gamebanana.com/members/2751687",		"bf8a49"),
 				person("blobbert",		        "",		        "Opponent Note Color (for legacy purposes)",					  "https://gamebanana.com/members/2723067",		"606060"),
 				person("DaPootisBirdYT",		        "",		        "Winning Icon",					  "https://gamebanana.com/members/2031145",		"6000C0"),
+				person("Ralsi",		        "",		        "Wavy Note Animation",					  "https://gamebanana.com/members/1939328",		"808080"),
 			]),
 
 			section('Shaders', [

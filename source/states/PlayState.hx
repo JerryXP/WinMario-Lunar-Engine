@@ -2872,6 +2872,8 @@ override public function update(elapsed:Float)
 	setOnScripts('watermarkSong5', ClientPrefs.data.watermarkSong == 'SongName Only');
 	setOnScripts('watermarkSong6', ClientPrefs.data.watermarkSong == 'Difficulty Name');
 	setOnScripts('watermarkSong0', ClientPrefs.data.watermarkSong == 'Disabled');
+
+	setOnScripts('wavyNote', ClientPrefs.data.wavyNoteSustain);
 	
 	setOnScripts('notedColored', ClientPrefs.data.shadedNote == 'ON');
 	setOnScripts('notedColoredLEGACY', ClientPrefs.data.shadedNote == 'ON (legacy)');
