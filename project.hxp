@@ -887,42 +887,31 @@ class Project extends HXProject
 
 		if (isAndroid())
 		{
-			var resFolders = [
-				"mipmap-anydpi-v26",
-				"mipmap-hdpi",
-				"mipmap-ldpi",
-				"mipmap-mdpi",
-				"mipmap-xhdpi",
-				"mipmap-xxhdpi",
-				"mipmap-xxxhdpi",
-				"values"
-			];
-
-			for (folder in resFolders)
-			{
-				addAssetPath('iconApp/android/$folder', '../app/src/main/res/$folder');
-			}
+    		addIcon("iconApp/android/mipmap-ldpi/ic_launcher.png", 36);
+    		addIcon("iconApp/android/mipmap-mdpi/ic_launcher.png", 48);
+    		addIcon("iconApp/android/mipmap-hdpi/ic_launcher.png", 72);
+    		addIcon("iconApp/android/mipmap-xhdpi/ic_launcher.png", 96);
+    		addIcon("iconApp/android/mipmap-xxhdpi/ic_launcher.png", 144);
+    		addIcon("iconApp/android/mipmap-xxxhdpi/ic_launcher.png", 192);
 		}
+
 
 		if (isIOS())
 		{
-			// I'm calling it "jordan" no I am not talking about "Jordan Santiago", it's "Owens"
-			// But who is that you may ask? Don't worry about it! That's NOT your business!
-			// But... I think it's unused?
-			var jordan = "iconApp/ios/AppIcon.appiconset";
-    		addIcon('$jordan/Icon-App-20x20@1x.png', 20);
-    		addIcon('$jordan/Icon-App-20x20@2x.png', 40);
-    		addIcon('$jordan/Icon-App-20x20@3x.png', 60);
-    		addIcon('$jordan/Icon-App-29x29@1x.png', 29);
-    		addIcon('$jordan/Icon-App-29x29@2x.png', 58);
-    		addIcon('$jordan/Icon-App-29x29@3x.png', 87);
-    		addIcon('$jordan/Icon-App-40x40@2x.png', 80);
-    		addIcon('$jordan/Icon-App-60x60@2x.png', 120);
-    		addIcon('$jordan/Icon-App-60x60@3x.png', 180);
-    		addIcon('$jordan/Icon-App-76x76@1x.png', 76);
-    		addIcon('$jordan/Icon-App-76x76@2x.png', 152);
-    		addIcon('$jordan/Icon-App-83.5x83.5@2x.png', 167);
-    		addIcon('$jordan/ItunesArtwork@2x.png', 1024);
+			var folder = "iconApp/ios/AppIcon.appiconset";
+    		addIcon('$folder/Icon-App-20x20@1x.png', 20);
+    		addIcon('$folder/Icon-App-20x20@2x.png', 40);
+    		addIcon('$folder/Icon-App-20x20@3x.png', 60);
+    		addIcon('$folder/Icon-App-29x29@1x.png', 29);
+    		addIcon('$folder/Icon-App-29x29@2x.png', 58);
+    		addIcon('$folder/Icon-App-29x29@3x.png', 87);
+    		addIcon('$folder/Icon-App-40x40@2x.png', 80);
+    		addIcon('$folder/Icon-App-60x60@2x.png', 120);
+    		addIcon('$folder/Icon-App-60x60@3x.png', 180);
+    		addIcon('$folder/Icon-App-76x76@1x.png', 76);
+    		addIcon('$folder/Icon-App-76x76@2x.png', 152);
+    		addIcon('$folder/Icon-App-83.5x83.5@2x.png', 167);
+    		addIcon('$folder/ItunesArtwork@2x.png', 1024);
 		}
 
 		if (isLinux() || isMac())
