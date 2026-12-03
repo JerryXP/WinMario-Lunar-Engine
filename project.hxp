@@ -392,7 +392,7 @@ class Project extends HXProject
 		HSCRIPT_ALLOWED.apply(isDesktop() || isMobile() || isSwitch());
 		LUA_ALLOWED.apply(isCPP() || isSwitch());
 
-		DISCORD_ALLOWED.apply(isDesktop() && !isHashLink() || !isSwitch());
+		DISCORD_ALLOWED.apply(isDesktop() && !isHashLink() && !isSwitch() && !isMobile());
 		BASE_GAME_FILES.apply(true);
 		TOUCH_CONTROLS_ALLOWED.apply(isMobile() || isWeb() || isDebug() || isSwitch());
 		CHECK_FOR_UPDATES.apply(!isWeb() && !isHashLink() || isSwitch() || isDesktop() || isMobile());
@@ -1338,7 +1338,7 @@ class Project extends HXProject
 	 */
 	public function addAsset(path:String, ?rename:String, ?library:String, embed:Bool = false):Void
 	{
-		if(rename == null) rename == path;
+		if(rename == null) rename = path;
 		// path, rename, type, embed, setDefaults
 		if (Path.extension(path) == 'png' && EXPERIMENT_COMPRESSED_TEXTURES.isEnabled())
 		{
