@@ -90,7 +90,6 @@ FNF Emulator Version: 0.7.6<br>
 ### -☆- Requirements -☆-
 [Windows](https://www.microsoft.com/windows), [MacOS](https://www.apple.com/mac/), and/or [Linux](https://www.linux.org/pages/download/) PC is needed.<br>
 (Linux Only) [Install VLC](https://www.videolan.org/vlc/)<br>
-(MacOS w/ ARM or Apple Silicon Chips Only) [Install Rosetta](https://support.apple.com/102527)<br>
 Storage: 256 GB<br>
 RAM: 8 GB<br>
 Your Computer needs to be 64-Bit<br>
@@ -111,7 +110,7 @@ I will just use this as Help Wanted because I don't know how to implement them (
 > - ~~Add StepMania and osu!Mania Chart Converters (for Non-Funkin Category)~~ (☑️Successful but only StepMania made it through.)
 > - ~~Modchart Editor~~ (❌Scrapped because Can't Implemented.)
 > - MultiKey Support
-> - Custom/Scripted States or Classes (like Codename Engines)
+> - ~~Custom/Scripted States or Classes (like Codename Engines)~~ (✅Successful!)
 > - ~~Add V-Slice Mod Support~~ (❌Scrapped because it's Impossible)
 > - ~~Fix the Soundtrack State Crashes when you are trying to access Erect Remixes~~ (✅Successful!)
 > - ~~Add a Custom Username String instead of using Systems~~ (❌Scrapped because no reason.)
