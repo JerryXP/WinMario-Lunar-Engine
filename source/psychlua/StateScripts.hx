@@ -47,6 +47,7 @@ class StateScripts
 		'mikolka.vslice.ui.disclaimer.',
 		'mikolka.vslice.freeplay.',
 		'mikolka.editors.',
+		'winmario.',
 		'birthday.'
 	];
 

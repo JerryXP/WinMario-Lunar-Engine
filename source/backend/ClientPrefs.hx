@@ -8,6 +8,13 @@ import states.InitState;
 
 // Add a variable here and it will get automatically saved
 @:structInit class SaveVariables {
+	// VS. WINMARIO SETTINGS
+	public var pcWidgets:Bool = true;
+	public var pcLight:Bool = false;
+	public var strictLogin:Bool = false;
+	public var skipLogin:String = 'None';
+	public var wallpaper:String = 'Internal Reality';
+	
 	// LUNAR ENGINE SETTINGS
 	public var showComboSprite:Bool = false; // Show the Combo Sprite
 	public var showComboNumLune:Bool = true; // Show the Combo Num Sprites
