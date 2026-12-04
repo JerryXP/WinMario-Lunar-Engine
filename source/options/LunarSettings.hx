@@ -81,6 +81,13 @@ class LunarSettings extends BaseOptionsMenu
 			BOOL);
 		addOption(option);
 
+		var option:Option = new Option('Healthbar Type:',
+			'What type of Healthbar Color Do you want, Mr. Boring?',
+			'vsliceLegacyBar2',
+			STRING,
+			['Custom', 'RvB', 'Vanillia']);
+		addOption(option);
+
 		var option:Option = new Option('Opponent Note Glows',
 			"If unchecked, opponent's note won't glow on hit.\n(just like Pre-FNF 2.8.0)",
 			'opponentNote',
