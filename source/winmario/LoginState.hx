@@ -265,7 +265,7 @@ class LoginState extends FlxState {
                     FlxTransitionableState.skipNextTransIn = true;
 					FlxTransitionableState.skipNextTransOut = true;
 					FlxG.mouse.visible = false;
-					FlxG.switchState(new options.QuickMenu());
+					FlxG.switchState(new QuickMenu());
 
 					closedState = true;
 				});
