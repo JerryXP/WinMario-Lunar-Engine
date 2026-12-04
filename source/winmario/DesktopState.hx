@@ -30,9 +30,9 @@ class DesktopState extends FlxState {
     private var bio:FlxButton;
     var clockText:FlxText;
     var infoText:FlxText;
-    #if debug
+    /*#if debug
     var debugTxt:FlxText;
-    #end
+    #end*/
 
     private var april2026:FlxButton;
     private var winMix:FlxButton;
@@ -54,14 +54,14 @@ class DesktopState extends FlxState {
     var easterBox:FlxSprite = new FlxSprite(0, 0);
     
     public function new()
-	{
+        {
 		super();
 		trace("You've successfully enter the Desktop! Welcome!!");
 	}
 
     override public function create():Void {
         trace("You've successfully enter the Desktop! Welcome!");
-        FlxG.sound.playMusic("assets/shared/music/desktop.ogg", 0.5, true);
+        FlxG.sound.playMusic(Paths.music("desktop"), 0.5, true);
         FlxG.camera.flash(VsliceOptions.FLASHBANG ? FlxColor.BLACK : 0x4C000000, 1);
         FlxG.mouse.visible = true;
         super.create();
@@ -144,18 +144,18 @@ class DesktopState extends FlxState {
         if (ClientPrefs.data.pcWidgets == true) { 
                 var widgets:FlxSprite = new FlxSprite(0, 0);
                 if (ClientPrefs.data.pcLight != true) {
-                        widgets.loadGraphic("assets/shared/images/desktop/widget.png");
+                        widgets.loadGraphic(Paths.image("desktop/widget"));
                 } else {
-                       widgets.loadGraphic("assets/shared/images/light-mode/desktop/widget.png"); 
+                        widgets.loadGraphic(Paths.image("light-mode/desktop/widget")); 
                 }
                 add(widgets);
         }
 
         var explorer:FlxSprite = new FlxSprite(0, 0);
         if (ClientPrefs.data.pcLight != true) {
-                explorer.loadGraphic("assets/shared/images/desktop/explorer.exe_winmario.png");
+                explorer.loadGraphic(Paths.image("desktop/explorer.exe_winmario"));
         } else {
-                explorer.loadGraphic("assets/shared/images/light-mode/desktop/explorer.exe_winmario.png"); 
+                explorer.loadGraphic(Paths.image("light-mode/desktop/explorer.exe_winmario")); 
         }
         add(explorer);
 
@@ -173,67 +173,67 @@ class DesktopState extends FlxState {
 
         // Start button
         start = new FlxButton(5, 683, "", startGame);
-        start.loadGraphic("assets/shared/images/desktop/play_icon.png");
+        start.loadGraphic(Paths.image("desktop/play_icon"));
         add(start);
         add(start);
 
         // Exit button
         exit = new FlxButton(1125, 683, "", exitGame);
-        exit.loadGraphic("assets/shared/images/desktop/exit_icon.png");
+        exit.loadGraphic(Paths.image("desktop/exit_icon"));
         add(exit);
         add(exit);
         
         // WTF (Recycle Bin) button
         wtf = new FlxButton(20, 80, "", easterPlaced);
-        wtf.loadGraphic("assets/shared/images/desktop/wtf.png");
+        wtf.loadGraphic(Paths.image("desktop/wtf"));
         add(wtf);
         add(wtf);
 
         // I button
         info = new FlxButton(20, 160, "", infoPlaced);
-        info.loadGraphic("assets/shared/images/desktop/info_icon.png");
+        info.loadGraphic(Paths.image("desktop/info_icon"));
         add(info);
         add(info);
 
         // Instagram button
         instagram = new FlxButton(520, 683, "", loadinsta);
-        instagram.loadGraphic("assets/shared/images/desktop/instagram_icon.png");
+        instagram.loadGraphic(Paths.image("desktop/instagram_icon"));
         add(instagram);
         add(instagram);
 
         // TikTok button
         tiktok = new FlxButton(560, 683, "", loadtiktok);
-        tiktok.loadGraphic("assets/shared/images/desktop/tiktok_icon.png");
+        tiktok.loadGraphic(Paths.image("desktop/tiktok_icon"));
         add(tiktok);
         add(tiktok);
 
         // FNF button
         fnf = new FlxButton(600, 683, "", loadFNF);
-        fnf.loadGraphic("assets/shared/images/desktop/fnf_icon.png");
+        fnf.loadGraphic(Paths.image("desktop/fnf_icon"));
         add(fnf);
         add(fnf);
 
         // YouTube button
         youtube = new FlxButton(640, 683, "", loadYou);
-        youtube.loadGraphic("assets/shared/images/desktop/youtube_icon.png");
+        youtube.loadGraphic(Paths.image("desktop/youtube_icon"));
         add(youtube);
         add(youtube);
 
         // Discord button
         discord = new FlxButton(680, 683, "", loadServer);
-        discord.loadGraphic("assets/shared/images/desktop/discord_icon.png");
+        discord.loadGraphic(Paths.image("desktop/discord_icon"));
         add(discord);
         add(discord);
 
         // BlueSky button
         bluesky = new FlxButton(720, 683, "", loadBlue);
-        bluesky.loadGraphic("assets/shared/images/desktop/bluesky_icon.png");
+        bluesky.loadGraphic(Paths.image("desktop/bluesky_icon"));
         add(bluesky);
         add(bluesky);
 
         // Twitter (X) button
         twitter = new FlxButton(480, 683, "", loadBird);
-        twitter.loadGraphic("assets/shared/images/desktop/twitter_icon.png");
+        twitter.loadGraphic(Paths.image("desktop/twitter_icon"));
         add(twitter);
         add(twitter);
 
@@ -241,79 +241,79 @@ class DesktopState extends FlxState {
         // Widgets
         winMix = new FlxButton(1175, 50, "", loadwinMix);
         if (ClientPrefs.data.pcLight != true) {
-                winMix.loadGraphic("assets/shared/images/desktop/apps/winmario-mix.png");
+                winMix.loadGraphic(Paths.image("desktop/apps/winmario-mix"));
         } else {
-                winMix.loadGraphic("assets/shared/images/light-mode/desktop/apps/winmario-mix.png");
+                winMix.loadGraphic(Paths.image("light-mode/desktop/apps/winmario-mix"));
         }
         add(winMix);
         add(winMix);
 
         vibin = new FlxButton(1175, 100, "", loadVibin);
         if (ClientPrefs.data.pcLight != true) {
-                vibin.loadGraphic("assets/shared/images/desktop/apps/vibin.png");
+                vibin.loadGraphic(Paths.image("desktop/apps/vibin"));
         } else {
-                vibin.loadGraphic("assets/shared/images/light-mode/desktop/apps/vibin.png");
+                vibin.loadGraphic(Paths.image("light-mode/desktop/apps/vibin"));
         }
         add(vibin);
         add(vibin);
 
         april2026 = new FlxButton(1175, 150, "", loadFakeMario);
         if (ClientPrefs.data.pcLight != true) {
-                april2026.loadGraphic("assets/shared/images/desktop/apps/april-fools-2026.png");
+                april2026.loadGraphic(Paths.image("desktop/apps/april-fools-2026"));
         } else {
-                april2026.loadGraphic("assets/shared/images/light-mode/desktop/apps/april-fools-2026.png"); 
+                april2026.loadGraphic(Paths.image("light-mode/desktop/apps/april-fools-2026")); 
         }
         add(april2026);
         add(april2026);
 
         banana = new FlxButton(1175, 200, "", loadBanana);
         if (ClientPrefs.data.pcLight != true) {
-                banana.loadGraphic("assets/shared/images/desktop/apps/gamebanana.png");
+                banana.loadGraphic(Paths.image("desktop/apps/gamebanana"));
         } else {
-                banana.loadGraphic("assets/shared/images/light-mode/desktop/apps/gamebanana.png");
+                banana.loadGraphic(Paths.image("light-mode/desktop/apps/gamebanana"));
         }
         add(banana);
         add(banana);
 
         jolt = new FlxButton(1175, 250, "", loadjolt);
         if (ClientPrefs.data.pcLight != true) {
-                jolt.loadGraphic("assets/shared/images/desktop/apps/game-jolt.png");
+                jolt.loadGraphic(Paths.image("desktop/apps/game-jolt"));
         } else {
-                jolt.loadGraphic("assets/shared/images/light-mode/desktop/apps/game-jolt.png");
+                jolt.loadGraphic(Paths.image("light-mode/desktop/apps/game-jolt"));
         }
         add(jolt);
         add(jolt);
 
         legacyVer = new FlxButton(1175, 300, "", loadDoc);
         if (ClientPrefs.data.pcLight != true) {
-                legacyVer.loadGraphic("assets/shared/images/desktop/apps/legacy-versions.png");
+                legacyVer.loadGraphic(Paths.image("desktop/apps/legacy-versions"));
         } else {
-                legacyVer.loadGraphic("assets/shared/images/light-mode/desktop/apps/legacy-versions.png"); 
+                legacyVer.loadGraphic(Paths.image("light-mode/desktop/apps/legacy-versions")); 
         }
         add(legacyVer);
         add(legacyVer);
 
         codeWin = new FlxButton(1175, 350, "", loadCode);
         if (ClientPrefs.data.pcLight != true) {
-                codeWin.loadGraphic("assets/shared/images/desktop/apps/source-code.png");
+                codeWin.loadGraphic(Paths.image("desktop/apps/source-code"));
         } else {
-                codeWin.loadGraphic("assets/shared/images/light-mode/desktop/apps/source-code.png");
+                codeWin.loadGraphic(Paths.image("light-mode/desktop/apps/source-code"));
         }
         add(codeWin);
         add(codeWin);
 
         bugIssue = new FlxButton(1175, 400, "", loadIssue);
         if (ClientPrefs.data.pcLight != true) {
-                bugIssue.loadGraphic("assets/shared/images/desktop/apps/bug-report.png");
+                bugIssue.loadGraphic(Paths.image("desktop/apps/bug-report"));
         } else {
-                bugIssue.loadGraphic("assets/shared/images/light-mode/desktop/apps/bug-report.png");
+                bugIssue.loadGraphic(Paths.image("light-mode/desktop/apps/bug-report"));
         }
         add(bugIssue);
         add(bugIssue);
         }
 
         bio = new FlxButton(1045, 683, "", loadBio);
-        bio.loadGraphic("assets/shared/images/desktop/biosicon.png");
+        bio.loadGraphic(Paths.image("desktop/biosicon"));
         add(bio);
         add(bio);
 
@@ -339,11 +339,11 @@ class DesktopState extends FlxState {
     }
 
     function startGame():Void {
-        #if (html5 || web)
+        /*#if (html5 || web)
         infoBox.loadGraphic("assets/shared/images/desktop/pop-up/html5.png"); //PIRACY.
         infoBox.screenCenter();
         add(infoBox);
-        #else
+        #else*/
 	start.color = FlxColor.WHITE;
 	start.alpha = 1;
 
@@ -367,10 +367,10 @@ class DesktopState extends FlxState {
 		        closedState = true;
 		});
 		// FlxG.sound.play(Paths.music('titleShoot'), 0.7);
-         #end
+        // #end
     }
 
-   /* function loadGallery():Void {
+        /*function loadGallery():Void {
 	start.color = FlxColor.WHITE;
 	start.alpha = 1;
 
@@ -394,14 +394,15 @@ class DesktopState extends FlxState {
 				closedState = true;
 		});
 		// FlxG.sound.play(Paths.music('titleShoot'), 0.7);
-	}
+	}*/
 
         function loadBio():Void {
-	start.color = FlxColor.WHITE;
-	start.alpha = 1;
+	
+                start.color = FlxColor.WHITE;
+	        start.alpha = 1;
 
-	if (start != null)
-		start.animation.play('flashing');
+	        if (start != null)
+		        start.animation.play('flashing');
 
 		FlxG.camera.flash(VsliceOptions.FLASHBANG ? FlxColor.WHITE : 0x4CFFFFFF, 1);
 		FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
@@ -410,16 +411,16 @@ class DesktopState extends FlxState {
 		// FlxG.sound.music.stop();
 
 		enterTimer = new FlxTimer().start(1, function(tmr:FlxTimer)
-			{
-                                FlxTransitionableState.skipNextTransIn = true;
-				FlxTransitionableState.skipNextTransOut = true;
-                                FlxG.mouse.visible = false;
-				FlxG.switchState(new BiosMenuState());
+		{
+                        FlxTransitionableState.skipNextTransIn = true;
+			FlxTransitionableState.skipNextTransOut = true;
+                        FlxG.mouse.visible = false;
+			FlxG.switchState(new BiosMenuState());
 
-				closedState = true;
+			closedState = true;
 		});
 		// FlxG.sound.play(Paths.music('titleShoot'), 0.7);
-	}*/
+	}
 
     function exitGame():Void {
         FlxG.sound.music.fadeOut();

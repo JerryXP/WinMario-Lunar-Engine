@@ -36,16 +36,17 @@ class LoginStateStrict extends FlxState {
     private var button8:FlxButton;
     private var button9:FlxButton;
 	private var button10:FlxButton;
+	private var button11:FlxButton;
 	var password:FlxText;
 	var wrong1:FlxText;
 	var wrong2:FlxText;
 	var clockText:FlxText;
 	var wrong3:FlxText;
 	var wrong4:FlxText;
-    #if debug
+    /*#if debug
     private var testSetup:FlxButton;
     private var testMobileSetup:FlxButton;
-    #end
+    #end*/
     
     var transitioning:Bool = false;
     var enterTimer:FlxTimer;
@@ -68,7 +69,7 @@ class LoginStateStrict extends FlxState {
 
     override public function create():Void {
 		LocaleUtils.loadDeviceDateTimeSettings();
-        FlxG.sound.playMusic("assets/shared/music/login.ogg", 0.5, true);
+        FlxG.sound.playMusic(Paths.music("login"), 0.5, true);
         FlxG.camera.flash(VsliceOptions.FLASHBANG ? FlxColor.WHITE : 0x4CFFFFFF, 1);
         FlxG.mouse.visible = true;
         super.create(); 
@@ -80,8 +81,8 @@ class LoginStateStrict extends FlxState {
         
         var bg:FlxSprite = new FlxSprite(0, 0);
 		if (ClientPrefs.data.pcLight != false) {
-        bg.loadGraphic("assets/shared/images/desktop/loginBG.png");
-		} else {bg.loadGraphic("assets/shared/images/light-mode/desktop/loginBG.png");
+        bg.loadGraphic(Paths.image("desktop/loginBG"));
+		} else {bg.loadGraphic(Paths.image("light-mode/desktop/loginBG"));
 		}
         add(bg);
 
@@ -178,10 +179,15 @@ class LoginStateStrict extends FlxState {
         button10.label.color = FlxColor.WHITE;
         add(button10);
 
-        #if debug
+		button11 = new FlxButton(1180, 650, "OPTIONS", openMenu);
+		button11.color = FlxColor.BLUE;
+        button11.label.color = FlxColor.WHITE;
+        add(button11);
+
+        /*#if debug
         testSetup = new FlxButton(0, 0, "ReRun Setup", loadSetup);
         add(testSetup);
-        #end
+        #end*/
 
 		if (ClientPrefs.data.pcLight == true) {
 			dateText.color = FlxColor.BLACK;
@@ -208,21 +214,50 @@ class LoginStateStrict extends FlxState {
                     FlxTransitionableState.skipNextTransIn = true;
 					FlxTransitionableState.skipNextTransOut = true;
 					
-					// if (ClientPrefs.data.skipLogin != 'Desktop') {
-					FlxG.switchState(new DesktopState());
-					// } else {
-					// FlxG.mouse.visible = false;
-                    // FlxG.switchState(new IntroVideoState());
-					// }
+					if (ClientPrefs.data.skipLogin != 'Desktop') {
+						FlxG.switchState(new DesktopState());
+					} else {
+						FlxG.mouse.visible = false;
+                    	FlxG.switchState(new IntroVideoState());
+					}
 
 					closedState = true;
 				});
 				// FlxG.sound.play(Paths.music('titleShoot'), 0.7);
 			}
 
-    function exit():Void {
-            openfl.Lib.application.window.close();
-    }
+    function exit():Void
+	{
+        enterButton.color = FlxColor.WHITE;
+		enterButton.alpha = 1;
+
+		if (enterButton != null)
+			enterButton.animation.play('flashing');
+
+		FlxG.camera.flash(VsliceOptions.FLASHBANG ? FlxColor.WHITE : 0x4CFFFFFF, 1);
+		FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
+        FlxG.sound.music.fadeOut();
+
+		transitioning = true;
+		// FlxG.sound.music.stop();
+
+		enterTimer = new FlxTimer().start(1, function(tmr:FlxTimer)
+		{
+            FlxTransitionableState.skipNextTransIn = true;
+			FlxTransitionableState.skipNextTransOut = true;
+			MusicBeatState.switchState(new OutroGameState());
+
+			closedState = true;
+		});
+		// FlxG.sound.play(Paths.music('titleShoot'), 0.7);
+	}
+
+	function openMenu():Void {
+		// remove(popOK);
+		// remove(popX);
+        // remove(infoBox);
+		openSubState(new options.DesktopSettingsSubState());
+	}
 
     function nope1():Void {
 				wrong1 = new FlxText(530, 600, 0, "Do you really think FNF Released\nbefore 2020? Try Again.", 24);
@@ -252,7 +287,8 @@ class LoginStateStrict extends FlxState {
 				FlxTween.tween(wrong4, {alpha: 0}, 5);
         		add(wrong4);
 			}
-    #if debug
+    
+	/*#if debug
     function loadSetup():Void {
 				testMobileSetup.color = FlxColor.WHITE;
 				testMobileSetup.alpha = 1;
@@ -277,7 +313,7 @@ class LoginStateStrict extends FlxState {
 				});
 				// FlxG.sound.play(Paths.music('titleShoot'), 0.7);
 			}
-    #end
+    #end*/
 
 	override function update(elapsed:Float)
 	{

@@ -29,10 +29,10 @@ class LoginState extends FlxState {
     private var exitButton:FlxButton;
     private var quickMenuButton:FlxButton;
 	private var bugButton:FlxButton;
-    #if debug
+    /*#if debug
     private var testSetup:FlxButton;
     private var testMobileSetup:FlxButton;
-    #end
+    #end*/
 	var clockText:FlxText;
 
 	private var popOK:FlxButton;
@@ -60,7 +60,7 @@ class LoginState extends FlxState {
 
     override public function create():Void {
 		LocaleUtils.loadDeviceDateTimeSettings();
-        FlxG.sound.playMusic("assets/shared/music/login.ogg", 0.5, true);
+        FlxG.sound.playMusic(Paths.music("login"), 0.5, true);
         FlxG.camera.flash(VsliceOptions.FLASHBANG ? FlxColor.WHITE : 0x4CFFFFFF, 1);
         FlxG.mouse.visible = true;
         super.create(); 
@@ -72,8 +72,8 @@ class LoginState extends FlxState {
         
         var bg:FlxSprite = new FlxSprite(0, 0);
         if (ClientPrefs.data.pcLight != true) {
-        bg.loadGraphic("assets/shared/images/desktop/loginBG.png");
-		} else {bg.loadGraphic("assets/shared/images/light-mode/desktop/loginBG.png");
+        bg.loadGraphic(Paths.image("desktop/loginBG"));
+		} else {bg.loadGraphic(Paths.image("light-mode/desktop/loginBG"));
 		}
         add(bg);
 
@@ -135,29 +135,29 @@ class LoginState extends FlxState {
 
         //
         enterButton = new FlxButton(360, 611, "", startGame);
-        enterButton.loadGraphic("assets/shared/images/desktop/enter_icon-title.png");
+        enterButton.loadGraphic(Paths.image("desktop/enter_icon-title"));
         add(enterButton);
         add(enterButton);
 
         exitButton = new FlxButton(520, 611, "", exit);
-        exitButton.loadGraphic("assets/shared/images/desktop/exit_icon-title.png");
+        exitButton.loadGraphic(Paths.image("desktop/exit_icon-title"));
         add(exitButton);
         add(exitButton);
 
-        quickMenuButton = new FlxButton(680, 611, "", openPreMenu); 
-        quickMenuButton.loadGraphic("assets/shared/images/desktop/menu_icon-title.png");
+        quickMenuButton = new FlxButton(680, 611, "", openMenu); 
+        quickMenuButton.loadGraphic(Paths.image("desktop/menu_icon-title"));
         add(quickMenuButton);
         add(quickMenuButton);
 
 		bugButton = new FlxButton(840, 611, "", openForm); 
-        bugButton.loadGraphic("assets/shared/images/desktop/bug_icon-title.png");
+        bugButton.loadGraphic(Paths.image("desktop/bug_icon-title"));
         add(bugButton);
         add(bugButton);
 
-        #if debug
+        /*#if debug
         testSetup = new FlxButton(0, 0, "ReRun Setup", loadSetup);
         add(testSetup);
-        #end
+        #end*/
 
 		if (ClientPrefs.data.pcLight == true) {
 			dateText.color = FlxColor.BLACK;
@@ -225,7 +225,7 @@ class LoginState extends FlxState {
             CoolUtil.browserLoad('https://github.com/JerryXP/WinMario-Lunar-Engine/issues');
     }
 
-	function openPreMenu():Void {
+	/* function openPreMenu():Void {
             infoBox.loadGraphic("assets/shared/images/desktop/pop-up/quick-menu.png"); // Use AssetPaths or a raw string "assets/images/player.png"
             infoBox.screenCenter();
             add(infoBox);
@@ -235,7 +235,7 @@ class LoginState extends FlxState {
 
 			popX = new FlxButton(600, 400, "No", closeTheTab);
             add(popX);
-    }
+    }*/
 
 	function closeTheTab():Void {
             remove(popOK);
@@ -244,34 +244,13 @@ class LoginState extends FlxState {
     }
 
     function openMenu():Void {
-			remove(popOK);
-			remove(popX);
-            remove(infoBox);
-				enterButton.color = FlxColor.WHITE;
-				enterButton.alpha = 1;
+		// remove(popOK);
+		// remove(popX);
+        // remove(infoBox);
+		openSubState(new options.DesktopSettingsSubState());
+	}
 
-				if (enterButton != null)
-					enterButton.animation.play('flashing');
-
-				FlxG.camera.flash(VsliceOptions.FLASHBANG ? FlxColor.WHITE : 0x4CFFFFFF, 1);
-				FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
-                FlxG.sound.music.fadeOut();
-
-				transitioning = true;
-				// FlxG.sound.music.stop();
-
-				enterTimer = new FlxTimer().start(1, function(tmr:FlxTimer)
-				{
-                    FlxTransitionableState.skipNextTransIn = true;
-					FlxTransitionableState.skipNextTransOut = true;
-					FlxG.mouse.visible = false;
-					FlxG.switchState(new QuickMenu());
-
-					closedState = true;
-				});
-				// FlxG.sound.play(Paths.music('titleShoot'), 0.7);
-			}
-    #if debug
+    /*#if debug
     function loadSetup():Void {
 				testSetup.color = FlxColor.WHITE;
 				testSetup.alpha = 1;
@@ -296,7 +275,7 @@ class LoginState extends FlxState {
 				});
 				// FlxG.sound.play(Paths.music('titleShoot'), 0.7);
 			}
-    #end
+    #end*/
 
 	override function update(elapsed:Float)
 	{
