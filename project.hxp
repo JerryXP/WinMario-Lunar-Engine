@@ -584,7 +584,7 @@ class Project extends HXProject
 				addAssetPath("assets/base_game/characters_pixel", "assets/shared/images/characters", null, false, "*.png");
 				addAssetPath("assets/base_game/shared", "assets/shared", null, true);
 			}
-			if (!isWeb() || isMobile() || isSwitch() || !isDesktop())
+			if (!isWeb() && !isDesktop() && isMobile() && isSwitch())
 			{
 				addAssetPath("assets/base_game/week_data", "assets");
 				addAssetPath("assets/base_game/characters", "assets/shared/images/characters");
