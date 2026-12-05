@@ -312,7 +312,7 @@ class DesktopState extends FlxState {
         add(bugIssue);
         }
 
-        bio = new FlxButton(1045, 683, "", loadBio);
+        bio = new FlxButton(1085, 683, "", loadBio);
         bio.loadGraphic(Paths.image("desktop/biosicon"));
         add(bio);
         add(bio);
@@ -361,7 +361,7 @@ class DesktopState extends FlxState {
 		{
                         FlxTransitionableState.skipNextTransIn = true;
 		        FlxTransitionableState.skipNextTransOut = true;
-		        FlxG.switchState(new IntroVideoState());
+		        FlxG.switchState(new VideoState());
                         FlxG.mouse.visible = false;
 
 		        closedState = true;
@@ -462,7 +462,7 @@ class DesktopState extends FlxState {
     }
 
     function easterPlaced():Void {
-            easterBox.loadGraphic("assets/shared/images/desktop/pop-up/info-easter.png"); 
+            easterBox.loadGraphic(Paths.image("desktop/pop-up/info-easter")); 
             easterBox.screenCenter();
             add(easterBox);
 

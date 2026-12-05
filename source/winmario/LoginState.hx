@@ -166,11 +166,11 @@ class LoginState extends FlxState {
     }
 
     function startGame():Void {
-				enterButton.color = FlxColor.WHITE;
+				/*enterButton.color = FlxColor.WHITE;
 				enterButton.alpha = 1;
 
 				if (enterButton != null)
-					enterButton.animation.play('flashing');
+					enterButton.animation.play('flashing');*/
 
 				FlxG.camera.flash(VsliceOptions.FLASHBANG ? FlxColor.WHITE : 0x4CFFFFFF, 1);
 				FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
@@ -184,12 +184,12 @@ class LoginState extends FlxState {
                     FlxTransitionableState.skipNextTransIn = true;
 					FlxTransitionableState.skipNextTransOut = true;
 
-					// if (ClientPrefs.data.skipLogin != 'Desktop') {
-					FlxG.switchState(new DesktopState());
-					// } else {
-					// FlxG.mouse.visible = false;
-                   	// FlxG.switchState(new IntroVideoState());
-					// }
+					if (ClientPrefs.data.skipLogin != 'Desktop') {
+						FlxG.switchState(new DesktopState());
+					} else {
+						FlxG.mouse.visible = false;
+                   		FlxG.switchState(new VideoState());
+					}
 
 					closedState = true;
 				});
@@ -197,11 +197,11 @@ class LoginState extends FlxState {
 			}
 
     function exit():Void {
-            enterButton.color = FlxColor.WHITE;
+            /*enterButton.color = FlxColor.WHITE;
 				enterButton.alpha = 1;
 
 				if (enterButton != null)
-					enterButton.animation.play('flashing');
+					enterButton.animation.play('flashing');*/
 
 				FlxG.camera.flash(VsliceOptions.FLASHBANG ? FlxColor.WHITE : 0x4CFFFFFF, 1);
 				FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
@@ -214,7 +214,7 @@ class LoginState extends FlxState {
 				{
                     FlxTransitionableState.skipNextTransIn = true;
 					FlxTransitionableState.skipNextTransOut = true;
-					MusicBeatState.switchState(new OutroGameState());
+					MusicBeatState.switchState(new states.OutroGameState());
 
 					closedState = true;
 				});

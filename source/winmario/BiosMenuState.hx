@@ -18,7 +18,7 @@ import lime.app.Application;
 #if sys
 import sys.FileSystem;
 #end
-import flixel.addons.ui.FlxInputText;
+// import flixel.addons.ui.FlxInputText;
 
 class BiosMenuState extends MusicBeatState {
 	

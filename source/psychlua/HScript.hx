@@ -5,6 +5,9 @@ import objects.Character;
 import psychlua.LuaUtils;
 import psychlua.CustomSubstate;
 
+import winmario.LoginState;
+import winmario.LoginStateStrict;
+
 #if LUA_ALLOWED
 import psychlua.FunkinLua;
 #end
@@ -164,6 +167,8 @@ class HScript extends Iris
 		set('ClientPrefs', ClientPrefs);
 		set('MainMenuState', MainMenuState);
 		set('StoryMenuState', StoryMenuState);
+		set('LoginState', winmario.LoginState);
+		set('LoginStateStrict', winmario.LoginStateStrict);
 		set('ClientPrefs', ClientPrefs);
 		#if ACHIEVEMENTS_ALLOWED
 		set('Achievements', Achievements);
