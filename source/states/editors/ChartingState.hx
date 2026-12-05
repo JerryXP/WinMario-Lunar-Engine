@@ -4024,7 +4024,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 						var path:String = 'backups/$autosaveName';
 						state.close();
 
-						if(NativeFileSystem.exists(path))
+						if(FileSystem.exists(path))
 						{
 							try
 							{
@@ -4041,7 +4041,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	
 								var func:Void->Void = function()
 								{
-									Song.chartPath = NativeFileSystem.exists(originalPath) ? originalPath : null;
+									Song.chartPath = FileSystem.exists(originalPath) ? originalPath : null;
 									loadChart(loadedChart);
 									reloadNotesDropdowns();
 									prepareReload();
