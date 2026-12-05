@@ -3681,7 +3681,7 @@ public function endSong()
 
 	#if ACHIEVEMENTS_ALLOWED
 	var weekNoMiss:String = WeekData.getWeekFileName() + '_nomiss';
-	checkForAchievement([weekNoMiss, 'ur_bad', 'ur_good', 'hype', 'two_keys', 'toastie', 'debugger']);
+	checkForAchievement([weekNoMiss, 'ur_bad', 'ur_good', 'hype', 'two_keys', 'toastie' #if (BASE_GAME_FILES || mobile || switch) , 'debugger' #end]);
 	#end
 
 	var ret:Dynamic = callOnScripts('onEndSong', null, true);
@@ -5603,8 +5603,10 @@ private function checkForAchievement(achievesToCheck:Array<String> = null)
 				case 'toastie':
 					unlock = (!ClientPrefs.data.cacheOnGPU && !ClientPrefs.data.shaders && ClientPrefs.data.lowQuality && !ClientPrefs.data.antialiasing);
 
+				#if (BASE_GAME_FILES || mobile || switch)
 				case 'debugger':
 					unlock = (songName == 'test' && !usedPractice);
+				#end
 			}
 		}
 		else // any FC achievements, name should be "weekFileName_nomiss", e.g: "week3_nomiss";
