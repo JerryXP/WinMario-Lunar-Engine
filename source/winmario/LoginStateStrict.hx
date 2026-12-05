@@ -24,8 +24,9 @@ import flixel.addons.display.FlxGridOverlay;
 import haxe.Timer;
 import DateTools;
 import mikolka.compatibility.VsliceOptions;
+import objects.Alphabet;
 
-class LoginStateStrict extends MusicBeatState {
+class LoginStateStrict extends FlxState {
     private var button1:FlxButton;
     private var button2:FlxButton;
     private var button3:FlxButton;
@@ -179,7 +180,7 @@ class LoginStateStrict extends MusicBeatState {
         button10.label.color = FlxColor.WHITE;
         add(button10);
 
-		button11 = new FlxButton(1180, 650, "OPTIONS", openMenu);
+		button11 = new FlxButton(1180, 600, "OPTIONS", openMenu);
 		button11.color = FlxColor.BLUE;
         button11.label.color = FlxColor.WHITE;
         add(button11);

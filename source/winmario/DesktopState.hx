@@ -12,8 +12,9 @@ import flixel.addons.transition.FlxTransitionableState;
 import flixel.addons.transition.TransitionData;
 import flixel.addons.transition.TransitionData;
 import mikolka.compatibility.VsliceOptions;
+import objects.Alphabet;
 
-class DesktopState extends MusicBeatState {
+class DesktopState extends FlxState {
     private var start:FlxButton;
     private var exit:FlxButton;
     private var instagram:FlxButton;

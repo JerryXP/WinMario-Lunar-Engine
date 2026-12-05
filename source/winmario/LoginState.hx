@@ -23,8 +23,9 @@ import flixel.addons.display.FlxGridOverlay;
 import haxe.Timer;
 import DateTools;
 import mikolka.compatibility.VsliceOptions;
+import objects.Alphabet;
 
-class LoginState extends MusicBeatState {
+class LoginState extends FlxState {
     private var enterButton:FlxButton;
     private var exitButton:FlxButton;
     private var quickMenuButton:FlxButton;

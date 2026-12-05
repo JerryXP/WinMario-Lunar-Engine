@@ -167,6 +167,7 @@ class HScript extends Iris
 		set('ClientPrefs', ClientPrefs);
 		set('MainMenuState', MainMenuState);
 		set('StoryMenuState', StoryMenuState);
+		set('OptionsState', options.OptionsState);
 		set('LoginState', winmario.LoginState);
 		set('LoginStateStrict', winmario.LoginStateStrict);
 		set('ClientPrefs', ClientPrefs);
