@@ -35,7 +35,6 @@ class Achievements {
 		createAchievement('birthday',				{name: "Happy Birthday, WM/LXP!", description: "Play this Mod on August 28", hidden: true});
 		createAchievement('friday_night_play',		{name: "Just like the game!", description: "Play on a Friday... Night.", hidden: true});
 		#if BASE_GAME_FILES
-		#if (mobile || switch)
 		createAchievement('week1_nomiss',			{name: "More Like Daddy Queerest", description: "Beat Week 1 on Hard with no Misses."});
 		createAchievement('week2_nomiss',			{name: "IT IS THE SPOOKY MONTH", description: "Beat Week 2 on Hard with no Misses."});
 		createAchievement('week3_nomiss',			{name: "Pico Funny", description: "Beat Week 3 on Hard with no Misses."});
@@ -47,7 +46,6 @@ class Achievements {
 		createAchievement('collab1_nomiss',			{name: "Eat It Up! (kind of?)", description: "Beat Collab 1 on Hard with no Misses."});
 		createAchievement('roadkill_enthusiast',	{name: "Roadkill Enthusiast", description: "Watch the Henchmen die 50 times.", maxScore: 50, maxDecimals: 0});
 		createAchievement('debugger',				{name: "Debugger", description: "Beat the \"Test\" Stage from the Chart Editor.", hidden: true});
-		#end
 		#end
 		createAchievement('ur_bad',					{name: "L", description: "Complete a Song with a rating lower than 20%."});
 		createAchievement('ur_good',				{name: "You Should Drink More Water", description: "Complete a Song with a rating of 100%."});
