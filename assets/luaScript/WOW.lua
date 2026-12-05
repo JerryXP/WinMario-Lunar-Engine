@@ -120,9 +120,4 @@ function onUpdatePost()
         removeLuaScript('luaScript/coloredStrums')
     end
 
-    -- if Wavy Sustain Note is off
-    if not wavyNote then
-        removeLuaScript('luaScript/CustomNotesRender')
-    end
-
 end
