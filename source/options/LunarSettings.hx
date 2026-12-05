@@ -79,7 +79,7 @@ class LunarSettings extends BaseOptionsMenu
 			'What type of Healthbar Color Do you want, Mr. Boring?',
 			'vsliceLegacyBar2',
 			STRING,
-			['Custom', 'RvB', 'Vanillia']);
+			['Custom', 'RvB', 'Vanilla']);
 		addOption(option);
 
 		var option:Option = new Option('Opponent Note Glows',
