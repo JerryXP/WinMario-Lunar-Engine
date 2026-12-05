@@ -555,8 +555,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			}
 		};
 
-		add(playbar);
-
 		outputTxt = new FlxText(25, FlxG.height - 50, FlxG.width - 50, '', 20);
 		outputTxt.borderSize = 2;
 		outputTxt.borderStyle = OUTLINE_FAST;
@@ -637,7 +635,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		tipBg.scrollFactor.set();
 		tipBg.visible = tipBg.active = false;
 		tipBg.alpha = 0.6;
-		add(tipBg);
 		
 		fullTipText = new FlxText(0, 0, FlxG.width - 200);
 		fullTipText.setFormat(Paths.font('vcr.ttf'), 24, FlxColor.WHITE, CENTER);
@@ -692,11 +689,15 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			"Ctrl + S - Quicksave",
 		].join('\n');
 		fullTipText.screenCenter();
-		add(fullTipText);
 
 		#if TOUCH_CONTROLS_ALLOWED
 		addTouchPad('LEFT_FULL', 'CHART_EDITOR');
 		#end
+
+		add(playbar);
+		
+		add(tipBg);
+		add(fullTipText);
 
 		super.create();
 	}
@@ -1670,7 +1671,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			if(isMovingNotes && FlxG.mouse.justReleased)
 				stopMovingNotes();
 	
-			if(FlxG.mouse.x >= minX && FlxG.mouse.x < gridBg.x + gridBg.width)
+			if(!playbar.mouseOver() && FlxG.mouse.x >= minX && FlxG.mouse.x < gridBg.x + gridBg.width)
 			{
 				var diffX:Float = FlxG.mouse.x - gridBg.x;
 				var diffY:Float = FlxG.mouse.y - gridBg.y;
@@ -1879,7 +1880,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			}
 			else if(!ignoreClickForThisFrame)
 			{
-				if(FlxG.mouse.justPressed){
+				if(FlxG.mouse.justPressed && !playbar.mouseOver()){
 					resetSelectedNotes();
 				}
 	
@@ -5426,7 +5427,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		openSubState(new EditorPlayState(cast notes, [vocals, opponentVocals]));
 		upperBox.isMinimized = true;
-		upperBox.visible = mainBox.visible = infoBox.visible = false;
+		upperBox.visible = mainBox.visible = infoBox.visible = playbar.visible = false;
 	}
 
 	function goToPlayState()
@@ -5461,7 +5462,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		ClientPrefs.toggleVolumeKeys(true);
 		super.closeSubState();
 		upperBox.isMinimized = true;
-		upperBox.visible = mainBox.visible = infoBox.visible = true;
+		upperBox.visible = mainBox.visible = infoBox.visible = playbar.visible = true;
 		upperBox.bg.visible = false;
 		updateAudioVolume();
 	}

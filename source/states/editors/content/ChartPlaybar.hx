@@ -195,7 +195,11 @@ class ChartPlaybar extends FlxTypedGroup<FlxSprite>
 	 * If the mouse is on the bar (or dragging its slider): the editor shouldn't do anything with it there.
 	 */
 	public function mouseOver():Bool
-		return visible && (dragging || FlxG.mouse.screenY >= top);
+	{
+		if (!visible) return false;
+		var mousePos = FlxG.mouse.getViewPosition(getCamera());
+		return dragging || mousePos.y >= top;
+	}
 
 	override function update(elapsed:Float)
 	{
@@ -204,8 +208,9 @@ class ChartPlaybar extends FlxTypedGroup<FlxSprite>
 
 		var length:Float = (getLength != null) ? getLength() : 0;
 		var time:Float = (getTime != null) ? getTime() : 0;
-		var mouseX:Float = FlxG.mouse.screenX;
-		var mouseY:Float = FlxG.mouse.screenY;
+		var mousePos = FlxG.mouse.getViewPosition(getCamera());
+		var mouseX:Float = mousePos.x;
+		var mouseY:Float = mousePos.y;
 
 		// The slider
 		if(dragging)
@@ -278,6 +283,17 @@ class ChartPlaybar extends FlxTypedGroup<FlxSprite>
 		}
 
 		layoutTexts();
+	}
+
+	override function set_cameras(value:Array<FlxCamera>):Array<FlxCamera>
+	{
+		super.set_cameras(value);
+		for (member in members)
+		{
+			if (member != null)
+				member.cameras = value;
+		}
+		return value;
 	}
 
 	function getCamera():FlxCamera
