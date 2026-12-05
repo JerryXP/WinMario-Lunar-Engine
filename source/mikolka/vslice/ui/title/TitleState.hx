@@ -465,7 +465,11 @@ class TitleState extends MusicBeatState
 		#end
 		#if desktop
 		if (controls.BACK)
+			#if (VIDEOS_ALLOWED && !x86_BUILD)
 			MusicBeatState.switchState(new states.OutroGameState());
+			#else
+			openfl.Lib.application.window.close();
+			#end
 		#end
 
 		super.update(elapsed);

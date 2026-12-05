@@ -871,8 +871,8 @@ class Project extends HXProject
 		if (PROFILE_BUILD.isEnabled())
 		{
 			if (isLinux())
-				addAsset("art/desktop/icon16.png", "icon.png");
-			addIcon("art/desktop/icon16.png");
+				addAsset("iconApp/desktop/icon16.png", "icon.png");
+			addIcon("iconApp/desktop/icon16.png");
 			return;
 		}
 
@@ -921,16 +921,16 @@ class Project extends HXProject
 
 		if (isWindows())
 		{
-			addIcon("art/desktop/icon16.png", 16);
-			addIcon("art/desktop/icon32.png", 32);
-			addIcon("art/desktop/icon64.png", 64);
-			addIcon("art/desktop/icon128.png", 128);
-			addIcon("art/desktop/iconOG.png");
+			addIcon("iconApp/desktop/icon16.png", 16);
+			addIcon("iconApp/desktop/icon32.png", 32);
+			addIcon("iconApp/desktop/icon64.png", 64);
+			addIcon("iconApp/desktop/icon128.png", 128);
+			addIcon("iconApp/desktop/iconOG.png");
 		}
 
 		if (isSwitch())
 		{
-			addIcon("art/switch/icon256.png", 256);
+			addIcon("iconApp/switch/icon256.png", 256);
 		}
 	}
 
