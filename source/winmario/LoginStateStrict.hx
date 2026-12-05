@@ -25,7 +25,7 @@ import haxe.Timer;
 import DateTools;
 import mikolka.compatibility.VsliceOptions;
 
-class LoginStateStrict extends FlxState {
+class LoginStateStrict extends MusicBeatState {
     private var button1:FlxButton;
     private var button2:FlxButton;
     private var button3:FlxButton;
