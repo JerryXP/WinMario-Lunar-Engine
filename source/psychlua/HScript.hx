@@ -171,6 +171,7 @@ class HScript extends Iris
 		set('LoginState', winmario.LoginState);
 		set('LoginStateStrict', winmario.LoginStateStrict);
 		set('DesktopState', winmario.DesktopState);
+		set('DesktopSettingsSubState', options.DesktopSettingsSubState);
 		set('ClientPrefs', ClientPrefs);
 		#if ACHIEVEMENTS_ALLOWED
 		set('Achievements', Achievements);
