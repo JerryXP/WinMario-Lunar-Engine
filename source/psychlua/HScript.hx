@@ -172,6 +172,7 @@ class HScript extends Iris
 		set('LoginStateStrict', winmario.LoginStateStrict);
 		set('DesktopState', winmario.DesktopState);
 		set('DesktopSettingsSubState', options.DesktopSettingsSubState);
+		set('UserErrorSubstate', mikolka.vslice.components.crash.UserErrorSubstate);
 		set('ClientPrefs', ClientPrefs);
 		#if ACHIEVEMENTS_ALLOWED
 		set('Achievements', Achievements);

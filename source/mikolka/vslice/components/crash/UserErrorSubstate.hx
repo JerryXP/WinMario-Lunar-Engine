@@ -64,7 +64,7 @@ class UserErrorSubstate extends MusicBeatSubstate
 		panelBg.camera = camOverlay;
 		add(panelBg);
 
-		titleText = new FlxText(panelBg.x + 40, panelBg.y + 30, panelBg.width - 80, isCritical ? "CRASH" : "SYSTEM WARNING", 38);
+		titleText = new FlxText(panelBg.x + 40, panelBg.y + 30, panelBg.width - 80, isCritical ? "CRASH" : "CAUTION", 38);
 		titleText.setFormat(Paths.font("ModernDOS8x16.ttf"), 38, isCritical ? 0xFFFF4444 : 0xFFFFCC44, LEFT);
 		titleText.bold = true;
 		titleText.alpha = 0;
