@@ -145,7 +145,7 @@ class LoginState extends FlxState {
         add(exitButton);
         add(exitButton);
 
-        quickMenuButton = new FlxButton(680, 611, "", openMenu); 
+        quickMenuButton = new FlxButton(680, 611, "", openPreMenu); 
         quickMenuButton.loadGraphic(Paths.image("desktop/menu_icon-title"));
         add(quickMenuButton);
         add(quickMenuButton);
@@ -226,29 +226,45 @@ class LoginState extends FlxState {
             CoolUtil.browserLoad('https://github.com/JerryXP/WinMario-Lunar-Engine/issues');
     }
 
-	/* function openPreMenu():Void {
-            infoBox.loadGraphic("assets/shared/images/desktop/pop-up/quick-menu.png"); // Use AssetPaths or a raw string "assets/images/player.png"
-            infoBox.screenCenter();
-            add(infoBox);
-
-			popOK = new FlxButton(690, 400, "Yes", openMenu);
-            add(popOK);
-
-			popX = new FlxButton(600, 400, "No", closeTheTab);
-            add(popX);
-    }*/
-
 	function closeTheTab():Void {
             remove(popOK);
 			remove(popX);
             remove(infoBox);
     }
 
-    function openMenu():Void {
-		// remove(popOK);
-		// remove(popX);
-        // remove(infoBox);
-		openSubState(new options.DesktopSettingsSubState());
+    function openPreMenu():Void {
+        infoBox.loadGraphic(Paths.image("desktop/pop-up/quick-menu"));
+        infoBox.screenCenter();
+        add(infoBox);
+
+		popOK = new FlxButton(690, 400, "Yes", openMenu);
+        add(popOK);
+
+		popX = new FlxButton(600, 400, "No", closeTheTab);
+        add(popX);
+    }
+
+	function openMenu():Void 
+	{
+		remove(popOK);
+		remove(popX);
+        remove(infoBox);
+
+		FlxG.camera.flash(VsliceOptions.FLASHBANG ? FlxColor.WHITE : 0x4CFFFFFF, 1);
+		FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
+        FlxG.sound.music.fadeOut();
+
+		transitioning = true;
+
+		enterTimer = new FlxTimer().start(1, function(tmr:FlxTimer)
+		{
+            FlxTransitionableState.skipNextTransIn = true;
+			FlxTransitionableState.skipNextTransOut = true;
+			FlxG.mouse.visible = false;
+			FlxG.switchState(new QuickMenu());
+
+			closedState = true;
+		});
 	}
 
     /*#if debug

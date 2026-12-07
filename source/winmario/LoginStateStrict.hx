@@ -48,6 +48,10 @@ class LoginStateStrict extends FlxState {
     private var testSetup:FlxButton;
     private var testMobileSetup:FlxButton;
     #end*/
+
+	private var popOK:FlxButton;
+	private var popX:FlxButton;
+	var infoBox:FlxSprite = new FlxSprite(0, 0);
     
     var transitioning:Bool = false;
     var enterTimer:FlxTimer;
@@ -180,7 +184,7 @@ class LoginStateStrict extends FlxState {
         button10.label.color = FlxColor.WHITE;
         add(button10);
 
-		button11 = new FlxButton(1180, 600, "OPTIONS", openMenu);
+		button11 = new FlxButton(1180, 600, "QUICK MENU", openPreMenu);
 		button11.color = FlxColor.BLUE;
         button11.label.color = FlxColor.WHITE;
         add(button11);
@@ -253,12 +257,46 @@ class LoginStateStrict extends FlxState {
 		// FlxG.sound.play(Paths.music('titleShoot'), 0.7);
 	}
 
-	function openMenu():Void {
-		// remove(popOK);
-		// remove(popX);
-        // remove(infoBox);
-		openSubState(new options.DesktopSettingsSubState());
+	function openPreMenu():Void {
+        infoBox.loadGraphic(Paths.image("desktop/pop-up/quick-menu"));
+        infoBox.screenCenter();
+        add(infoBox);
+
+		popOK = new FlxButton(690, 400, "Yes", openMenu);
+        add(popOK);
+
+		popX = new FlxButton(600, 400, "No", closeTheTab);
+        add(popX);
+    }
+
+	function openMenu():Void 
+	{
+		remove(popOK);
+		remove(popX);
+        remove(infoBox);
+
+		FlxG.camera.flash(VsliceOptions.FLASHBANG ? FlxColor.WHITE : 0x4CFFFFFF, 1);
+		FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
+        FlxG.sound.music.fadeOut();
+
+		transitioning = true;
+
+		enterTimer = new FlxTimer().start(1, function(tmr:FlxTimer)
+		{
+            FlxTransitionableState.skipNextTransIn = true;
+			FlxTransitionableState.skipNextTransOut = true;
+			FlxG.mouse.visible = false;
+			FlxG.switchState(new QuickMenu());
+
+			closedState = true;
+		});
 	}
+
+	function closeTheTab():Void {
+        remove(popOK);
+		remove(popX);
+        remove(infoBox);
+    }
 
     function nope1():Void {
 				wrong1 = new FlxText(530, 600, 0, "Do you really think FNF Released\nbefore 2020? Try Again.", 24);
