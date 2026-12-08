@@ -27,7 +27,7 @@ You are allowed to use my Engine but if you use it to make a modified version or
 > 2. Do not use my Engine to program Malware or something Malicious. <br>
 > 3. Do not claim you made this Engine. Because that's plagiarism and it's illegal. (Yes. Seriously.) <br>
 > 4. Please do not ask/beg for Android or iOS builds. You already know why. If you don't, look through the [video](https://youtube.com/shorts/_oE-09RRod0?si=SPzLE6-YCYAlP1CJ).
-> 5. Even though Extra Keys is now here but... don't do too much. (yeah like please don't. I mean it. That also goes for you D&B people :D)
+> 5. Even though Extra Keys is now here but... don't do too much with it. (yeah. like please don't. I mean it. That also goes for you D&B + Vs. Shaggy people)
 
 > [!WARNING]
 **Number 1:** You may take several codes from this engine but some are mine and some (or several) are not mine. So be careful when you are trying to use it. <br><br>
