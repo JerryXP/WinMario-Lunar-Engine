@@ -590,13 +590,15 @@ class Project extends HXProject
 				addAssetPath("assets/base_game/characters", "assets/shared/images/characters");
 				addAssetPath("assets/base_game/characters_pixel", "assets/shared/images/characters");
 				addAssetPath("assets/base_game/shared", "assets/shared");
-				addAssetPath("assets/base_game/le_sserafim-anti-copyright", "");
+				addAssetPath("assets/base_game/le_sserafim-anti-copyright/assets", "assets");
+				embedAssetPath("assets/base_game/le_sserafim-anti-copyright/mods/custom_events", "assets/shared/custom_events");
 			}
 		}
 
 		if (MODS_ALLOWED.isEnabled())
 		{
 			addAssetPath("example_mods", "mods");
+			embedAssetPath("modded-shit", "assets/shared");
 		}
 
 		if (!isMobile())

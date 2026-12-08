@@ -104,7 +104,15 @@ class HScript extends Iris
 		{
 			var f:String = file.replace('\\', '/');
 			if(f.contains('/') && !f.contains('\n')) {
-				scriptThing = NativeFileSystem.getContent(f);
+				var realPath:String = NativeFileSystem.getPathLike(f);
+				if (realPath != null)
+					scriptThing = NativeFileSystem.getContent(realPath);
+				else if (openfl.utils.Assets.exists(f))
+					scriptThing = openfl.utils.Assets.getText(f);
+				else if (openfl.utils.Assets.exists('shared:' + f))
+					scriptThing = openfl.utils.Assets.getText('shared:' + f);
+				else
+					scriptThing = NativeFileSystem.getContent(f);
 				scriptName = f;
 			}
 		}
