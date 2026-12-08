@@ -50,6 +50,10 @@ class Note extends FlxSprite
 		'No Animation'
 	];
 
+	public static var opponentPlay:Bool = false;
+	public var playable(get, never):Bool;
+	inline function get_playable():Bool return opponentPlay ? !mustPress : mustPress;
+
 	public var extraData:Map<String, Dynamic> = new Map<String, Dynamic>();
 
 	public var strumTime:Float = 0;
@@ -495,23 +499,27 @@ class Note extends FlxSprite
 	{
 		super.update(elapsed);
 
-		if (mustPress)
+		if (playable)
 		{
-			canBeHit = (strumTime > Conductor.songPosition - (Conductor.safeZoneOffset * lateHitMult) &&
-						strumTime < Conductor.songPosition + (Conductor.safeZoneOffset * earlyHitMult));
+    		// The *2 is so that it's easier to hit them as well as no reason to die if it's slightly late
+    		if (strumTime > Conductor.songPosition - (Conductor.safeZoneOffset * lateHitMult)
+        		&& strumTime < Conductor.songPosition + (Conductor.safeZoneOffset * earlyHitMult))
+        		canBeHit = true;
+    		else
+        		canBeHit = false;
 
-			if (strumTime < Conductor.songPosition - Conductor.safeZoneOffset && !wasGoodHit)
-				tooLate = true;
+    		if (strumTime < Conductor.songPosition - Conductor.safeZoneOffset * lateHitMult && !wasGoodHit)
+        		tooLate = true;
 		}
 		else
 		{
-			canBeHit = false;
+    		canBeHit = false;
 
-			if (!wasGoodHit && strumTime <= Conductor.songPosition)
-			{
-				if(!isSustainNote || (prevNote.wasGoodHit && !ignoreNote))
-					wasGoodHit = true;
-			}
+    		if (strumTime < Conductor.songPosition + (Conductor.safeZoneOffset * earlyHitMult))
+    		{
+        		if ((isSustainNote && prevNote.wasGoodHit) || strumTime <= Conductor.songPosition)
+            	wasGoodHit = true;
+    		}
 		}
 
 		if (tooLate && !inEditor)

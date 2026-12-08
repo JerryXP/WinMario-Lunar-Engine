@@ -127,7 +127,7 @@ class CreditsData {
 			]),
 			
 			section('Special Thanks', [
-				person("VeritonR",		 "veritonr",	   "Helping me adding Custom State and MultiKey Support.\nUse Playbar in Charting State.",	 "https://github.com/VeritonR",		"8844DD"),
+				person("VeritonR",		 "veritonr",	   "Helping me adding Custom State\nUse an Playbar for Charting State, use his MultiKey Support, and use his Play Opponent Gameplay Chnager",	 "https://github.com/VeritonR",		"8844DD"),
 				person("TintGox",		 "tintgox",	   "Helped me with Kade Engine Color Timebar",	 "https://www.youtube.com/@tintgox10",		"008080"),
 				person("yoshifan66",	"yoshifan66",	"Sqaure Noteskin",		"https://www.youtube.com/@yoshifan66-h",	"00FF00"),
 			]),
