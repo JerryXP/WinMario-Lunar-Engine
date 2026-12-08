@@ -105,6 +105,7 @@ class FunkinLua {
 		set('chartPath', Song.chartPath);
 		set('startedCountdown', false);
 		set('curStage', PlayState.SONG.stage);
+		set('keyCount', backend.ExtraKeys.keyCount);
 
 		set('isStoryMode', PlayState.isStoryMode);
 		set('difficulty', PlayState.storyDifficulty);
@@ -164,7 +165,7 @@ class FunkinLua {
 			set('botPlay', game.cpuControlled);
 			set('practice', game.practiceMode);
 	
-			for (i in 0...4) {
+			for (i in 0...backend.ExtraKeys.MAX) {
 				set('defaultPlayerStrumX' + i, 0);
 				set('defaultPlayerStrumY' + i, 0);
 				set('defaultOpponentStrumX' + i, 0);

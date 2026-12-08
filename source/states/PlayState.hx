@@ -548,7 +548,10 @@ class PlayState extends MusicBeatState
 		PauseSubState.songName = null; // Reset to default
 		playbackRate = ClientPrefs.getGameplaySetting('songspeed');
 
-		keysArray = ['note_left', 'note_down', 'note_up', 'note_right'];
+		// (a song can have more or fewer than 4 arrows per side, see backend.ExtraKeys)
+		backend.ExtraKeys.setKeyCount(backend.ExtraKeys.countOf(SONG));
+		totalColumns = backend.ExtraKeys.keyCount;
+		keysArray = backend.ExtraKeys.actions();
 
 		// Initialize TPS/NPS system
 		notesHitArray = [];
@@ -2398,7 +2401,7 @@ class PlayState extends MusicBeatState
 		final isHitboxArrowMode = false;
 		#end
 
-		for (i in 0...4)
+		for (i in 0...totalColumns)
 		{
 		// FlxG.log.add(i);
 		var targetAlpha:Float = 1;
@@ -2445,8 +2448,8 @@ class PlayState extends MusicBeatState
 			if (ClientPrefs.data.middleScroll)
 			{
 				babyArrow.x += 310;
-				if (i > 1)
-				{ // Up and Right
+				if (i >= Std.int(totalColumns / 2))
+				{ // Up and Right (the second half)
 					babyArrow.x = FlxG.width - 310 - 168 - 100;
 					if(isHitboxArrowMode)
 						babyArrow.x += 40;
@@ -4646,7 +4649,7 @@ function noteMissCommon(direction:Int, note:Note = null)
 		if (note != null)
 			postfix = note.animSuffix;
 
-		var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length - 1, direction)))] + 'miss' + postfix;
+		var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, backend.ExtraKeys.animShape(direction))))] + 'miss' + postfix;
 		char.playAnim(animToPlay, true);
 
 		if (char != gf && lastCombo > 5 && gf != null && gf.hasAnimation('sad'))
@@ -4684,7 +4687,7 @@ function opponentNoteHit(note:Note):Void
 	else if (!note.noAnimation)
 	{
 		var char:Character = dad;
-		var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length - 1, note.noteData)))] + note.animSuffix;
+		var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, backend.ExtraKeys.animShape(note.noteData))))] + note.animSuffix;
 		if (note.gfNote)
 			char = gf;
 
@@ -4754,7 +4757,7 @@ public function goodNoteHit(note:Note):Void
 	{
 		if (!note.noAnimation)
 		{
-			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length - 1, note.noteData)))] + note.animSuffix;
+			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, backend.ExtraKeys.animShape(note.noteData))))] + note.animSuffix;
 
 			var char:Character = boyfriend;
 			var animCheck:String = 'hey';

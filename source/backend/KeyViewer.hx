@@ -33,7 +33,6 @@ class KeyViewer extends FlxSpriteGroup
 	public var kps:Int = 0;
 	public var total:Int = 0;
 	
-	// Referencia a PlayState para acceder a cpuControlled
 	private var playState:Dynamic = null;
 	
 	public function new(x:Float = 50, y:Float = 50, ?playStateRef:Dynamic = null)
@@ -41,21 +40,28 @@ class KeyViewer extends FlxSpriteGroup
 		super(x, y);
 		instance = this;
 		
-		keyCount = 4;
+		keyCount = (PlayState.SONG != null) ? backend.ExtraKeys.countOf(PlayState.SONG) : backend.ExtraKeys.keyCount;
 		playState = playStateRef;
 		
 		createKeyViewer();
 		centerOnScreen();
 		alpha = 0.6;
 	}
+
+	function getKeyMetrics():{size:Float, spacing:Float}
+	{
+		var size:Float = (keyCount > 4) ? Math.max(30, 45 * backend.ExtraKeys.scale()) : 45;
+		var spacing:Float = (keyCount > 6) ? 4 : 6;
+		return {size: size, spacing: spacing};
+	}
 	
 	function createKeyViewer()
 	{
-		var keySize:Float = 45;
-		var spacing:Float = 6;
+		var metrics = getKeyMetrics();
+		var keySize:Float = metrics.size;
+		var spacing:Float = metrics.spacing;
 		var totalWidth:Float = (keySize + spacing) * keyCount - spacing;
 		
-		// Crear botones de teclas y texto primero
 		for (i in 0...keyCount)
 		{
 			var keyButton = new KeyButton(i * (keySize + spacing), 0, keySize, i);
@@ -63,9 +69,12 @@ class KeyViewer extends FlxSpriteGroup
 			add(keyButton);
 			
 			var keyName:String = getKeyName(i);
-			var keyText = new FlxText(keyButton.x, keyButton.y, keySize, keyName, 14); 
-			var textColor = FlxColor.WHITE;
-			keyText.setFormat(Paths.font("vcr.ttf"), 14, textColor, CENTER);
+			if (keyCount > 4 && keyName.toUpperCase() == 'SPACE') keyName = 'SPC';
+
+			var fontSize:Int = (keyCount > 6) ? 10 : ((keyCount > 4) ? 12 : 14);
+			var keyText = new FlxText(keyButton.x, keyButton.y, keySize, keyName, fontSize);
+			keyText.wordWrap = false;
+			keyText.setFormat(Paths.font("vcr.ttf"), fontSize, FlxColor.WHITE, CENTER);
 			keyText.y += (keySize - keyText.height) / 2; 
 			keyText.alpha = 0.6; 
 			keyTexts.push(keyText);
@@ -74,7 +83,7 @@ class KeyViewer extends FlxSpriteGroup
 		
 		for (i in 0...keyCount)
 		{
-			var pressureBar = new PressureBar(i * (keySize + spacing), 0 - 10, keySize, i);
+			var pressureBar = new PressureBar(i * (keySize + spacing), -10, keySize, i);
 			pressureBars.push(pressureBar);
 			add(pressureBar);
 		}
@@ -92,15 +101,13 @@ class KeyViewer extends FlxSpriteGroup
 	
 	function getKeyName(keyIndex:Int):String
 	{
-		var keysArray = ['note_left', 'note_down', 'note_up', 'note_right'];
-		
+		var keysArray = backend.ExtraKeys.actions(keyCount);
 		if (keyIndex < keysArray.length) {
 			var keyBind = Controls.instance.keyboardBinds.get(keysArray[keyIndex]);
 			if (keyBind != null && keyBind.length > 0) {
 				return InputFormatter.getKeyName(keyBind[0]);
 			}
 		}
-		
 		return "?";
 	}
 	
@@ -113,6 +120,7 @@ class KeyViewer extends FlxSpriteGroup
 			keyTexts[keyIndex].color = keyColor;
 			keyTexts[keyIndex].alpha = 1.0;
 			
+			pressureBars[keyIndex].baseBottomY = keys[keyIndex].y - 10;
 			pressureBars[keyIndex].startGrowing();
 			
 			hitArray.unshift(Date.now());
@@ -134,12 +142,12 @@ class KeyViewer extends FlxSpriteGroup
 				currentBar.startFlying();
 				flyingBars.push(currentBar);
 				
-				var keySize:Float = 45;
-				var spacing:Float = 6;
-				var keyButton = keys[keyIndex];
-				var newBar = new PressureBar(keyIndex * (keySize + spacing), keyButton.y - 10, keySize, keyIndex);
+				var metrics = getKeyMetrics();
+				var localX:Float = keyIndex * (metrics.size + metrics.spacing);
+				var newBar = new PressureBar(localX, -10, metrics.size, keyIndex);
 				pressureBars[keyIndex] = newBar;
 				add(newBar);
+				newBar.baseBottomY = keys[keyIndex].y - 10;
 			} else {
 				currentBar.isGrowing = false;
 				currentBar.alpha = 0;
@@ -159,6 +167,7 @@ class KeyViewer extends FlxSpriteGroup
 			if (bar != null && bar.isDestroyed) {
 				flyingBars.splice(i, 1);
 				remove(bar, true);
+				bar.destroy();
 			}
 			i--;
 		}
@@ -227,12 +236,17 @@ class KeyViewer extends FlxSpriteGroup
 	
 	public function centerOnScreen()
 	{
-		var keySize:Float = 45;
-		var spacing:Float = 6;
-		var totalWidth = (keySize + spacing) * 4 - spacing;
-		
+		var metrics = getKeyMetrics();
+		var totalWidth = (metrics.size + metrics.spacing) * keyCount - metrics.spacing;
+
 		x = (FlxG.width - totalWidth) / 2 + ClientPrefs.data.keyViewerOffset[0];
 		y = FlxG.height - 150 + ClientPrefs.data.keyViewerOffset[1];
+
+		for (i in 0...pressureBars.length)
+		{
+			if (pressureBars[i] != null && i < keys.length)
+				pressureBars[i].baseBottomY = keys[i].y - 10;
+		}
 	}
 	
 	override function destroy()
@@ -260,6 +274,7 @@ class KeyButton extends FlxSprite
 	public var keyIndex:Int;
 	public var isPressed:Bool = false;
 	private var originalAlpha:Float = 0.6;
+	private var baseScale:Float = 1.0;
 	private var pressTween:FlxTween;
 	private var releaseTween:FlxTween;
 	
@@ -272,6 +287,7 @@ class KeyButton extends FlxSprite
 			loadGraphic(Paths.image('ui/others/key'));
 			setGraphicSize(Std.int(size), Std.int(size));
 			updateHitbox();
+			baseScale = scale.x;
 		} else {
 			var shape:Shape = new Shape();
 			shape.graphics.lineStyle(2, FlxColor.WHITE, 0.8);
@@ -284,6 +300,7 @@ class KeyButton extends FlxSprite
 			var bitmapData:BitmapData = new BitmapData(Std.int(size), Std.int(size), true, 0x00FFFFFF);
 			bitmapData.draw(shape);
 			loadGraphic(bitmapData);
+			baseScale = 1.0;
 		}
 		
 		color = FlxColor.WHITE;
@@ -302,7 +319,7 @@ class KeyButton extends FlxSprite
 			releaseTween = null;
 		}
 		
-		pressTween = FlxTween.tween(scale, {x: 0.85, y: 0.85}, 0.08, {
+		pressTween = FlxTween.tween(scale, {x: baseScale * 0.85, y: baseScale * 0.85}, 0.08, {
 			ease: FlxEase.quadOut
 		});
 	}
@@ -318,7 +335,7 @@ class KeyButton extends FlxSprite
 			pressTween = null;
 		}
 		
-		releaseTween = FlxTween.tween(scale, {x: 1.0, y: 1.0}, 0.12, {
+		releaseTween = FlxTween.tween(scale, {x: baseScale, y: baseScale}, 0.12, {
 			ease: FlxEase.elasticOut
 		});
 	}
@@ -345,17 +362,16 @@ class PressureBar extends FlxSprite
 	private var maxHeight:Float = 500;
 	private var growSpeed:Float = 150;
 	private var flyTween:FlxTween;
-	private var releaseTween:FlxTween;
 	private var fadeTween:FlxTween;
 	public var baseWidth:Float; 
-	public var baseY:Float; 
+	public var baseBottomY:Float; 
 	
 	public function new(x:Float, y:Float, width:Float, keyIndex:Int)
 	{
 		super(x, y);
 		this.keyIndex = keyIndex;
 		this.baseWidth = width;
-		this.baseY = y;
+		this.baseBottomY = y;
 		
 		var keyColor = CoolUtil.colorFromString(ClientPrefs.data.keyViewerColor);
 		makeGraphic(Std.int(width), 1, keyColor);
@@ -371,7 +387,7 @@ class PressureBar extends FlxSprite
 		alpha = 0.8;
 		var keyColor = CoolUtil.colorFromString(ClientPrefs.data.keyViewerColor);
 		makeGraphic(Std.int(baseWidth), 10, keyColor);
-		y = baseY - height;
+		y = baseBottomY - height;
 	}
 	
 	override function update(elapsed:Float)
@@ -386,14 +402,13 @@ class PressureBar extends FlxSprite
 			var keyColor = CoolUtil.colorFromString(ClientPrefs.data.keyViewerColor);
 			makeGraphic(Std.int(baseWidth), Std.int(newHeight), keyColor);
 			
-			y = baseY - height;
+			y = baseBottomY - height;
 		}
 	}
-	
+
 	public function startFlying()
 	{
 		isGrowing = false;
-		
 		var currentY = y;
 		flyTween = FlxTween.tween(this, {y: currentY - 100}, 1.0, {
 			ease: FlxEase.quadOut,
@@ -401,24 +416,24 @@ class PressureBar extends FlxSprite
 				isDestroyed = true;
 			}
 		});
-		
+
 		fadeTween = FlxTween.tween(this, {alpha: 0}, 1.0, {
 			ease: FlxEase.quadOut
 		});
 	}
-	
 
-	
 	override function destroy()
 	{
 		if (flyTween != null) {
 			flyTween.cancel();
 			flyTween = null;
 		}
+
 		if (fadeTween != null) {
 			fadeTween.cancel();
 			fadeTween = null;
 		}
+		
 		super.destroy();
 	}
 }

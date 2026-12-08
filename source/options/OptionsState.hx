@@ -18,6 +18,7 @@ class OptionsState extends MusicBeatState
 		'P-Slice Options',
 		'V-Slice Options',
 		'Gameplay Changer',
+		'Extra Keys',
 		#if TRANSLATIONS_ALLOWED 'Language', #end
 		#if (TOUCH_CONTROLS_ALLOWED || mobile)'Mobile Options' #end
 	];
@@ -66,6 +67,8 @@ class OptionsState extends MusicBeatState
 				openSubState(new VSliceSubState());
 			case 'Gameplay Changer':
 				openSubState(new GameplayChangersSubstate());
+			case 'Extra Keys':
+				openSubState(new ExtraKeysSubState());
 			#if (TOUCH_CONTROLS_ALLOWED || mobile)
 			case 'Mobile Options':
 				openSubState(new mobile.options.MobileOptionsSubState());

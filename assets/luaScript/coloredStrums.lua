@@ -15,25 +15,18 @@ function onEvent(name, val1, val2)
 end
 
 function colorizeStrums()
-	--Colorize strums
-	--Player 1
-	strumColFix(4, 7, getProperty('boyfriend.healthColorArray'))
+	local kc = keyCount or 4
+	-- Opponent (0 to kc - 1)
+	strumColFix(0, kc - 1, getProperty('dad.healthColorArray'))
 	
-	--Opponent
-	strumColFix(0, 3, getProperty('dad.healthColorArray'))
+	-- Player 1 (kc to kc * 2 - 1)
+	strumColFix(kc, (kc * 2) - 1, getProperty('boyfriend.healthColorArray'))
 end
 
 function strumColFix(stFrom, stTo, stCol)
-	--Final result
 	stCol = getColorFromHex(rgbToHex(stCol))
-
-	--Strum icon colored
-	for i = 0, 7 do
-		--Colorize
-		if i >= stFrom and i <= stTo then
-			--YAY
-			setPropertyFromGroup('strumLineNotes', i, 'color', stCol)
-		end
+	for i = stFrom, stTo do
+		setPropertyFromGroup('strumLineNotes', i, 'color', stCol)
 	end
 end
 

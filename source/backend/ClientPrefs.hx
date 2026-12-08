@@ -114,6 +114,9 @@ import states.InitState;
 		[0xFF71E300, 0xFFF6FFE6, 0xFF003100],
 		[0xFFFF884E, 0xFFFFFAF5, 0xFF6C0000]];
 
+	public var extraArrowRGB:Array<Array<FlxColor>> = ExtraKeys.defaultExtraColors();
+	public var extraArrowRGBPixel:Array<Array<FlxColor>> = ExtraKeys.defaultExtraColors();
+
 	public var ghostTapping:Bool = true;
 	public var timeBarType:String = 'WinMario (simple)';
 	public var scoreZoom:Bool = true;
@@ -265,6 +268,7 @@ class ClientPrefs {
 
 	public static function loadDefaultKeys()
 	{
+		ExtraKeys.addDefaultBinds(keyBinds); //(the keys of songs with more or fewer than 4 arrows)
 		defaultKeys = keyBinds.copy();
 		defaultButtons = gamepadBinds.copy();
 		defaultMobileBinds = mobileBinds.copy();

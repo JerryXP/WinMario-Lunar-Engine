@@ -412,6 +412,7 @@ class Main extends Sprite
 
 		// HScript files in "haxeScript/states/" folders that run on every screen except songs (see docs/STATE_SCRIPTS.md)
 		psychlua.StateScripts.init();
+		backend.ExtraKeys.init();
 
 		trace("Finishing up..");
 		debugDisplay = new FunkinDebugDisplay(10, 10, 0xFFFFFF);

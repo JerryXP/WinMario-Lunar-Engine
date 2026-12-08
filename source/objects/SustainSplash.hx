@@ -56,6 +56,10 @@ class SustainSplash extends FlxSprite
 		}
 		clipRect = new flixel.math.FlxRect(0, !PlayState.isPixelStage ? 0 : -210, frameWidth, frameHeight);
 
+		var ekScale:Float = backend.ExtraKeys.scale();
+		scale.set(ekScale, ekScale);
+		updateHitbox();
+
 		if (daNote.shader != null)
 		{
 			shader = new objects.NoteSplash.PixelSplashShaderRef().shader;
@@ -67,7 +71,8 @@ class SustainSplash extends FlxSprite
 
 		strumNote = strum;
 		alpha = ClientPrefs.data.holdSplashAlpha - (1 - strumNote.alpha);
-		offset.set(PlayState.isPixelStage ? 112.5 : 106.25, 100);
+		offset.set((PlayState.isPixelStage ? 112.5 : 106.25) * ekScale, 100 * ekScale);
+		setPosition(strum.x, strum.y);
 
 		if (timer != null)
 			timer.cancel();
