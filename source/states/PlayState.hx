@@ -1696,7 +1696,7 @@ class PlayState extends MusicBeatState
         var insult:String = Language.getPhrase('rating_winmario_$ratingName', ratingName);
 		// Legacy
 		var insultLegacyRating:String = Language.getPhrase('rating_winmarioLegacy_$ratingLegacyName', ratingLegacyName);
-		var insultLegacyRank:String = Language.getPhrase('rating_winmarioLegacy_$rankLegacyName', rankLegacyName);
+		var insultLegacyRank:String = Language.getPhrase('rating_winmarioLegacyRanks_$rankLegacyName', rankLegacyName);
 		// Pico Engine
         var insultPico:String = Language.getPhrase('rating_pico_$ratingPicoName', ratingPicoName);
 		// Codename
