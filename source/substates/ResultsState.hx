@@ -21,6 +21,9 @@ import backend.OFLSprite;
 import mikolka.vslice.StickerSubState;
 import StringTools;
 import mikolka.funkin.Scoring.ScoringRank;
+import flixel.tweens.FlxTween;
+import flixel.tweens.FlxEase;
+import flixel.addons.transition.FlxTransitionableState;
 
 #if mobile
 import mobile.backend.TouchUtil;
@@ -66,6 +69,9 @@ class ResultsState extends MusicBeatState
     static var use24HourFormat:Null<Bool> = true;
     static var dateFormat:String = "MM/DD/YYYY";
     static var timeFormat:String = "HH:mm";
+
+    var rankBg:FlxSprite;
+    var transitioning:Bool = false;
 
     public function new(params:Dynamic)
     {
@@ -236,6 +242,10 @@ class ResultsState extends MusicBeatState
         continueText.setFormat(Paths.font("vcr.ttf"), 26, FlxColor.WHITE, "center");
         add(continueText);
 
+        rankBg = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+        rankBg.alpha = 0;
+        add(rankBg);
+
         #if mobile
         addTouchPad('NONE', 'A');
         #end
@@ -325,19 +335,65 @@ class ResultsState extends MusicBeatState
         if (FlxG.touches.getFirst() != null && FlxG.touches.getFirst().justPressed) shouldContinue = true;
         #end
         
-        if (shouldContinue)
-        {
-            #if MODS_ALLOWED
-            Mods.currentModDirectory = '';
-            #end
-            
-            // If it's a full week, return to the Story Menu; otherwise, return to Freeplay.
-            if (params.isWeek != null && params.isWeek == true) {
-                openSubState(new StickerSubState(null, (sticker) -> new StoryMenuState(sticker)));
-            } else {
-                openSubState(new StickerSubState(null, (sticker) -> FreeplayState.build(null, sticker)));
-            }
-        }
+        if (shouldContinue && !transitioning)
+		{
+			transitioning = true;
+
+			#if MODS_ALLOWED
+			Mods.currentModDirectory = '';
+			#end
+
+			var isWeek:Bool = (params.isWeek != null && params.isWeek == true);
+			var isPractice:Bool = (params.isPractice != null && params.isPractice == true);
+
+			var prevRank:Null<ScoringRank> = params.prevScoreRank;
+			var newRank:Null<ScoringRank> = params.newScoreRank;
+			var hasHigherRank:Bool = false;
+
+			if (!isWeek && !isPractice && newRank != null)
+			{
+				if (prevRank == null)
+					hasHigherRank = true;
+				else
+					hasHigherRank = (newRank > prevRank);
+			}
+
+			if (isWeek)
+			{
+				openSubState(new StickerSubState(null, (sticker) -> new StoryMenuState(sticker)));
+			}
+			else if (hasHigherRank)
+			{
+				if (FlxG.sound.music != null)
+				{
+					FlxTween.tween(FlxG.sound.music, {volume: 0}, 0.8);
+					FlxTween.tween(FlxG.sound.music, {pitch: 3}, 0.1, {
+						onComplete: _ -> FlxTween.tween(FlxG.sound.music, {pitch: 0.5}, 0.4)
+					});
+				}
+
+				FlxTween.tween(rankBg, {alpha: 1}, 0.5, {
+					ease: FlxEase.expoOut,
+					onComplete: function(_) {
+						if (FlxG.sound.music != null) FlxG.sound.music.pause();
+						FlxTransitionableState.skipNextTransOut = true;
+						FlxG.switchState(() -> FreeplayState.build({
+							fromResults: {
+								oldRank: prevRank ?? ScoringRank.SHIT,
+								newRank: newRank,
+								songId: params.songId != null ? params.songId : Paths.formatToSongPath(params.songName),
+								difficultyId: params.difficulty,
+								playRankAnim: true
+							}
+						}));
+					}
+				});
+			}
+			else
+			{
+				openSubState(new StickerSubState(null, (sticker) -> FreeplayState.build(null, sticker)));
+			}
+		}
     }
 
     function animateInt(current:Int, target:Int):Int {

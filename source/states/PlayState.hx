@@ -3724,6 +3724,13 @@ public function endSong()
 			totalNotesHit: totalPlayed,
 			totalNotes: 69,
 		};
+
+			var songId:String = Paths.formatToSongPath(SONG.song);
+			var diffStr:String = Difficulty.getString();
+			var prevScore:Int = Highscore.getScore(Song.loadedSongName, storyDifficulty);
+			var prevAcc:Float = Highscore.getRating(Song.loadedSongName, storyDifficulty);
+			var prevRank:ScoringRank = (prevScore > 0) ? Scoring.calculateRankFromData(prevScore, prevAcc, false) : null;
+
 			#if !switch
 			var percent:Float = ratingPercent;
 			if(Math.isNaN(percent)) percent = 0;
@@ -3731,13 +3738,15 @@ public function endSong()
 			#end
 			playbackRate = 1;
 
-		if (!chartingMode && !cpuControlled && !isStoryMode) {
-				// INICIAR FREAKYMENU ANTES DE IR A RESULTSSTATE
+			var comboBreaks:Int = songMisses + ratingsData[3].hits + ratingsData[4].hits;
+			var newRank:ScoringRank = Scoring.calculateRankFromData(songScore, ratingPercent, comboBreaks == 0);
+
+			if (!chartingMode && !cpuControlled && !isStoryMode) {
 				FlxG.sound.playMusic(Paths.music('result-score'), 0.7, true);
 				
 				MusicBeatState.switchState(new ResultsState({
 					score: songScore,
-					prevHighScore: Highscore.getScore(Song.loadedSongName, storyDifficulty),
+					prevHighScore: prevScore,
 					accuracy: ratingPercent,
 					flawlesss: ratingsData[0].hits,
 					sicks: ratingsData[1].hits,
@@ -3748,17 +3757,20 @@ public function endSong()
 					maxCombo: maxCombo,
 					totalNotes: totalPlayed,
 					songName: SONG.song,
-					difficulty: Difficulty.getString(),
+					songId: songId,
+					difficulty: diffStr,
 					isMod: Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0,
 					modFolder: Mods.currentModDirectory,
 					isPractice: practiceMode,
 					ratingName: ratingName,
 					ratingFC: ratingFC,
-					hitData: hitDataArray
+					hitData: hitDataArray,
+					prevScoreRank: prevRank,
+					newScoreRank: newRank
 				}));
-			transitioning = true;
-			return true;
-		}
+				transitioning = true;
+				return true;
+			}
 
 			if (chartingMode)
 			{
