@@ -32,7 +32,6 @@ class InfoDesktop extends MusicBeatState
 			"Information
 
 			Lunar Engine " + MainMenuState.lunarVersion + "
-			WinMario " + MainMenuState.winmarioVersion + "
 			======
 			Psych Engine: v" + MainMenuState.psychEngineVersion + "
 			P-Slice: v" + MainMenuState.pSliceVersion + "

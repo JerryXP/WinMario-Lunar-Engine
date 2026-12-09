@@ -12,7 +12,9 @@ class QuickMenu extends MusicBeatState
 	var options:Array<String> = [
 		'Story Menu',
 		'Freeplay',
+		#if desktop
 		'OST',
+		#end
 		'Credits',
 		'Options',
 		#if MODS_ALLOWED 

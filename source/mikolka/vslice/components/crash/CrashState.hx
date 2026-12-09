@@ -53,7 +53,7 @@ class CrashState extends FlxState
 			errMsg += '\n';
             errMsg += 'P-Slice ${MainMenuState.pSliceVersion}$star\n';
 			errMsg += 'Psych Engine ${MainMenuState.psychEngineVersion}$star\n';
-			errMsg += 'WinMario ${MainMenuState.winmarioVersion}$star\n';
+			// errMsg += 'WinMario ${MainMenuState.winmarioVersion}$star\n';
             errMsg += '\nUncaught Error: ' + error.message + "\n";
             for (x in error.extendedTrace)
             {

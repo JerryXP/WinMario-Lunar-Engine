@@ -13,18 +13,6 @@ import flixel.addons.display.FlxGridOverlay;
 class MainMenuState extends MusicBeatState
 {
 	public static var lunarVersion:String = '1.5'; // This is also used for Discord RPC
-	public static var winmarioVersion:String = '3.4';
-
-	/**
-	 * #if LEGACY_PSYCH
-	 * public static var psychEngineVersion:String = '0.6.3'; // This is also used for Discord RPC
-	 * public static var lunarVersion:String = 'DON\'T SUPPORT 0.6.3 PSYCH.';
-	 * public static var winmarioVersion:String = '3.3.75';
-	 * #end
-	 *
-	 * C'mon bro. Lunar Engine was not for Psych 0.6.3
-	 * In the first place. Don't you fucking try it.
-	**/
 
 	//Other Versions
 	public static var psychEngineVersion:String = '1.0.4'; 
@@ -110,15 +98,10 @@ class MainMenuState extends MusicBeatState
 		magenta.color = 0xF800080;
 		add(magenta);
 
-		var luaVer:FlxText = new FlxText(0, FlxG.height - 36, FlxG.width, "Lunar Engine " + lunarVersion, 12);
+		var luaVer:FlxText = new FlxText(0, FlxG.height - 18, FlxG.width, "Lunar Engine " + lunarVersion, 12);
 		luaVer.setFormat(Paths.font("score.ttf"), 16, 0xC080FF, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		luaVer.scrollFactor.set();
 		add(luaVer);
-
-		var winVer:FlxText = new FlxText(0, FlxG.height - 18, FlxG.width, "WinMario Based: " + winmarioVersion, 12);
-		winVer.setFormat(Paths.font("score.ttf"), 16, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		winVer.scrollFactor.set();
-		add(winVer);
 
 		//////////////////////////////////////////////////////////
 
