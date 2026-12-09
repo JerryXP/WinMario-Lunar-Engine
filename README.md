@@ -111,7 +111,7 @@ I will just use this as Help Wanted because I don't know how to implement them (
 > Things to add:
 > - ~~Add StepMania and osu!Mania Chart Converters (for Non-Funkin Category)~~ (☑️Successful but only StepMania made it through.)
 > - ~~Modchart Editor~~ (❌Scrapped because Can't Implemented.)
-> - MultiKey Support
+> - ~~MultiKey Support~~ (✅Successful!)
 > - ~~Custom/Scripted States or Classes (like Codename Engines)~~ (✅Successful!)
 > - ~~Add V-Slice Mod Support~~ (❌Scrapped because it's Impossible)
 > - ~~Fix the Soundtrack State Crashes when you are trying to access Erect Remixes~~ (✅Successful!)
