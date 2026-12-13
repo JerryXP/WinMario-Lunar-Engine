@@ -83,7 +83,7 @@ class MainMenuState extends MusicBeatState {
 		#end
 
 		if (FlxG.sound.music != null) {
-        	FlxG.sound.music.volume = 1.0;
+        	FlxG.sound.music.volume = 0.7;
     	}
 
 		FlxG.mouse.visible = true;
