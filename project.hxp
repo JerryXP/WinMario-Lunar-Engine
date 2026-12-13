@@ -140,12 +140,14 @@ class Project extends HXProject
 	/**
 	 * `-DHSCRIPT_ALLOWED`
 	 * Adds support for Psych's HScript files. Enabled on desktop and mobile.
+	 * It's Required for Lunar Engine because Changing Stage Event & Winning Icons is needed.
 	 */
 	static final HSCRIPT_ALLOWED:FeatureFlag = "HSCRIPT_ALLOWED";
 
 	/**
 	 * `-DLUA_ALLOWED`
 	 * Adds support for Psych's lua files. Enabled when compiling to C++.
+	 * It's Required for Lunar Engine because Most of the Options is using it.
 	 */
 	static final LUA_ALLOWED:FeatureFlag = "LUA_ALLOWED";
 
@@ -157,6 +159,12 @@ class Project extends HXProject
 	 * Enables Discord's Rich Presence integration. Enabled on desktop, excluding HashLink.
 	 */
 	static final DISCORD_ALLOWED:FeatureFlag = "DISCORD_ALLOWED";
+
+	/**
+	 * `-DONLINE_ALLOWED`
+	 * Enabled if you want people play with other people around the world.
+	 */
+	static final ONLINE_ALLOWED:FeatureFlag = "ONLINE_ALLOWED";
 
 	/**
 	 * `-DBASE_GAME_FILES`
@@ -389,10 +397,12 @@ class Project extends HXProject
 			NATIVE_LOOKUP.apply(MODS_ALLOWED.isEnabled());
 		}
 
+		// DO NOT DELETE THOSE, IT'S REQUIRED FOR LUNAR ENGINE
 		HSCRIPT_ALLOWED.apply(isDesktop() || isMobile() || isSwitch());
 		LUA_ALLOWED.apply(isCPP() || isSwitch());
 
 		DISCORD_ALLOWED.apply(isDesktop() && !isHashLink() && !isSwitch() && !isMobile());
+		ONLINE_ALLOWED.apply(isDesktop() && !isHashLink() && !isSwitch() && !isMobile());
 		BASE_GAME_FILES.apply(true);
 		TOUCH_CONTROLS_ALLOWED.apply(isMobile() || isWeb() || isDebug() || isSwitch());
 		CHECK_FOR_UPDATES.apply(!isWeb() && !isHashLink() || isSwitch() || isDesktop() || isMobile());

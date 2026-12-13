@@ -49,6 +49,11 @@ class ControlsSubState extends MusicBeatSubstate
 		[false, 'DEBUG'],
 		[false, 'Key 1', 'debug_1', 'Debug Key #1'],
 		[false, 'Key 2', 'debug_2', 'Debug Key #2']
+		#if ONLINE_ALLOWED
+		,[false],
+		[false, 'ONLINE'],
+		[false, 'Chat', 'chat', 'Online Chat']
+		#end
 	];
 	var curOptions:Array<Int>;
 	var curOptionsValid:Array<Int>;
@@ -537,4 +542,19 @@ class ControlsSubState extends MusicBeatSubstate
 		selectSpr.sprTracker = grpBlacks.members[Math.floor(curSelected * 2) + (curAlt ? 1 : 0)];
 		selectSpr.visible = (selectSpr.sprTracker != null);
 	}
+
+	public static function conflictsOf(action:String):Array<String>
+ 	{
+ 		var conflicts:Array<String> = [];
+ 		var binds = ClientPrefs.keyBinds.get(action);
+ 		if (binds == null) return conflicts;
+ 		for (other => otherBinds in ClientPrefs.keyBinds)
+ 		{
+ 			if (other == action || otherBinds == null) continue;
+ 			for (k in binds)
+ 				if (k != NONE && otherBinds.contains(k) && !conflicts.contains(other))
+ 					conflicts.push(other);
+ 		}
+ 		return conflicts;
+ 	}
 }

@@ -7,7 +7,7 @@ import openfl.display.BitmapData;
 import backend.CreditsData;
 import backend.CreditsData.CreditSection;
 import backend.CreditsData.CreditPerson;
-import mikolka.vslice.ui.MainMenuState;
+import camellia.MainMenuState;
 
 using StringTools;
 

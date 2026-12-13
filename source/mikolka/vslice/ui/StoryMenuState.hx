@@ -24,6 +24,7 @@ import editors.MasterEditorMenu;
 #end
 import flixel.addons.display.FlxBackdrop;
 import flixel.addons.display.FlxGridOverlay;
+import camellia.MainMenuState;
 
 class StoryMenuState extends MusicBeatState
 {

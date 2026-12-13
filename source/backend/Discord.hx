@@ -12,6 +12,7 @@ import flixel.util.FlxStringUtil;
 
 class DiscordClient
 {
+	private static var nextParty:Array<Int> = null;
 	public static var isInitialized:Bool = false;
 	private inline static final _defaultID:String = "1483280234911498380";
 	public static var clientID(default, set):String = _defaultID;
@@ -39,6 +40,11 @@ class DiscordClient
 	{
 		isInitialized = false;
 		Discord.Shutdown();
+	}
+
+	public static function setParty(size:Int, max:Int):Void
+	{
+		nextParty = (size > 0 && max > 0) ? [size, max] : null;
 	}
 	
 	private static function onReady(request:cpp.RawConstPointer<DiscordUser>):Void
@@ -98,24 +104,27 @@ class DiscordClient
 		isInitialized = true;
 	}
 
-	public static function changePresence(details:String = 'In the Menus', ?state:String, ?smallImageKey:String, ?hasStartTimestamp:Bool, ?endTimestamp:Float, largeImageKey:String = 'icon')
+	public static function changePresence(details:String = 'In the Menus', ?state:String, ?smallImageKey:String, ?hasStartTimestamp:Bool, ?endTimestamp:Float, largeImageKey:String = 'icon', ?smallImageText:String)
 	{
 		var startTimestamp:Float = 0;
 		if (hasStartTimestamp) startTimestamp = Date.now().getTime();
 		if (endTimestamp > 0) endTimestamp = startTimestamp + endTimestamp;
 
+		presence.setParty(nextParty != null ? nextParty[0] : 0, nextParty != null ? nextParty[1] : 0);
+		nextParty = null;
+
 		presence.state = state;
 		presence.details = details;
 		presence.smallImageKey = smallImageKey;
+		presence.smallImageText = smallImageText;
 		presence.largeImageKey = largeImageKey;
 		presence.largeImageText = 'Version: ${MainMenuState.lunarVersion}';
 		// Obtained times are in milliseconds so they are divided so Discord can use it
 		presence.startTimestamp = Std.int(startTimestamp / 1000);
 		presence.endTimestamp = Std.int(endTimestamp / 1000);
 		updatePresence();
-
-		//trace('Discord RPC Updated. Arguments: $details, $state, $smallImageKey, $hasStartTimestamp, $endTimestamp, $largeImageKey');
 	}
+
 
 	public static function updatePresence()
 	{
@@ -171,6 +180,7 @@ private final class DiscordPresence
 	public var state(get, set):String;
 	public var details(get, set):String;
 	public var smallImageKey(get, set):String;
+	public var smallImageText(get, set):String;
 	public var largeImageKey(get, set):String;
 	public var largeImageText(get, set):String;
 	public var startTimestamp(get, set):Int;
@@ -181,6 +191,25 @@ private final class DiscordPresence
 	function new()
 	{
 		__presence = #if (hxdiscord_rpc > "1.2.4") new DiscordRichPresence(); #else DiscordRichPresence.create(); #end
+	}
+
+	public function setParty(size:Int, max:Int):Void
+	{
+		__presence.partySize = size;
+		__presence.partyMax = max;
+		__presence.partyId = (size > 0 && max > 0) ? 'online_lobby' : null;
+	}
+
+	// ... existing getters/setters ...
+
+	@:noCompletion inline function get_smallImageText():String
+	{
+		return __presence.smallImageText;
+	}
+
+	@:noCompletion inline function set_smallImageText(value:String):String
+	{
+		return __presence.smallImageText = value;
 	}
 
 	public function toString():String

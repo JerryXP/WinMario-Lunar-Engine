@@ -52,7 +52,7 @@ class StickerSubState extends MusicBeatSubstate
     //controls.isInSubstate = true;
     super();
 
-    this.targetState = (targetState == null) ? ((sticker) -> new MainMenuState()) : targetState;
+    this.targetState = (targetState == null) ? ((sticker) -> new MainMenuState(true)) : targetState;
 
     // todo still
     // make sure that ONLY plays mp3/ogg files
@@ -103,11 +103,16 @@ class StickerSubState extends MusicBeatSubstate
     // grpStickers.cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
     grpStickers.cameras = FlxG.cameras.list;
 
-    if (oldStickers != null)
+    if (oldStickers != null && oldStickers.length > 0)
     {
       for (sticker in oldStickers)
       {
-        grpStickers.add(sticker);
+        if (sticker == null) continue;
+        var fresh = new StickerSprite(sticker.x, sticker.y, null, sticker.stickerPath);
+        fresh.angle = sticker.angle;
+        fresh.scale.set(sticker.scale.x, sticker.scale.y);
+        fresh.timing = sticker.timing;
+        grpStickers.add(fresh);
       }
 
       degenStickers();
@@ -120,33 +125,36 @@ class StickerSubState extends MusicBeatSubstate
   {
     grpStickers.cameras = FlxG.cameras.list;
 
-    /*
-      if (dipshit != null)
-      {
-        FlxG.removeChild(dipshit);
-        dipshit = null;
-      }
-     */
-
     if (grpStickers.members == null || grpStickers.members.length == 0)
     {
       switchingState = false;
+      FlxTransitionableState.skipNextTransIn = false;
       close();
       return;
     }
 
+    var total:Int = grpStickers.members.length;
+    var completed:Int = 0;
+
     for (ind => sticker in grpStickers.members)
     {
       new FlxTimer().start(sticker.timing, _ -> {
-        sticker.visible = false;
-        var daSound:String = FlxG.random.getObject(sounds);
-        #if !LEGACY_PSYCH
-        new FlxSound().loadEmbedded(Paths.sound(daSound)).play();
-        #else
-        new FlxSound().loadEmbedded(Paths.sound(daSound,"shared")).play();
-        #end
+        if (sticker != null) sticker.visible = false;
+        if (sounds != null && sounds.length > 0)
+        {
+          var daSound:String = FlxG.random.getObject(sounds);
+          if (daSound != null)
+          {
+            #if !LEGACY_PSYCH
+            new FlxSound().loadEmbedded(Paths.sound(daSound)).play();
+            #else
+            new FlxSound().loadEmbedded(Paths.sound(daSound, "shared")).play();
+            #end
+          }
+        }
 
-        if (grpStickers == null || ind == grpStickers.members.length - 1)
+        completed++;
+        if (grpStickers == null || completed >= total)
         {
           switchingState = false;
           FlxTransitionableState.skipNextTransIn = false;
@@ -373,7 +381,6 @@ class StickerSubState extends MusicBeatSubstate
 
   override public function destroy():Void
   {
-    //controls.isInSubstate = false;
     if (switchingState) return;
     super.destroy();
   }
@@ -382,9 +389,34 @@ class StickerSubState extends MusicBeatSubstate
 class StickerSprite extends FlxSprite
 {
   public var timing:Float = 0;
-  var stickerPath:String;
+  public var stickerPath:String;
+
   public function loadSticker() {
-    loadGraphic(Paths.image(stickerPath));
+    var img = Paths.image(stickerPath);
+    if (img == null || img.isDestroyed || img.bitmap == null #if (openfl >= "8.0.0") || img.bitmap.image == null #end)
+    {
+      var cacheKey = (img != null && img.key != null) ? img.key : 'assets/shared/images/$stickerPath.png';
+      if (img != null) FlxG.bitmap.remove(img);
+
+      var rawPath = Paths.getPath('images/$stickerPath.png', IMAGE);
+      var bmp:openfl.display.BitmapData = null;
+      #if sys
+      if (sys.FileSystem.exists(rawPath))
+        bmp = openfl.display.BitmapData.fromFile(rawPath);
+      #end
+      if (bmp == null && openfl.utils.Assets.exists(rawPath))
+        bmp = openfl.utils.Assets.getBitmapData(rawPath, false);
+
+      if (bmp != null)
+        img = FlxG.bitmap.add(bmp, false, cacheKey);
+    }
+
+    if (img != null)
+    {
+      loadGraphic(img);
+      graphic.persist = true;
+      graphic.destroyOnNoUse = false;
+    }
     updateHitbox();
     scrollFactor.set();
   }
@@ -395,7 +427,6 @@ class StickerSprite extends FlxSprite
     stickerPath = stickerSet == null ? stickerName : 'transitionSwag/$stickerSet/$stickerName';
     antialiasing = VsliceOptions.ANTIALIASING;
     loadSticker();
-    
   }
 }
 

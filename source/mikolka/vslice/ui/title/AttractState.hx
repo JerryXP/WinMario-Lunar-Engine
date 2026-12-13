@@ -167,12 +167,12 @@ class AttractState extends MusicBeatSubstate
     }
     else{
       FlxG.sound.playMusic(Paths.music('freakyMenu'), 0.7);
-      if (Date.now().getMonth() == 7 && Date.now().getDate() == 28) {
-        FlxG.switchState(() -> new birthday.TitleState());
-      }
-      else {
+      //if (Date.now().getMonth() == 7 && Date.now().getDate() == 28) {
+        //FlxG.switchState(() -> new birthday.TitleState());
+      //}
+      //else {
         FlxG.switchState(() -> new TitleState());
-      }
+      //}
     }
   }
 }

@@ -46,7 +46,9 @@ import states.InitState;
 	public var playSongOST:Bool = false; // Access Songs through Soundtrack State
 	#end
 	public var clock:String = '12 Hour'; // Clock type
-	public var showWatermark:Bool = false; // Show a Watermark throught the Game
+	public var showWatermark:Bool = false; // Show a Watermark throught the Game.
+
+	public var opponentView:Bool = true; //online: the other player's notes shown the way they see them (their downscroll, their lanes)
 
 	// Mobile and Mobile Controls Releated
 	public var extraHints:String = "NONE"; // hitbox extra hint option
@@ -146,7 +148,8 @@ import states.InitState;
 		'instakill' => false,
 		'practice' => false,
 		'botplay' => false,
-		'opponentplay' => false
+		'opponentplay' => false,
+ 		'playasopponent' => false
 	];
 	public var comboOffset:Array<Int> = [0, 0, 0, 0, 0];
 	public var ratingOffset:Int = 0;
@@ -195,6 +198,10 @@ class ClientPrefs {
 		
 		'debug_1'		=> [SEVEN],
 		'debug_2'		=> [EIGHT]
+		
+		#if ONLINE_ALLOWED
+		,'chat'			=> [T], //the online chat (see online.backend.OnlineChat)
+		#end
 	];
 	public static var gamepadBinds:Map<String, Array<FlxGamepadInputID>> = [
 		'note_up'		=> [DPAD_UP, Y],
@@ -295,8 +302,12 @@ class ClientPrefs {
 		#if ACHIEVEMENTS_ALLOWED Achievements.load(); #end
 
 		for (key in Reflect.fields(data))
-			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
-				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
+   			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
+   			{
+   				var val:Dynamic = Reflect.field(FlxG.save.data, key);
+   				if (val != null)
+   					Reflect.setField(data, key, val);
+   			}
 		
 		if(Main.debugDisplay != null){
 			Main.debugDisplay.isAdvanced = data.fpsRework;

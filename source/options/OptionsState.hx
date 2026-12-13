@@ -4,6 +4,7 @@ import mikolka.funkin.custom.mobile.MobileScaleMode;
 import mikolka.vslice.components.crash.UserErrorSubstate;
 import backend.StageData;
 import flixel.FlxObject;
+import camellia.MainMenuState;
 
 class OptionsState extends MusicBeatState
 {

@@ -48,7 +48,8 @@ class StateScripts
 		'mikolka.vslice.freeplay.',
 		'mikolka.editors.',
 		'winmario.',
-		'birthday.'
+		'camellia.',
+		//'birthday.'
 	];
 
 	#if HSCRIPT_ALLOWED

@@ -1,7 +1,7 @@
 package mikolka.vslice.freeplay.obj;
 
 import shaders.PureColor;
-using mikolka.funkin.utils.StringTools;
+using mikolka.funkin.utils.FunkinStringTools;
 
 class CapsuleOptionsMenu extends FlxSpriteGroup
 {

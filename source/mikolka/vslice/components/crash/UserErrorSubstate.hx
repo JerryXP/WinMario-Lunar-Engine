@@ -9,7 +9,6 @@ import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
-import mikolka.vslice.ui.MainMenuState;
 
 class UserErrorSubstate extends MusicBeatSubstate
 {

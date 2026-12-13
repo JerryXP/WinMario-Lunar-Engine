@@ -3,7 +3,6 @@ package converters.substates;
 import flixel.ui.FlxButton;
 import flixel.FlxG;
 import flixel.FlxSprite;
-import mikolka.vslice.ui.MainMenuState;
 import flixel.addons.display.FlxBackdrop;
 import flixel.addons.display.FlxGridOverlay;
 import mikolka.compatibility.VsliceOptions;
@@ -91,6 +90,6 @@ class NonFunkinConvertState extends MusicBeatState {
     }*/
 
 	function convertSM():Void {
-		MusicBeatState.switchState(new converters.substates.stepmania.WarningSM());
+		MusicBeatState.switchState(new converters.substates.stepmania.SMConverterState());
     }
 }

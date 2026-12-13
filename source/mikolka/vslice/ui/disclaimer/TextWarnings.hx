@@ -2,7 +2,7 @@ package mikolka.vslice.ui.disclaimer;
 
 import flixel.FlxState;
 
-class OutdatedState extends WarningState
+/*class OutdatedState extends WarningState
 {
 
 	public function new(newVersion:String,nextState:FlxState) {
@@ -21,20 +21,21 @@ class OutdatedState extends WarningState
 			if(onExit != null) onExit();
 		},onExit,nextState);
 	}
-}
+}*/
 class FlashingState extends WarningState{
 	public function new(nextState:FlxState) {
 
 		final enter:String = controls.mobileC ? 'A' : 'ENTER';
 		final escape:String = controls.mobileC ? 'B' : 'ESCAPE';
-		var text = 	"Hey!\n
-			This Mod Contains Flashing Lights.\n
-			& Thank you for downloading this Engine.\n
-			Several assets have been used from different mods is not mine.\nAll credits to people who made it.\n
-			Anyways... Do you wish to disable flashing lights?\n
-			Press " + enter + " to disable them now or go to Options Menu.\n
-			Press " + escape + " to ignore this message.\n
-			You've been warned!";
+		var text = "Hey!\n"
+			+ "This Mod Contains Flashing Lights.\n"
+			+ "& Thank you for downloading this Engine.\n"
+			+ "Several assets have been used from different mods is not mine.\n"
+			+ "All credits to people who made it.\n"
+			+ "Anyways... Do you wish to disable flashing lights?\n"
+			+ "Press " + enter + " to disable them now or go to Options Menu.\n"
+			+ "Press " + escape + " to ignore this message.\n"
+			+ "You've been warned!";
 		super(text,() ->{
 			#if LEGACY_PSYCH
 			ClientPrefs.flashing = false;

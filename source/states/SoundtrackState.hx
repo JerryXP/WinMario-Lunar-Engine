@@ -76,7 +76,7 @@ class SoundtrackState extends MusicBeatState
 			persistentUpdate = false;
 			MusicBeatState.switchState(new states.addonsOST.ErrorState("NO WEEKS ADDED FOR OST\n\nPress ACCEPT to go to the Week Editor Menu.\nPress BACK to return to Main Menu.",
 				function() MusicBeatState.switchState(new states.editors.WeekEditorState()),
-				function() MusicBeatState.switchState(new mikolka.vslice.ui.MainMenuState())));
+				function() MusicBeatState.switchState(new camellia.ExtrasState())));
 			return;
 		}
 
@@ -323,7 +323,7 @@ class SoundtrackState extends MusicBeatState
 			{
 				persistentUpdate = false;
 				FlxG.sound.play(Paths.sound('cancelMenu'));
-				MusicBeatState.switchState(new mikolka.vslice.ui.MainMenuState());
+				MusicBeatState.switchState(new camellia.ExtrasState());
 			}
 		}
 

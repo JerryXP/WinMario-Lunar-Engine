@@ -4,7 +4,6 @@ import flixel.FlxSubState;
 
 import flixel.effects.FlxFlicker;
 import lime.app.Application;
-import mikolka.vslice.ui.MainMenuState;
 import Date;
 
 class InfoDesktop extends MusicBeatState
@@ -28,25 +27,21 @@ class InfoDesktop extends MusicBeatState
 		texts.alpha = 0.0;
 		add(texts);
 
-		var warnText:FlxText = new FlxText(0, 0, FlxG.width,
-			"Information
+		var osName:String = #if windows "Windows" #elseif mac "MacOS" #elseif linux "Linux"
+			#elseif html5 "HTML5 *pirate*" #elseif android "Android (you're not supposed to be here)"
+			#elseif ios "iOS (you're not supposed to be here)" #else "Unknown" #end;
 
-			Lunar Engine " + MainMenuState.lunarVersion + "
-			======
-			Psych Engine: v" + MainMenuState.psychEngineVersion + "
-			P-Slice: v" + MainMenuState.pSliceVersion + "
-			FNF Emulator Based: " + MainMenuState.funkinVersion + "
-			======"
-			+ #if windows "
-			OS: Windows" #elseif mac "
-			OS: MacOS" #elseif linux "
-			OS: Linux" #elseif html5 "
-			OS: HTML5 *pirate*" #elseif android "
-			OS: Android (you're not supposed to be here)" #elseif ios "
-			OS: iOS (you're not supposed to be here)" #else "
-			OS: Unknown" #end
-			+ "
-			WM/LXP Team | (C)2025-2026");
+		var warnText:FlxText = new FlxText(0, 0, FlxG.width,
+			"Information\n\n"
+			+ "Lunar Engine " + MainMenuState.lunarVersion + "\n"
+			+ "======\n"
+			+ "Psych Engine: v" + MainMenuState.psychEngineVersion + "\n"
+			+ "P-Slice: v" + MainMenuState.pSliceVersion + "\n"
+			+ "FNF Emulator Based: " + MainMenuState.funkinVersion + "\n"
+			+ "======\n"
+			+ "OS: " + osName + "\n"
+			+ "WM/LXP Team | (C)2025-2026",
+			32);
 		warnText.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER);
 		warnText.screenCenter(Y);
 		texts.add(warnText);

@@ -12,7 +12,6 @@ import backend.Difficulty;
 import backend.Mods;
 import mikolka.vslice.freeplay.FreeplayState;
 import mikolka.vslice.ui.StoryMenuState;
-import mikolka.vslice.ui.MainMenuState;
 import backend.WeekData;
 import sys.io.File;
 import sys.FileSystem;

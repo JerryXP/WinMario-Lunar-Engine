@@ -51,6 +51,12 @@ import crowplexus.hscript.Printer;
 #end
 import flixel.util.FlxGradient;
 import openfl.geom.Rectangle;
+#if ONLINE_ALLOWED
+import online.backend.NetworkManager;
+import online.substates.OnlineResultsSubstate;
+import online.substates.OnlineResultsSubstate.OnlineStats;
+import online.substates.VictorySubstate;
+#end
 
 /**
  * This is where all the Gameplay stuff happens and is managed
@@ -533,6 +539,19 @@ class PlayState extends MusicBeatState
 	var lastEndCountdown:Int = -1;
 	var lastJudName:String = "None";
 
+	#if ONLINE_ALLOWED
+	public var isOnline:Bool = false;
+	// read by OnlineResultsSubstate; never null, in case the opponent's numbers don't arrive
+	public var otherOnlineStats:OnlineStats = {score: 0, misses: 0, accuracy: -1, rating: ''};
+	public var otherFinalStats:Array<String> = null;
+
+	var onlineWaiting:Bool = false;
+	var onlineOpponentReady:Bool = false;
+	var onlineWaitTime:Float = 0;
+	var onlineStatsTimer:Float = 0;
+	var onlineSyncTimer:Float = 0;
+	#end
+
 	override public function create()
 	{
 		// trace('Playback Rate: ' + playbackRate);
@@ -557,6 +576,11 @@ class PlayState extends MusicBeatState
 
 		startCallback = startCountdown;
 		endCallback = endSong;
+
+		#if ONLINE_ALLOWED
+		isOnline = NetworkManager.connected;
+		if (isOnline) startCallback = onlineWaitToStart;
+		#end
 
 		// for lua
 		instance = this;
@@ -2640,6 +2664,10 @@ override public function update(elapsed:Float)
 
 	super.update(elapsed);
 
+	#if ONLINE_ALLOWED
+	updateOnline(elapsed);
+	#end
+
 	setOnScripts('curDecStep', curDecStep);
 	setOnScripts('curDecBeat', curDecBeat);
 
@@ -2925,6 +2953,90 @@ override public function update(elapsed:Float)
 	#end
 }
 
+#if ONLINE_ALLOWED
+function onlineWaitToStart():Void
+{
+    onlineWaiting = true;
+    NetworkManager.send('READY');
+}
+
+function onlineAccuracy():Float
+    return (totalPlayed > 0 && !Math.isNaN(ratingPercent)) ? CoolUtil.floorDecimal(ratingPercent * 100, 2) : -1;
+
+// score|misses|accuracy|rating|marvelous|sick|good|bad|shit|maxCombo  (the order parseStats reads)
+function onlineStatsLine():String
+    return songScore + '|' + songMisses + '|' + onlineAccuracy() + '|' + StringTools.replace(Std.string(ratingName), '|', '') + '|'
+        + ratingsData[0].hits + '|' + ratingsData[1].hits + '|' + ratingsData[2].hits + '|'
+        + ratingsData[3].hits + '|' + ratingsData[4].hits + '|' + maxCombo;
+
+function updateOnline(elapsed:Float):Void
+{
+    if (!isOnline || endingSong || isDead) return;
+
+    for (msg in NetworkManager.getNewMessages())
+    {
+        var data:Array<String> = msg.split('|');
+        switch (data[0])
+        {
+            case 'READY': onlineOpponentReady = true;
+            case 'STATS': otherOnlineStats = OnlineResultsSubstate.parseStats(data);
+            case 'FINAL_STATS': otherFinalStats = data;
+            case 'PLAYER_DIED': onOpponentDied(); return;
+        }
+    }
+
+    if (onlineWaiting)
+    {
+        onlineWaitTime += elapsed;
+        if (onlineOpponentReady || onlineWaitTime > 15 || !NetworkManager.connected)
+        {
+            onlineWaiting = false;
+            startCountdown();
+        }
+        return;
+    }
+
+    if (!startedCountdown || startingSong) return;
+
+    onlineStatsTimer += elapsed;
+    if (onlineStatsTimer >= 0.25)
+    {
+        onlineStatsTimer = 0;
+        NetworkManager.send('STATS|' + onlineStatsLine());
+    }
+
+    if (NetworkManager.isHost)
+    {
+        onlineSyncTimer += elapsed;
+        if (onlineSyncTimer >= 1)
+        {
+            onlineSyncTimer = 0;
+            NetworkManager.send('SYNC_TIME|' + Conductor.songPosition);
+        }
+    }
+	else
+	{
+    	var samples = NetworkManager.takeTimeSamples();
+    	if (samples.length > 0)
+    	{
+        	var s = samples[samples.length - 1];
+        	var hostNow:Float = s.time + (haxe.Timer.stamp() - s.arrival) * 1000 + NetworkManager.latency;
+        	if (Math.abs(hostNow - Conductor.songPosition) > 150) setSongTime(hostNow);
+    	}
+	}
+}
+
+function onOpponentDied():Void
+{
+    endingSong = true;
+    canPause = false;
+    canResync = false;
+    paused = true;
+    persistentUpdate = false; // otherwise the song keeps running behind the substate and you'd lose health and die
+    openSubState(new VictorySubstate());
+}
+#end
+
 // Health icon updaters
 public dynamic function updateIconsScale(elapsed:Float)
 {
@@ -3141,6 +3253,10 @@ function doDeathCheck(?skipHealthCheck:Bool = false)
 			FlxG.animationTimeScale = 1;
 			boyfriend.stunned = true;
 			deathCounter++;
+
+			#if ONLINE_ALLOWED
+			if (isOnline) NetworkManager.sendDeath();
+			#end
 
 			paused = true;
 			canResync = false;
@@ -3709,6 +3825,20 @@ public function endSong()
 	var accPts = ratingPercent * totalPlayed;
 	if (ret != LuaUtils.Function_Stop && !transitioning)
 	{
+		#if ONLINE_ALLOWED
+		if (isOnline)
+		{
+    		transitioning = true;
+    		NetworkManager.send('FINAL_STATS|' + onlineStatsLine());
+    		openSubState(new OnlineResultsSubstate({
+        		score: songScore, misses: songMisses, accuracy: onlineAccuracy(), rating: ratingName,
+        		marvelous: ratingsData[0].hits, sick: ratingsData[1].hits, good: ratingsData[2].hits,
+        		bad: ratingsData[3].hits, shit: ratingsData[4].hits, maxCombo: maxCombo
+    		}));
+    		return true;
+		}
+		#end
+
 		var tempActiveTallises = {
 			score: songScore,
 			accPoints: accPts,

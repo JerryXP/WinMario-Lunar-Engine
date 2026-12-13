@@ -57,11 +57,11 @@ class VideoState extends MusicBeatState
 		{
             		new FlxTimer().start(0.1, function(tmr:FlxTimer)
             		{
-						if (Date.now().getMonth() == 7 && Date.now().getDate() == 28) {
-							MusicBeatState.switchState(new birthday.TitleState());
-						} else {
+						//if (Date.now().getMonth() == 7 && Date.now().getDate() == 28) {
+							//MusicBeatState.switchState(new birthday.TitleState());
+						//} else {
 							MusicBeatState.switchState(new mikolka.vslice.ui.title.TitleState());
-						}
+						//}
             		});
 		});
 	}
@@ -70,28 +70,28 @@ class VideoState extends MusicBeatState
 	{
 		#if desktop
 		if (controls.ACCEPT) {
-			if (Date.now().getMonth() == 7 && Date.now().getDate() == 28) {
-					MusicBeatState.switchState(new birthday.TitleState());
-				} else {
-					MusicBeatState.switchState(new mikolka.vslice.ui.title.TitleState());
-				}
+			//if (Date.now().getMonth() == 7 && Date.now().getDate() == 28) {
+					//MusicBeatState.switchState(new birthday.TitleState());
+			//} else {
+				MusicBeatState.switchState(new mikolka.vslice.ui.title.TitleState());
+			//}
 		}
 		#end
 		#if mobile
 		if (TouchUtil.justReleased && !SwipeUtil.swipeAny) {
-			if (Date.now().getMonth() == 7 && Date.now().getDate() == 28) {
-					MusicBeatState.switchState(new birthday.TitleState());
-				} else {
-					MusicBeatState.switchState(new mikolka.vslice.ui.title.TitleState());
-				}
+			//if (Date.now().getMonth() == 7 && Date.now().getDate() == 28) {
+					//MusicBeatState.switchState(new birthday.TitleState());
+			//} else {
+				MusicBeatState.switchState(new mikolka.vslice.ui.title.TitleState());
+			//}
 		}
 		#end
 		if (ClientPrefs.data.introvideoCutscene == 'Disabled') {
-			if (Date.now().getMonth() == 7 && Date.now().getDate() == 28) {
-					MusicBeatState.switchState(new birthday.TitleState());
-				} else {
-					MusicBeatState.switchState(new mikolka.vslice.ui.title.TitleState());
-				}
+			//if (Date.now().getMonth() == 7 && Date.now().getDate() == 28) {
+					//MusicBeatState.switchState(new birthday.TitleState());
+			//} else {
+				MusicBeatState.switchState(new mikolka.vslice.ui.title.TitleState());
+			//}
 		}
 
 		super.update(elapsed);

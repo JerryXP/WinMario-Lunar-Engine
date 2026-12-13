@@ -2,7 +2,7 @@ package mikolka.vslice.components;
 
 import flixel.util.FlxStringUtil;
 import mikolka.funkin.stats.FunkinStatsGraph;
-import mikolka.vslice.ui.MainMenuState;
+import camellia.MainMenuState;
 import openfl.display.Shape;
 import openfl.display.Sprite;
 import openfl.text.TextField;

@@ -10,6 +10,9 @@ import flixel.math.FlxPoint;
 
 
 import mikolka.vslice.StickerSubState;
+#if ONLINE_ALLOWED
+import online.backend.NetworkManager;
+#end
 
 class GameOverSubstate extends MusicBeatSubstate
 {
@@ -121,6 +124,19 @@ class GameOverSubstate extends MusicBeatSubstate
 
 		if(!isEnding)
 		{
+			#if ONLINE_ALLOWED
+    		if (PlayState.instance.isOnline)
+    		{
+        		var otherLeft:Bool = !NetworkManager.connected;
+        		if (!otherLeft)
+            		for (msg in NetworkManager.getNewMessages())
+                		if (msg == 'RETURN_TO_LOBBY') otherLeft = true;
+
+        		if (otherLeft) { leaveOnline(false); return; }          // the winner left, or the connection dropped
+        		if (controls.ACCEPT || controls.BACK) { leaveOnline(true); return; }
+        		// (nothing else here: no retry, no Freeplay)
+    		}
+    		#end
 			#if TOUCH_CONTROLS_ALLOWED
 			if (controls.ACCEPT || (TouchUtil.justPressed && !touchPad.buttonB.justPressed))
 			#else
@@ -170,6 +186,24 @@ class GameOverSubstate extends MusicBeatSubstate
 		FlxG.sound.music.play(true);
 		FlxG.sound.music.volume = volume;
 	}
+
+	#if ONLINE_ALLOWED
+	function leaveOnline(tellOther:Bool):Void
+	{
+    	isEnding = true;
+    	if (tellOther && NetworkManager.connected) NetworkManager.send('RETURN_TO_LOBBY');
+
+    	FlxG.sound.music.stop();
+    	PlayState.deathCounter = 0;
+    	PlayState.seenCutscene = false;
+    	PlayState.chartingMode = false;
+    	Mods.loadTopMod();
+    	PlayState.instance.callOnScripts('onGameOverConfirm', [false]);
+
+    	openSubState(new StickerSubState(null, (_) -> new online.states.MultiplayerMenuState()));
+    	FlxG.sound.playMusic(Paths.music('freakyMenu'));
+	}
+	#end
 
 	function endBullshit():Void
 	{

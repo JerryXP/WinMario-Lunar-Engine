@@ -9,7 +9,7 @@ class CoolUtil
 public static function checkForUpdates(url:String = null):String {
 		if (url == null || url.length == 0)
 			url = "https://raw.githubusercontent.com/JerryXP/WinMario-Lunar-Engine/main/gitVersion.txt";
-		var version:String = mikolka.vslice.ui.MainMenuState.lunarVersion.trim();
+		var version:String = MainMenuState.lunarVersion.trim();
 		if(ClientPrefs.data.checkForUpdates) {
 			trace('checking for updates...');
 			var http = new haxe.Http(url);

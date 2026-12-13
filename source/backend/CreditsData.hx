@@ -127,9 +127,15 @@ class CreditsData {
 			]),
 			
 			section('Special Thanks', [
-				person("VeritonR",		 "veritonr",	   "Helping me adding Custom State\nUse an Playbar for Charting State, use his MultiKey Support, and use his Play Opponent Gameplay Chnager",	 "https://github.com/VeritonR",		"8844DD"),
+				person("VeritonR",		 "veritonr",
+				"Helped me adding Custom State
+				Use an Playbar for Charting State, use his MultiKey Support,
+				use his Play Opponent Gameplay Changer, use his Online Utils.
+				and use his Custom AchivementsMenuState",
+				"https://github.com/VeritonR",	"8844DD"),
+
 				person("TintGox",		 "tintgox",	   "Helped me with Kade Engine Color Timebar",	 "https://www.youtube.com/@tintgox10",		"008080"),
-				person("yoshifan66",	"yoshifan66",	"Sqaure Noteskin",		"https://www.youtube.com/@yoshifan66-h",	"00FF00"),
+				person("yoshifan66",	"yoshifan66",	"Sqaure Noteskin & Tried to help me with MultiKey Support at first.",		"https://www.youtube.com/@yoshifan66-h",	"00FF00"),
 			]),
 
 			section('Scripts', [
@@ -200,6 +206,17 @@ class CreditsData {
 				person("Microslop",	"microsoft",	 			"Custom Menu Select Sounds\n(fuck ai slop bitch.)",							"https://x.com/Microsoft",									"00FF00"),
 				person("The Mockupverse Wiki",	"mockupverse",	 			"Windows Zinc, 14 (old), 16, & 18\nStart-up for Several intros I used.",		"https://mockupverse.fandom.com/wiki/The_Mockupverse_Wiki",		"800000"),
 				person("Newer Team",	"newerTeam",	 "Newer SMBWii Music",			"https://newerteam.com",			"C00000"),
+				person("tictacto",	"",	 "Concept Art for Camellia's MainMenuState",			
+				[
+					{
+						label: 'Twitter',
+						url: 'https://x.com/tictactuh_'
+					},
+					{
+						label: 'YouTube', 
+						url: 'https://www.youtube.com/@tictacto'
+					}
+				], "808080"),
 			]),
 
 			section('Code', [
@@ -209,6 +226,7 @@ class CreditsData {
 				person("Lucas-Sanches",		        "lucas",		        "For using the code for Converters State\n(& Legacy Converters State)",			"https://gamebanana.com/members/2088040",	"FF8000"),
 				person("TBar09",		  "tbar",		      "For hxWindowColorMode Libary",			"https://github.com/TBar09",	"0077CC"),
 				person('MeguminBOT', 'lulu', 'made the Custom Credits State', 'https://github.com/MeguminBOT', '8A6FB0'),
+				person('Never2x Team', 'n2engine', 'Use their Camellia\'s MainMenuState (edited by me)', '', '808080'),
 			]),
 
 			section('Fake Out Spaghetti', [

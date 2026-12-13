@@ -16,7 +16,6 @@ import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
-import mikolka.vslice.ui.MainMenuState;
 import funkin.vis.dsp.SpectralAnalyzer;
 import backend.LocaleUtils;
 import flixel.addons.display.FlxBackdrop;
