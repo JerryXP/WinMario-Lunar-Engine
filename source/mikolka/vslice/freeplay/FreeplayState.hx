@@ -1854,20 +1854,20 @@ class FreeplayState extends MusicBeatSubstate
 
 			new FlxTimer().start(longestTimer, (_) ->
 			{
-				FlxTransitionableState.skipNextTransIn = true;
-				FlxTransitionableState.skipNextTransOut = true;
+				FlxTransitionableState.skipNextTransIn = false;
+				FlxTransitionableState.skipNextTransOut = false;
 				if (Type.getClass(_parentState) == MainMenuState)
 				{
 					FunkinSound.playMusic('freakyMenu', {
 						overrideExisting: true,
 						restartTrack: false
 					});
-					FlxG.sound.music.fadeIn(4.0, 0.0, 1.0);
+					FlxG.sound.music.fadeIn(4.0, 0.0, 0.7);
 					close();
 				}
 				else
 				{
-					FlxG.switchState(new MainMenuState());
+					MusicBeatState.switchState(new MainMenuState());
 				}
 			});
 		}

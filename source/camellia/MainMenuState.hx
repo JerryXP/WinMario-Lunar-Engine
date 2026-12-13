@@ -73,6 +73,9 @@ class MainMenuState extends MusicBeatState {
 	override function create():Void {
 		super.create();
 
+		FlxTransitionableState.skipNextTransIn = false;
+		FlxTransitionableState.skipNextTransOut = false;
+
 		#if CHECK_FOR_UPDATES
 		if (showOutdatedWarning && ClientPrefs.data.checkForUpdates && substates.OutdatedSubState.updateVersion != lunarVersion)
 		{
@@ -591,6 +594,8 @@ class MainMenuState extends MusicBeatState {
 				clone.setPosition(obj.bg.x, obj.bg.y);
 
 				FlxTween.tween(clone, {"scale.x": 1.5, "scale.y": 1.4, alpha: 0}, 1, {ease: FlxEase.cubeOut});
+				FlxTransitionableState.skipNextTransIn = false;
+				FlxTransitionableState.skipNextTransOut = false;
 				borderBot.transitionTween(false, 0.25, 0.25, obj.select);
 			} else {
 				FlxTween.tween(obj, {"x": obj.x - 50, alpha: 0}, 0.35, {ease: FlxEase.quintOut});
