@@ -164,6 +164,7 @@ class FunkinLua {
 			set('instakillOnMiss', game.instakillOnMiss);
 			set('botPlay', game.cpuControlled);
 			set('practice', game.practiceMode);
+			set('playAsOpponent', game.playAsOpponent);
 	
 			for (i in 0...backend.ExtraKeys.MAX) {
 				set('defaultPlayerStrumX' + i, 0);

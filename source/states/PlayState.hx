@@ -1763,6 +1763,8 @@ class PlayState extends MusicBeatState
             	tempScore = Language.getPhrase('score_text_botplay', 'Botplay will not save your score nor unlock something', []);
 			else if (practiceMode)
             	tempScore = Language.getPhrase('score_text_practice', 'Score: {1}\nNPS: {2}/{3}\nPRACTICE MODE', [scoreStr, nps, maxNPS]);
+			else if (playAsOpponent)
+            	tempScore = Language.getPhrase('score_text_opp', 'Score: {1} - Nope: {2} - {3}%\n{4} - {5}\nNPS: {6}/{7}\nOPPONENT MODE', [scoreStr, songMisses, percent, insult, fc, nps, maxNPS]);
         	else
             	tempScore = Language.getPhrase('score_text', 'Score: {1} - Nope: {2} - {3}%\n{4} - {5}\nNPS: {6}/{7}', [scoreStr, songMisses, percent, insult, fc, nps, maxNPS]);
         } 
@@ -1800,6 +1802,7 @@ class PlayState extends MusicBeatState
 			tempScore = Language.getPhrase('score_text_micd_up', 'Score: {1}\nMisses: {2}\nAccuracy: {3}%\nNPS: {4}', [songScore, songMisses, percent, nps]);
         }
 
+		// 70-80% Accurate
 		else if (ClientPrefs.data.winmarioCustomscore == 'Codename') {
 			tempScore = Language.getPhrase('score_text_codename', 'Accuracy: {1}% - {2}     Misses: {3}          Score: {4}', [percent, insultCodename, songMisses, songScore]);
         }
@@ -1808,6 +1811,7 @@ class PlayState extends MusicBeatState
 			tempScore = Language.getPhrase('score_text_yoshi', 'Score: {1} | Misses: {2} | Accuracy: {3}% (Simple)', [songScore, songMisses, percent]);
         }
 
+		// Vanilla ahh psych engine
 		else if (ClientPrefs.data.winmarioCustomscore == 'Psych') {
 			if(!instakillOnMiss)
 				tempScore = Language.getPhrase('score_text_psych', 'Score: {1} | Misses: {2} | Rating: {3}', [songScore, songMisses, insultPsych]);
@@ -2912,9 +2916,7 @@ override public function update(elapsed:Float)
 			iconP2.updateHitbox();
 		}
 
-	setOnScripts('botPlay', cpuControlled);
 	setOnScripts('noMiss', instakillOnMiss);
-	setOnScripts('hideHud', ClientPrefs.data.hideHud);
 
 	setOnScripts('watermarkSong1', ClientPrefs.data.watermarkSong == 'WinMario');
 	setOnScripts('watermarkSong2', ClientPrefs.data.watermarkSong == 'WinMario (Alpha)');
@@ -3862,9 +3864,12 @@ public function endSong()
 			var prevRank:ScoringRank = (prevScore > 0) ? Scoring.calculateRankFromData(prevScore, prevAcc, false) : null;
 
 			#if !switch
-			var percent:Float = ratingPercent;
-			if(Math.isNaN(percent)) percent = 0;
-			Highscore.saveScore(Song.loadedSongName, songScore, storyDifficulty, percent);
+			if (!playAsOpponent && !practiceMode && !cpuControlled)
+			{
+				var percent:Float = ratingPercent;
+				if(Math.isNaN(percent)) percent = 0;
+				Highscore.saveScore(Song.loadedSongName, songScore, storyDifficulty, percent);
+			}
 			#end
 			playbackRate = 1;
 
@@ -3928,10 +3933,9 @@ public function endSong()
 				campaignSongsCount++;
 
 				storyPlaylist.remove(storyPlaylist[0]);
-
 				#if !switch
 				// !! We have to save the score for current song BEFORE loading the next one
-				if (!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay'))
+				if (!ClientPrefs.getGameplaySetting('opponentplay') && !ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay'))
 				{
 					var percent:Float = ratingPercent;
 					if (Math.isNaN(percent))
@@ -3999,7 +4003,7 @@ public function endSong()
 						else if (campaignMisses > 70) weekRatingFC = Language.getPhrase('rating_skill_issue', 'Skill Issue');
 					}
 
-					if(!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay')) {
+					if (!ClientPrefs.getGameplaySetting('opponentplay') && !ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay')) {
 						StoryMenuState.weekCompleted.set(WeekData.weeksList[storyWeek], true);
 						Highscore.saveWeekScore(WeekData.getWeekFileName(), campaignScore, storyDifficulty);
 
@@ -4652,8 +4656,15 @@ private function keysCheck():Void
 			}
 		}
 
-		if (!holdArray.contains(true) || endingSong || playAsOpponent)
-			playerDance();
+		if (!holdArray.contains(true) || endingSong)
+    		playerDance();
+		else if (playAsOpponent && otherCharacter != null)
+		{
+    		var otherAnim:String = otherCharacter.getAnimationName();
+    		if (otherCharacter.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * otherCharacter.singDuration
+        		&& otherAnim.startsWith('sing') && !otherAnim.endsWith('miss'))
+        		otherCharacter.dance();
+		}
 
 		#if ACHIEVEMENTS_ALLOWED
 		else
@@ -5262,10 +5273,21 @@ public function characterBopper(beat:Int):Void
 public function playerDance():Void
 {
 	var char:Character = playableCharacter;
-	var anim:String = char.getAnimationName();
-	if (char.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * char.singDuration
-		&& anim.startsWith('sing') && !anim.endsWith('miss'))
-		char.dance();
+	if (char != null)
+	{
+		var anim:String = char.getAnimationName();
+		if (char.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * char.singDuration
+			&& anim.startsWith('sing') && !anim.endsWith('miss'))
+			char.dance();
+	}
+
+	if (playAsOpponent && otherCharacter != null)
+	{
+		var otherAnim:String = otherCharacter.getAnimationName();
+		if (otherCharacter.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * otherCharacter.singDuration
+			&& otherAnim.startsWith('sing') && !otherAnim.endsWith('miss'))
+			otherCharacter.dance();
+	}
 }
 
 override function sectionHit()

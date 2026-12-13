@@ -1,4 +1,4 @@
--- note combo script by stilic
+-- note combo script by stilic (I edited to add playAsOpponent support)
 -- please credit if used
 local lastMustHit = false
 local noteHits = 0
@@ -8,9 +8,16 @@ function onCreatePost()
     lastMustHit = mustHitSection
     precacheSound('noteComboSound')
 
-    local x = defaultBoyfriendX / 10 + getProperty('boyfriend.x') / 4
-    local y = defaultBoyfriendY / 10 + getProperty('boyfriend.y') / 6 + 300
-    if getPropertyFromClass('PlayState', 'isPixelStage') or
+    local x, y
+    if playAsOpponent then
+        x = defaultOpponentX / 10 + getProperty('dad.x') / 4
+        y = defaultOpponentY / 10 + getProperty('dad.y') / 6 + 300
+    else
+        x = defaultBoyfriendX / 10 + getProperty('boyfriend.x') / 4
+        y = defaultBoyfriendY / 10 + getProperty('boyfriend.y') / 6 + 300
+    end
+
+    if getPropertyFromClass('states.PlayState', 'isPixelStage') or
         getProperty('camGame.zoom') > 1 then
         x = x - 180
         y = y / 1.3
@@ -24,11 +31,10 @@ function onCreatePost()
     setProperty('noteCombo.visible', false)
     setProperty('noteCombo.active', false)
     setProperty('noteCombo.antialiasing',
-                getPropertyFromClass('ClientPrefs', 'globalAntialiasing'))
+                getPropertyFromClass('backend.ClientPrefs', 'data.antialiasing'))
 
     addLuaSprite('noteCombo', true)
 
-    -- this is repeated like 4 times in the code lmao
     for i = 1, 3 do
         local tag = 'noteComboN' .. i
         makeAnimatedLuaSprite(tag, 'noteComboNumbers', x - 300 + i * 170,
@@ -59,7 +65,11 @@ end
 function onUpdate()
     if lastMustHit ~= mustHitSection then
         lastMustHit = mustHitSection
-        if not lastMustHit and noteHits > 12 and
+        -- Normal play: trigger when turn leaves BF (lastMustHit == false)
+        -- Opponent play: trigger when turn leaves Dad (lastMustHit == true)
+        local turnEnded = playAsOpponent and lastMustHit or (not playAsOpponent and not lastMustHit)
+
+        if turnEnded and noteHits > 12 and
             (curBeat % 4 == 0 or curBeat % 6 == 0) then
             playSound('noteComboSound')
 
@@ -84,7 +94,7 @@ function onUpdate()
                 if num ~= '' and num ~= ' ' then
                     setProperty(tag .. '.visible', true)
                     setProperty(tag .. '.active', true)
-                    objectPlayAnimation(tag, num .. 'a')
+                    playAnim(tag, num .. 'a')
                 else
                     setProperty(tag .. '.visible', false)
                     setProperty(tag .. '.active', false)
@@ -103,13 +113,12 @@ function onUpdate()
                 local tag = 'noteComboN' .. i
                 local num = string.sub(seperatedHits, i, i)
                 if num ~= '' and num ~= ' ' then
-                    objectPlayAnimation(tag, num .. 'd')
+                    playAnim(tag, num .. 'd')
                 end
             end
         elseif ateUrFrame == 'disappear' then
             setProperty('noteCombo.visible', false)
             setProperty('noteCombo.active', false)
-            -- not the same frames length, but shut the fuck up
             for i = 1, 3 do
                 local tag = 'noteComboN' .. i
                 local num = string.sub(seperatedHits, i, i)
@@ -123,7 +132,15 @@ function onUpdate()
 end
 
 function goodNoteHit(id, direction, noteType, isSustainNote)
-    if not isSustainNote then noteHits = noteHits + 1 end
+    if not playAsOpponent and not isSustainNote then
+        noteHits = noteHits + 1
+    end
+end
+
+function opponentNoteHit(id, direction, noteType, isSustainNote)
+    if playAsOpponent and not isSustainNote then
+        noteHits = noteHits + 1
+    end
 end
 
 function noteMissPress() noteHits = 0 end
