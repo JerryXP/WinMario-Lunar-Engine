@@ -32,7 +32,7 @@ class ExtrasState extends MusicBeatState {
 
 	var extras:Array<String> = [#if ACHIEVEMENTS_ALLOWED "awards", #end
 	 #if MODS_ALLOWED "mods", #end
-	 "ost" 
+	 "ost", "gallery"
 	 #if ONLINE_ALLOWED , "online" #end];
 	var colorSets:Array<Array<FlxColor>> = [
 		#if ACHIEVEMENTS_ALLOWED
@@ -41,7 +41,8 @@ class ExtrasState extends MusicBeatState {
 		#if MODS_ALLOWED
 		[0xFF379680, 0xFF98FBAF], // mods
 		#end
-		[0xFF7D1E57, 0xFFC53C9C] // ost
+		[0xFF7D1E57, 0xFFC53C9C], // ost
+		[0xFF911a1a, 0xFF9e3333] // gallery
 		#if ONLINE_ALLOWED
 		,[0xFF1E577D, 0xFF3C9CC5]  // online
 		#end
@@ -51,6 +52,7 @@ class ExtrasState extends MusicBeatState {
 	final MOUSE_DEADZONE = 5; // technically 10, but goes in both directions.
 	var lastMouseX:Float = 0;
 	var lastMouseY:Float = 0;
+	final BANNER_SCALE:Float = 0.65;
 
 	override function create():Void {
 		super.create();
@@ -77,6 +79,8 @@ class ExtrasState extends MusicBeatState {
 		}
 
 		add(selectOutline = new FlxSprite(FlxG.width * 0.5, FlxG.height * 0.5, Paths.image("menus/Story/outline")));
+		selectOutline.scale.set(BANNER_SCALE, BANNER_SCALE);
+		selectOutline.updateHitbox();
 		selectOutline.x -= selectOutline.width * 0.5;
 		selectOutline.y -= selectOutline.height * 0.5;
 		selectOutline.alpha = 0.0;
@@ -84,15 +88,19 @@ class ExtrasState extends MusicBeatState {
 		add(banners = new FlxTypedGroup<FlxSprite>());
 		add(echoBanners = new FlxTypedGroup<FlxSprite>());
 		echoInvert = new Invert();
-		echoInvert.percent.value = [0];
+		echoInvert.percent.value = [ 0.0 ];
 		for (i => extra in extras) {
-			var banner = new FlxSprite(FlxG.width * 0.5 + 55 * (i - (extras.length - 1) * 0.5), FlxG.height + 225 * (i - (extras.length - 1) * 0.5), Paths.image('menus/Extras/$extra'));
+			var banner = new FlxSprite(FlxG.width * 0.5 + 55 * BANNER_SCALE * (i - (extras.length - 1) * 0.5), FlxG.height + 225 * BANNER_SCALE * (i - (extras.length - 1) * 0.5), Paths.image('menus/Extras/$extra'));
+			banner.scale.set(BANNER_SCALE, BANNER_SCALE);
+			banner.updateHitbox();
 			banner.color = (i == curSelected) ? 0xFFFFFFFF : 0xFF808080;
 			banner.x -= banner.width * 0.5;
 			banner.y -= banner.height * 0.5;
 			banner.alpha = 0.9;
 
 			var echo = new FlxSprite(banner.x, banner.y, Paths.image('menus/Extras/$extra'));
+			echo.scale.set(BANNER_SCALE, BANNER_SCALE);
+			echo.updateHitbox();
 			echo.visible = false;
 			banners.add(banner);
 			echoBanners.add(echo);
@@ -136,6 +144,7 @@ class ExtrasState extends MusicBeatState {
 			case "mods": ModsMenuState;
 			#end
 			case "ost": SoundtrackState;
+			case "gallery": states.GalleryState;
 			#if ONLINE_ALLOWED
 			case "online": online.states.MultiplayerMenuState;
 			#end
@@ -153,7 +162,8 @@ class ExtrasState extends MusicBeatState {
 		FlxTween.num(0, 1, 0.15, {ease: FlxEase.cubeOut}, function(num) {
 			echoInvert.percent.value[0] = num;
 		});
-		FlxTween.tween(echoBanners.members[curSelected], {"scale.x": 1.5, "scale.y": 1.4, "alpha": 0}, 1, {ease: FlxEase.cubeOut});
+		echoBanners.members[curSelected].scale.set(BANNER_SCALE, BANNER_SCALE);
+		FlxTween.tween(echoBanners.members[curSelected], {"scale.x": 1.5 * BANNER_SCALE, "scale.y": 1.4 * BANNER_SCALE, "alpha": 0}, 1, {ease: FlxEase.cubeOut});
 		borderBot.transitionTween(false, 0.25, 0.25, function() {
 			FlxG.switchState(Type.createInstance(cls, []));
 		});
@@ -189,15 +199,15 @@ class ExtrasState extends MusicBeatState {
 			lineShader.time.value[0] = SwirlBG.time / 64;
 
 		selectOutline.alpha = FlxMath.lerp(selectOutline.alpha, 1 + Math.min(curSelected, 0), delta * 10);
-		selectOutline.scale.x = selectOutline.scale.y = 1.15 - 0.15 * selectOutline.alpha;
+		selectOutline.scale.x = selectOutline.scale.y = (1.15 - 0.15 * selectOutline.alpha) * BANNER_SCALE;
 
 		final halfLen = (extras.length - 1) * 0.5;
-		final xOffset = (curSelected < 0 ? 0 : 15 * (halfLen - curSelected));
-		final yOffset = (curSelected < 0 ? 0 : 55 * (halfLen - curSelected));
+		final xOffset = (curSelected < 0 ? 0 : 15 * BANNER_SCALE * (halfLen - curSelected));
+		final yOffset = (curSelected < 0 ? 0 : 55 * BANNER_SCALE * (halfLen - curSelected));
 		for (i => banner in banners.members) {
 			banner.setPosition(
-				FlxMath.lerp(banner.x, (FlxG.width - banner.width) * 0.5 + 35 * (i - halfLen) + xOffset, delta * 10),
-				FlxMath.lerp(banner.y, (FlxG.height - banner.height) * 0.5 + 215 * (i - halfLen) + yOffset, delta * 10)
+				FlxMath.lerp(banner.x, (FlxG.width - banner.width) * 0.5 + 35 * BANNER_SCALE * (i - halfLen) + xOffset, delta * 10),
+				FlxMath.lerp(banner.y, (FlxG.height - banner.height) * 0.5 + 215 * BANNER_SCALE * (i - halfLen) + yOffset, delta * 10)
 			);
 		}
 
