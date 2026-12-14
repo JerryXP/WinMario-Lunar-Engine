@@ -187,7 +187,7 @@ class CreditsData {
 				person("Super Funkin' Galaxy",		"SuperFunkinGalaxy",			"Use their Soundbox Sounds & Assets",		"https://gamebanana.com/mods/444759",	"000080"),
 				person("Rozebud",		"rozebud",			"FPS+ Winning Icons\nFPS+ Title Screen Reference\nLil Buddies Song and Chart Editor",		"https://gamebanana.com/members/1767623",	"6000FF"),
 				person("canUbeU",		"canUbeU",			"Pixel Pico, Senpai, & Spirit Winning Icons",		"https://gamebanana.com/members/4540535",	"808080"),
-				person("B-Sides",		"bsides",			"Character Select (game over), Crazy & Cool Pixel Sprite (edit by me)",		"https://gamebanana.com/mods/42724",	"FF00FF"),
+				person("B-Sides",		"bsides",			"Crazy & Cool Pixel Sprite (edit by me)",		"https://gamebanana.com/mods/42724",	"FF00FF"),
 				person("YinaNoka",		"",			"Ok Pixel Sprite (edit by me)",		"https://gamebanana.com/members/1942955",	"79d6e0"),
 				person("E-shrimp",		"",			"Crap/Awful Pixel Sprite (edit by me)",		"https://gamebanana.com/members/1874765",	"e0ab79"),
 				person("FaithfulBunny0",		"",			"Made a Alt Animations for Pico",		"https://gamebanana.com/members/3873890",	"808080"),
