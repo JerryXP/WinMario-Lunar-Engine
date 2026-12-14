@@ -132,7 +132,7 @@ class CreditsData {
 				Use an Playbar for Charting State, use his MultiKey Support,
 				use his Play Opponent Gameplay Changer, use his Online Utils.
 				use his Custom AchivementsMenuState,
-				and use his Custom Gallery State,",
+				and use his Custom Gallery State.",
 				"https://github.com/VeritonR",	"8844DD"),
 
 				person("TintGox",		 "tintgox",	   "Helped me with Kade Engine Color Timebar",	 "https://www.youtube.com/@tintgox10",		"008080"),
