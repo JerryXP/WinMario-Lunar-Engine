@@ -144,7 +144,6 @@ class CreditsData {
 				person("Stilic",		        "",		        "Note Combo",					  "https://gamebanana.com/members/1893262",				"FFFFFF"),
 				person("Rodney~ An Imaginative Furball",		    "rodner",		  "Stage Changer",	"https://gamebanana.com/members/1729833",				"b778ff"),
 				person("SadSami",		 "",	   "Break Time/Note Timer Script",	 			"https://gamebanana.com/members/3418239",				"808080"),
-				person("MCO7",		 "mco7",	   "Beta BF Winning Icon",	 		"https://www.youtube.com/@MC0777",		"FF0000"),
 				person("Super_Hugo",	 "",		 "Blammed Lights & Philly Glow Recreation",		"https://gamebanana.com/members/2151945",			"8080FF"),
 				person("BlixerTheGamebananer",	"",	 "Combo Break Sound Script",			"https://gamebanana.com/members/2179280",			"FF0020"),
 				person("RamenDominoes",		        "ramen",		        "Cinematics",					  "https://gamebanana.com/members/2135195",		"CE9600"),
@@ -152,7 +151,6 @@ class CreditsData {
 				person("BloonyFox",		        "bloonyfox",		        "Icon Colored Strumlines & Notes",					  "https://gamebanana.com/members/2751687",		"bf8a49"),
 				person("blobbert",		        "",		        "Opponent Note Color (for legacy purposes)",					  "https://gamebanana.com/members/2723067",		"606060"),
 				person("DaPootisBirdYT",		        "",		        "Winning Icon",					  "https://gamebanana.com/members/2031145",		"6000C0"),
-				person("Ralsi",		        "",		        "Wavy Note Animation",					  "https://gamebanana.com/members/1939328",		"808080"),
 			]),
 
 			section('Shaders', [
@@ -162,6 +160,7 @@ class CreditsData {
 			]),
 
 			section('Sprites/Assets', [
+				person("MCO7",		 "mco7",	   "Beta BF Winning Icon",	 		"https://www.youtube.com/@MC0777",		"FF0000"),
 				person("ChazbillYT",		        "",		        "BF alt animations",					  "https://gamebanana.com/members/2151108",	"808080"),
 				person("Vs. Tabi (V1)",	"tabi",      "Scared BF",		"https://gamebanana.com/mods/286388",	"f3c474"),
 				person("pixel_ratto",		"",		"Scared BF & GF (pixel)",			"https://gamebanana.com/members/2004377",		"FF8080"),
