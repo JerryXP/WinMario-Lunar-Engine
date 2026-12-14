@@ -2916,8 +2916,6 @@ override public function update(elapsed:Float)
 			iconP2.updateHitbox();
 		}
 
-	setOnScripts('noMiss', instakillOnMiss);
-
 	setOnScripts('watermarkSong1', ClientPrefs.data.watermarkSong == 'WinMario');
 	setOnScripts('watermarkSong2', ClientPrefs.data.watermarkSong == 'WinMario (Alpha)');
 	setOnScripts('watermarkSong3', ClientPrefs.data.watermarkSong == 'Usaul');

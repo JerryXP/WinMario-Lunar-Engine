@@ -1,38 +1,35 @@
-function onCreate()
-	--Iterate over all notes
-	for i = 0, getProperty('unspawnNotes.length')-1 do
-		--Check if the note is an Instakill Note
-		if getPropertyFromGroup('unspawnNotes', i, 'noteType') == 'phantomNotes' then
-			setPropertyFromGroup('unspawnNotes', i, 'texture', 'noteassetshit/PHANOTE_assets'); --Change texture
+local healthDrain = 0
 
-			if getPropertyFromGroup('unspawnNotes', i, 'mustPress') then --Doesn't let Dad/Opponent notes get ignored
-				setPropertyFromGroup('unspawnNotes', i, 'ignoreNote', true); --Miss has no penalties
+function onCreate()
+	for i = 0, getProperty('unspawnNotes.length') - 1 do
+		if getPropertyFromGroup('unspawnNotes', i, 'noteType') == 'phantomNotes' then
+			setPropertyFromGroup('unspawnNotes', i, 'texture', 'noteassetshit/PHANOTE_assets')
+
+			if getPropertyFromGroup('unspawnNotes', i, 'playable') then
+				setPropertyFromGroup('unspawnNotes', i, 'ignoreNote', true)
 			end
 		end
 	end
-	--debugPrint('Script started!')
 end
 
--- Function called when you hit a note (after note hit calculations)
--- id: The note member id, you can get whatever variable you want from this note, example: "getPropertyFromGroup('notes', id, 'strumTime')"
--- noteData: 0 = Left, 1 = Down, 2 = Up, 3 = Right
--- noteType: The note type string/tag
--- isSustainNote: If it's a hold note, can be either true or false
-local healthDrain = 0;
 function goodNoteHit(id, noteData, noteType, isSustainNote)
-	if noteType == 'phantomNotes' then
-		-- health loss | || || |_
-		--setProperty('health', getProperty('health') - 0.2);
-		healthDrain = healthDrain + 0.6;
+	if not getProperty('playAsOpponent') and noteType == 'phantomNotes' then
+		healthDrain = healthDrain + 0.6
+	end
+end
+
+function opponentNoteHit(id, noteData, noteType, isSustainNote)
+	if getProperty('playAsOpponent') and noteType == 'phantomNotes' then
+		healthDrain = healthDrain + 0.6
 	end
 end
 
 function onUpdate(elapsed)
 	if healthDrain > 0 then
-		healthDrain = healthDrain - 0.2 * elapsed;
-		setProperty('health', getProperty('health') - 0.2 * elapsed);
+		healthDrain = healthDrain - 0.2 * elapsed
+		setProperty('health', getProperty('health') - 0.2 * elapsed)
 		if healthDrain < 0 then
-			healthDrain = 0;
+			healthDrain = 0
 		end
 	end
 end
