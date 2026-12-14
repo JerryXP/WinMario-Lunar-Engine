@@ -143,7 +143,6 @@ class CreditsData {
 				person("Uhard999",		        "",		        "Watermark and Health",					  "https://gamebanana.com/members/1872659",	"808080"),
 				person("Stilic",		        "",		        "Note Combo",					  "https://gamebanana.com/members/1893262",				"FFFFFF"),
 				person("Rodney~ An Imaginative Furball",		    "rodner",		  "Stage Changer",	"https://gamebanana.com/members/1729833",				"b778ff"),
-				person("vCherry.kAI.16",		 "",	   "Combo break = gf cry",	 "https://gamebanana.com/members/1921624",							"ab2e51"),
 				person("SadSami",		 "",	   "Break Time/Note Timer Script",	 			"https://gamebanana.com/members/3418239",				"808080"),
 				person("MCO7",		 "mco7",	   "Beta BF Winning Icon",	 		"https://www.youtube.com/@MC0777",		"FF0000"),
 				person("Super_Hugo",	 "",		 "Blammed Lights & Philly Glow Recreation",		"https://gamebanana.com/members/2151945",			"8080FF"),
