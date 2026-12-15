@@ -66,7 +66,28 @@ class LunarSettings extends BaseOptionsMenu
 		    "What Type?",
 		    'shadedTimeBar',
 		    STRING,
-			['Gradient', 'Dad Health Color', 'BF Health Color', 'GF Health Color', 'Note Hit', 'Kade', 'Psych']);
+			// Custom
+			['Gradient', 
+			'Dad Health Color', 
+			'BF Health Color', 
+			'GF Health Color', 
+			'Note Hit', 
+			'Kade', 
+			// Color Only (from Minecraft shit)
+			'Red', 'Dark Red', 'Orange',
+			'Yellow', 'Lime',
+			'Green', 'Cyan',
+			'Light Blue', 'Blue', 'Dark Blue',
+			'Purple', 'Magenta',
+			'Pink', 'Brown',
+			'White', 'Light Gray',
+			'Gray', 'Black']);
+		addOption(option);
+
+		var option:Option = new Option('Use a Long Timebar',
+			'I don\'t know what are you going to use it for but if its for old times. Do it. (I hate Long Timebar)',
+			'longTimebar',
+			BOOL);
 		addOption(option);
 
 		var option:Option = new Option('Clock Text Display',

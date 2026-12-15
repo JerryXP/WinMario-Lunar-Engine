@@ -828,7 +828,14 @@ class PlayState extends MusicBeatState
 		if (ClientPrefs.data.timeBarType == 'Song Name')
 			timeTxt.text = SONG.song;
 
-		timeBar = new Bar(0, timeTxt.y + (timeTxt.height / 4), (ClientPrefs.data.timeBarType != 'WinMario (complex)' ? 'timeBar' : 'timebar-Long'), function() return songPercent, 0, 1);
+		timeBar = new Bar(
+    	0,
+    	timeTxt.y + (timeTxt.height / 4),
+    	((ClientPrefs.data.timeBarType == 'WinMario (complex)' || ClientPrefs.data.longTimebar) ? 'timebar-Long' : 'timeBar'),
+    	function() return songPercent,
+    	0,
+    	1
+		);
 		timeBar.scrollFactor.set();
 		timeBar.screenCenter(X);
 		timeBar.alpha = 0;
@@ -3133,15 +3140,72 @@ public function gradientTimebar(?dadColor:FlxColor = null, ?bfColor:FlxColor = n
 		if (gf != null)
 		setOnScripts('gfHealthColor', gfHealthColor);
 
+		// Gradient
 		if (ClientPrefs.data.shadedTimeBar == 'Gradient')
 			gradientTimebar();
 		else if (timeBar != null && timeBar.leftBar != null)
-			if (ClientPrefs.data.shadedTimeBar == 'Psych' || ClientPrefs.data.shadedTimeBar == 'Dad Health Color' || ClientPrefs.data.shadedTimeBar == 'BF Health Color' || ClientPrefs.data.shadedTimeBar == 'GF Health Color' || ClientPrefs.data.shadedTimeBar == 'Note Hit') {
+			// White and Lua Code Shit
+			if (ClientPrefs.data.shadedTimeBar == 'White' || ClientPrefs.data.shadedTimeBar == 'Dad Health Color' || ClientPrefs.data.shadedTimeBar == 'BF Health Color' || ClientPrefs.data.shadedTimeBar == 'GF Health Color' || ClientPrefs.data.shadedTimeBar == 'Note Hit') {
 				timeBar.leftBar.color = FlxColor.WHITE;
 			}
+			// Kade
 			else if (ClientPrefs.data.shadedTimeBar == 'Kade') {
 				timeBar.leftBar.color = FlxColor.LIME;
 				timeBar.rightBar.color = FlxColor.GRAY; // Thx TintGox
+			}
+
+			// Color Shit
+			else if (ClientPrefs.data.shadedTimeBar == 'Red') {
+				timeBar.leftBar.color = FlxColor.RED;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Dark Red') {
+				timeBar.leftBar.color = 0xFF800000;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Orange') {
+				timeBar.leftBar.color = 0xFFFF8000;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Yellow') {
+				timeBar.leftBar.color = FlxColor.YELLOW;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Lime') {
+				timeBar.leftBar.color = FlxColor.LIME;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Green') {
+				timeBar.leftBar.color = FlxColor.GREEN;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Cyan') {
+				timeBar.leftBar.color = FlxColor.CYAN;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Light Blue') {
+				timeBar.leftBar.color = 0xFF0080FF;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Blue') {
+				timeBar.leftBar.color = FlxColor.BLUE;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Dark Blue') {
+				timeBar.leftBar.color = 0xFF000080;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Purple') {
+				timeBar.leftBar.color = FlxColor.PURPLE;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Magenta') {
+				timeBar.leftBar.color = FlxColor.MAGENTA;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Pink') {
+				timeBar.leftBar.color = FlxColor.PINK;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Brown') {
+				timeBar.leftBar.color = 0xFF804000;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Light Gray') {
+				timeBar.leftBar.color = 0xFFC0C0C0;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Gray') {
+				timeBar.leftBar.color = FlxColor.GRAY;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Black') {
+				timeBar.leftBar.color = FlxColor.BLACK; // Color TimeBar
+				timeBar.rightBar.color = FlxColor.WHITE; // Color BG Color
 			}
 	}
 
