@@ -91,7 +91,7 @@ class MainMenuState extends MusicBeatState {
 
 		FlxG.mouse.visible = true;
 		#if FLX_MOUSE
-		FlxG.mouse.useSystemCursor = true;
+		FlxG.mouse.useSystemCursor = false;
 		#end
 		lastMouseX = FlxG.mouse.x;
 		lastMouseY = FlxG.mouse.y;
@@ -508,7 +508,10 @@ class MainMenuState extends MusicBeatState {
 		
 		if (controls.BACK || FlxG.mouse.justPressedRight) {
 			FlxG.sound.play(Paths.sound("cancelMenu"));
-			borderBot.transitionTween(false, 0.25, 0.25, () -> {FlxG.switchState(new TitleState());});
+			borderBot.transitionTween(false, 0.25, 0.25, () -> {
+				FlxG.switchState(new TitleState());
+				FlxG.mouse.visible = false;
+			});
 			curSelected = -2;
 			return;
 		} 
