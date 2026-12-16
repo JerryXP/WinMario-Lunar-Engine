@@ -58,8 +58,12 @@ class SoundtrackState extends MusicBeatState
 
 	override function create()
 	{
-		//Paths.clearStoredMemory();
-		//Paths.clearUnusedMemory();
+		CacheSystem.clearStoredMemory();
+		CacheSystem.clearUnusedMemory();
+		FlxG.mouse.visible = false;
+		#if FLX_MOUSE
+		FlxG.mouse.useSystemCursor = false;
+		#end
 		
 		persistentUpdate = true;
 		PlayState.isStoryMode = false;

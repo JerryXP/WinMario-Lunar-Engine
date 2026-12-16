@@ -17,7 +17,19 @@ class Border extends FlxSpriteGroup {
     public var scrollText(get, set):String;
     var _scrollText:String = "";
 
-    static var curTransTwn:FlxTween;
+    var curTransTwn:FlxTween;
+
+    function syncChildren():Void {
+        if (scrollTitle != null) {
+            scrollTitle.y = border.y;
+        }
+        if (miniText != null) {
+            miniText.y = border.y + 55;
+        }
+        if (camelliaLogo != null) {
+            camelliaLogo.y = border.y + (border.height - camelliaLogo.height) * 0.5;
+        }
+    }
 
     public function transitionTween(fromScene:Bool, ?startDelay:Float = 0.25, ?endDelay:Float = 0.25, ?finish:Void->Void) {
         if (curTransTwn != null)
@@ -25,6 +37,17 @@ class Border extends FlxSpriteGroup {
 
         final baseBorderY:Float = top ? 0 : (FlxG.height - border.height);
         final offscreenY:Float = top ? -FlxG.height : FlxG.height;
+
+        // Keep whatever Y offset each child already had relative to border.y
+        final scrollOffsetY:Float = (scrollTitle != null) ? (scrollTitle.y - border.y) : 0;
+        final miniOffsetY:Float = (miniText != null) ? (miniText.y - border.y) : 0;
+        final logoOffsetY:Float = (camelliaLogo != null) ? (camelliaLogo.y - border.y) : 0;
+
+        inline function sync():Void {
+            if (scrollTitle != null) scrollTitle.y = border.y + scrollOffsetY;
+            if (miniText != null) miniText.y = border.y + miniOffsetY;
+            if (camelliaLogo != null) camelliaLogo.y = border.y + logoOffsetY;
+        }
 
         wipeBg.visible = true;
         if (fromScene) {
@@ -34,6 +57,7 @@ class Border extends FlxSpriteGroup {
             border.y = baseBorderY;
             wipeBg.y = offscreenY;
         }
+        sync();
 
         final targetBorderY:Float = fromScene ? baseBorderY : offscreenY;
         final targetWipeY:Float = fromScene ? offscreenY : 0;
@@ -43,11 +67,12 @@ class Border extends FlxSpriteGroup {
             startDelay: startDelay,
             onUpdate: function(twn) {
                 border.y = FlxMath.lerp(fromScene ? offscreenY : baseBorderY, targetBorderY, twn.scale);
+                sync();
             },
-
             onComplete: function(twn) {
                 curTransTwn = null;
                 border.y = targetBorderY;
+                sync();
                 if (fromScene) wipeBg.visible = false;
 
                 if (finish == null) return;
@@ -63,18 +88,18 @@ class Border extends FlxSpriteGroup {
         super();
         this.top = top;
 
+        add(wipeBg = new FlxSprite(0, 0).makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK));
+        wipeBg.scrollFactor.set(0, 0);
+        wipeBg.visible = false;
+
         add(border = new FlxSprite(0, 0, Paths.image("menus/border" + (top ? "Top" : ""))));
         border.scrollFactor.set(0, 1);
         if (!top)
             border.y = FlxG.height - border.height;
 
-        add(wipeBg = new FlxSprite(0, 0).makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK));
-        wipeBg.scrollFactor.set(0, 0);
-        wipeBg.visible = false;
-
         if (top) {
             scrollTitle = makeScrollBackdrop(scrollTxt != null ? scrollTxt : "");
-            scrollTitle.y = 0;
+            scrollTitle.y = border.y;
             add(scrollTitle);
 
             add(miniText = new FlxSprite(border.x + 300, border.y + 55, Paths.image('menus/$miniTextDir/text')));
@@ -88,7 +113,7 @@ class Border extends FlxSpriteGroup {
             camelliaLogo.updateHitbox();
             camelliaLogo.scrollFactor.set(0, 1);
             camelliaLogo.x -= camelliaLogo.width;
-            camelliaLogo.y -= camelliaLogo.height * 0.5;
+            camelliaLogo.y = border.y + (border.height - camelliaLogo.height) * 0.5;
         }
     }
 

@@ -456,18 +456,21 @@ class AchievementsMenuState extends MusicBeatState
 	// Pointing at an icon picks it; pressing on the grid and moving drags it (a finger on phones), a tap picks
 	function updateMouse():Void
 	{
-		var mx:Float = FlxG.mouse.screenX;
-		var my:Float = FlxG.mouse.screenY;
+		var mx:Float = FlxG.mouse.x;
+		var my:Float = FlxG.mouse.y;
 		var moved:Bool = (mx != lastMouseX || my != lastMouseY);
 		lastMouseX = mx;
 		lastMouseY = my;
-		var onGrid:Bool = mx >= GRID_X && mx < GRID_X + COLUMNS * (TILE + GAP) && my >= GRID_TOP - 14 && my < GRID_BOTTOM + 14;
+
+		var gridRight:Float = GRID_X + COLUMNS * (TILE + GAP) - GAP;
+		var onGrid:Bool = mx >= GRID_X && mx < gridRight && my >= GRID_TOP - 14 && my < GRID_BOTTOM + 14;
 
 		if(FlxG.mouse.justPressed && onGrid)
 		{
 			dragStartY = my;
 			dragStartScroll = scrollTarget;
 			dragging = false;
+			pickAt(mx, my);
 		}
 		if(FlxG.mouse.pressed && !FlxG.mouse.justPressed && dragStartY >= 0)
 		{
@@ -485,7 +488,10 @@ class AchievementsMenuState extends MusicBeatState
 			dragging = false;
 			dragStartY = -1;
 		}
-		else if(moved && !FlxG.mouse.pressed && onGrid) pickAt(mx, my);
+		else if(moved && !FlxG.mouse.pressed && onGrid)
+		{
+			pickAt(mx, my);
+		}
 	}
 
 	function pickAt(x:Float, y:Float):Void
