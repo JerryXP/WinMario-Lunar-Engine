@@ -59,7 +59,7 @@ class ExtrasState extends MusicBeatState {
 
 		FlxG.mouse.visible = true;
 		#if FLX_MOUSE
-		FlxG.mouse.useSystemCursor = true;
+		FlxG.mouse.useSystemCursor = false;
 		#end
 		lastMouseX = FlxG.mouse.x;
 		lastMouseY = FlxG.mouse.y;
