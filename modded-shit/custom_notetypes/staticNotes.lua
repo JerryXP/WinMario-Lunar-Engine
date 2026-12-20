@@ -2,7 +2,8 @@ function onCreate()
 	--Iterate over all notes
 	for i = 0, getProperty('unspawnNotes.length')-1 do
 		if getPropertyFromGroup('unspawnNotes', i, 'noteType') == 'staticNotes' then 
-			setPropertyFromGroup('unspawnNotes', i, 'texture', 'staticNotes');
+			setPropertyFromGroup('unspawnNotes', i, 'texture', 'noteassetshit/StaticNOTE_assets');
+			setPropertyFromGroup('unspawnNotes', i, 'noteSplashData.texture', 'noteassetshit/splash/staticSplash');
 
 			if getPropertyFromGroup('unspawnNotes', i, 'mustPress') then --Doesn't let Dad/Opponent notes get ignored
 				setPropertyFromGroup('unspawnNotes', i, 'ignoreNote', false); --Miss has penalties
