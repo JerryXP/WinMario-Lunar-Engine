@@ -213,7 +213,7 @@ class FunkinPreloader extends FlxBasePreloader
 			bmp.x = (this._width - bmp.width) / 2;
 			bmp.y = (this._height - bmp.height) / 2;
 		});
-		// addChild(logo);
+		addChild(logo);
 
 		var amountOfPieces:Int = 16;
 		progressBarPieces = [];
