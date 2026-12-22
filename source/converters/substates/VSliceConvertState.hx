@@ -3,7 +3,6 @@ package converters.substates;
 import flixel.ui.FlxButton;
 import flixel.FlxG;
 import flixel.FlxSprite;
-import mikolka.vslice.ui.MainMenuState;
 import flixel.addons.display.FlxBackdrop;
 import flixel.addons.display.FlxGridOverlay;
 import mikolka.compatibility.VsliceOptions;
@@ -17,7 +16,6 @@ import states.editors.content.PsychJsonPrinter;
 import flash.net.FileFilter;
 import haxe.Json;
 import haxe.Exception;
-import states.editors.ConvertersState;
 
 class VSliceConvertState extends MusicBeatState {
 	private var chartConvert:FlxButton;

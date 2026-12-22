@@ -51,6 +51,12 @@ import crowplexus.hscript.Printer;
 #end
 import flixel.util.FlxGradient;
 import openfl.geom.Rectangle;
+#if ONLINE_ALLOWED
+import online.backend.NetworkManager;
+import online.substates.OnlineResultsSubstate;
+import online.substates.OnlineResultsSubstate.OnlineStats;
+import online.substates.VictorySubstate;
+#end
 
 /**
  * This is where all the Gameplay stuff happens and is managed
@@ -387,6 +393,22 @@ class PlayState extends MusicBeatState
 	public var alternateTIMER:Bool = false;
 	public var practiceMode:Bool = false;
 	public var pressMissDamage:Float = 0.05;
+	public var playAsOpponent:Bool = false;
+
+	public var playableStrums(get, never):FlxTypedGroup<StrumNote>;
+	inline function get_playableStrums():FlxTypedGroup<StrumNote> return playAsOpponent ? opponentStrums : playerStrums;
+
+	public var otherStrums(get, never):FlxTypedGroup<StrumNote>;
+	inline function get_otherStrums():FlxTypedGroup<StrumNote> return playAsOpponent ? playerStrums : opponentStrums;
+
+	public var playableCharacter(get, never):Character;
+	inline function get_playableCharacter():Character return playAsOpponent ? dad : boyfriend;
+
+	public var otherCharacter(get, never):Character;
+	inline function get_otherCharacter():Character return playAsOpponent ? boyfriend : dad;
+
+	function playableVoice():FlxSound
+    	return (playAsOpponent && opponentVocals != null && opponentVocals.length > 0) ? opponentVocals : vocals;
 
 	public var botplaySine:Float = 0;
 	public var botplayTxt:FlxText;
@@ -517,6 +539,19 @@ class PlayState extends MusicBeatState
 	var lastEndCountdown:Int = -1;
 	var lastJudName:String = "None";
 
+	#if ONLINE_ALLOWED
+	public var isOnline:Bool = false;
+	// read by OnlineResultsSubstate; never null, in case the opponent's numbers don't arrive
+	public var otherOnlineStats:OnlineStats = {score: 0, misses: 0, accuracy: -1, rating: ''};
+	public var otherFinalStats:Array<String> = null;
+
+	var onlineWaiting:Bool = false;
+	var onlineOpponentReady:Bool = false;
+	var onlineWaitTime:Float = 0;
+	var onlineStatsTimer:Float = 0;
+	var onlineSyncTimer:Float = 0;
+	#end
+
 	override public function create()
 	{
 		// trace('Playback Rate: ' + playbackRate);
@@ -542,13 +577,21 @@ class PlayState extends MusicBeatState
 		startCallback = startCountdown;
 		endCallback = endSong;
 
+		#if ONLINE_ALLOWED
+		isOnline = NetworkManager.connected;
+		if (isOnline) startCallback = onlineWaitToStart;
+		#end
+
 		// for lua
 		instance = this;
 
 		PauseSubState.songName = null; // Reset to default
 		playbackRate = ClientPrefs.getGameplaySetting('songspeed');
 
-		keysArray = ['note_left', 'note_down', 'note_up', 'note_right'];
+		// (a song can have more or fewer than 4 arrows per side, see backend.ExtraKeys)
+		backend.ExtraKeys.setKeyCount(backend.ExtraKeys.countOf(SONG));
+		totalColumns = backend.ExtraKeys.keyCount;
+		keysArray = backend.ExtraKeys.actions();
 
 		// Initialize TPS/NPS system
 		notesHitArray = [];
@@ -569,6 +612,8 @@ class PlayState extends MusicBeatState
 		practiceMode = ClientPrefs.getGameplaySetting('practice');
 		cpuControlled = ClientPrefs.getGameplaySetting('botplay');
 		alternateTIMER = ClientPrefs.getGameplaySetting('botplay');
+		playAsOpponent = ClientPrefs.getGameplaySetting('opponentplay');
+		Note.opponentPlay = playAsOpponent;
 
 		if (ClientPrefs.data.shadedTimeBar == 'Gradient') {
 			reloadGradientColors();
@@ -783,7 +828,14 @@ class PlayState extends MusicBeatState
 		if (ClientPrefs.data.timeBarType == 'Song Name')
 			timeTxt.text = SONG.song;
 
-		timeBar = new Bar(0, timeTxt.y + (timeTxt.height / 4), (ClientPrefs.data.timeBarType != 'WinMario (complex)' ? 'timeBar' : 'timebar-Long'), function() return songPercent, 0, 1);
+		timeBar = new Bar(
+    	0,
+    	timeTxt.y + (timeTxt.height / 4),
+    	((ClientPrefs.data.timeBarType == 'WinMario (complex)' || ClientPrefs.data.longTimebar) ? 'timebar-Long' : 'timeBar'),
+    	function() return songPercent,
+    	0,
+    	1
+		);
 		timeBar.scrollFactor.set();
 		timeBar.screenCenter(X);
 		timeBar.alpha = 0;
@@ -847,12 +899,13 @@ class PlayState extends MusicBeatState
 
 		healthBar = new Bar(0, FlxG.height * (!ClientPrefs.data.downScroll ? 0.89 : 0.11), 'healthBar', function()
 		{
-			if (ClientPrefs.data.vsliceSmoothBar)
-			{
-				healthLerp = FlxMath.lerp(healthLerp, health, 0.15);
-				return healthLerp;
-			}
-			return health;
+    		var val:Float = playAsOpponent ? (2 - health) : health;
+    		if (ClientPrefs.data.vsliceSmoothBar)
+    		{
+        		healthLerp = FlxMath.lerp(healthLerp, val, 0.15);
+        		return healthLerp;
+    		}
+    		return val;
 		}, 0, 2);
 		healthBar.screenCenter(X);
 		healthBar.leftToRight = false;
@@ -974,10 +1027,14 @@ class PlayState extends MusicBeatState
 
 		#if TOUCH_CONTROLS_ALLOWED
 		addHitbox();
-		hitbox.visible = true;
-		hitbox.onButtonDown.add(onHintPress);
-		hitbox.onButtonUp.add(onHintRelease);
+		if (hitbox != null)
+		{
+			hitbox.visible = true;
+			hitbox.onButtonDown.add(onHintPress);
+			hitbox.onButtonUp.add(onHintRelease);
+		}
 		#end
+
 
 		startCallback();
 		RecalculateRating(false, false);
@@ -1670,7 +1727,7 @@ class PlayState extends MusicBeatState
         var insult:String = Language.getPhrase('rating_winmario_$ratingName', ratingName);
 		// Legacy
 		var insultLegacyRating:String = Language.getPhrase('rating_winmarioLegacy_$ratingLegacyName', ratingLegacyName);
-		var insultLegacyRank:String = Language.getPhrase('rating_winmarioLegacy_$rankLegacyName', rankLegacyName);
+		var insultLegacyRank:String = Language.getPhrase('rating_winmarioLegacyRanks_$rankLegacyName', rankLegacyName);
 		// Pico Engine
         var insultPico:String = Language.getPhrase('rating_pico_$ratingPicoName', ratingPicoName);
 		// Codename
@@ -1713,6 +1770,8 @@ class PlayState extends MusicBeatState
             	tempScore = Language.getPhrase('score_text_botplay', 'Botplay will not save your score nor unlock something', []);
 			else if (practiceMode)
             	tempScore = Language.getPhrase('score_text_practice', 'Score: {1}\nNPS: {2}/{3}\nPRACTICE MODE', [scoreStr, nps, maxNPS]);
+			else if (playAsOpponent)
+            	tempScore = Language.getPhrase('score_text_opp', 'Score: {1} - Nope: {2} - {3}%\n{4} - {5}\nNPS: {6}/{7}\nOPPONENT MODE', [scoreStr, songMisses, percent, insult, fc, nps, maxNPS]);
         	else
             	tempScore = Language.getPhrase('score_text', 'Score: {1} - Nope: {2} - {3}%\n{4} - {5}\nNPS: {6}/{7}', [scoreStr, songMisses, percent, insult, fc, nps, maxNPS]);
         } 
@@ -1750,6 +1809,7 @@ class PlayState extends MusicBeatState
 			tempScore = Language.getPhrase('score_text_micd_up', 'Score: {1}\nMisses: {2}\nAccuracy: {3}%\nNPS: {4}', [songScore, songMisses, percent, nps]);
         }
 
+		// 70-80% Accurate
 		else if (ClientPrefs.data.winmarioCustomscore == 'Codename') {
 			tempScore = Language.getPhrase('score_text_codename', 'Accuracy: {1}% - {2}     Misses: {3}          Score: {4}', [percent, insultCodename, songMisses, songScore]);
         }
@@ -1758,6 +1818,7 @@ class PlayState extends MusicBeatState
 			tempScore = Language.getPhrase('score_text_yoshi', 'Score: {1} | Misses: {2} | Accuracy: {3}% (Simple)', [songScore, songMisses, percent]);
         }
 
+		// Vanilla ahh psych engine
 		else if (ClientPrefs.data.winmarioCustomscore == 'Psych') {
 			if(!instakillOnMiss)
 				tempScore = Language.getPhrase('score_text_psych', 'Score: {1} | Misses: {2} | Rating: {3}', [songScore, songMisses, insultPsych]);
@@ -2389,75 +2450,82 @@ class PlayState extends MusicBeatState
 		#if TOUCH_CONTROLS_ALLOWED
 		final isHitboxArrowMode = ClientPrefs.data.extraHints == "ARROWS" && ClientPrefs.data.middleScroll;
 		if(isHitboxArrowMode && ClientPrefs.data.downScroll) playerStrumLineY -= 50;
-		Note.swagWidth = 160 * (isHitboxArrowMode ? 0.8 : 0.7);
+		Note.swagWidth = 160 * (isHitboxArrowMode ? 0.8 : 0.7) * backend.ExtraKeys.scale();
 		#else
 		final isHitboxArrowMode = false;
 		#end
 
-		for (i in 0...4)
-		{
-		// FlxG.log.add(i);
-		var targetAlpha:Float = 1;
-		if (player < 1)
-		{
-			if (!ClientPrefs.data.opponentStrums)
-				targetAlpha = 0;
-			else if (ClientPrefs.data.middleScroll)
-				targetAlpha = 0.35;
-		}
+		var played:Bool = (player == 1) != playAsOpponent;
 
-		var babyArrow:StrumNote = new StrumNote(strumLineX, player==1 ? playerStrumLineY : strumLineY, i, player);
-		babyArrow.downScroll = ClientPrefs.data.downScroll;
-		if (!isStoryMode && !skipArrowStartTween)
+		for (i in 0...totalColumns)
 		{
-			// babyArrow.y -= 10;
-			babyArrow.alpha = 0;
-			FlxTween.tween(babyArrow, {/*y: babyArrow.y + 10,*/ alpha: targetAlpha}, 1, {ease: FlxEase.circOut, startDelay: 0.5 + (0.2 * i)});
-		}
-		else
-			babyArrow.alpha = targetAlpha;
-
-		if (player == 1)
-		{
-			if (isHitboxArrowMode)
+			var targetAlpha:Float = 1;
+			if (!played)
 			{
-				var playerArrowScale = isPixelStage? 1.2*daPixelZoom : 0.8;
-				final ARROW_SPREAD = 30;
-				babyArrow.scale.set(playerArrowScale,playerArrowScale);
-				babyArrow.updateHitbox();
-				babyArrow.x -= 25;
-				if (i > 1)
-					babyArrow.x += ARROW_SPREAD;
-				else 
-					babyArrow.x -= ARROW_SPREAD;
+				if (!ClientPrefs.data.opponentStrums)
+					targetAlpha = 0;
+				else if (ClientPrefs.data.middleScroll)
+					targetAlpha = 0.35;
 			}
-			else if(!ClientPrefs.data.middleScroll){
-				babyArrow.x += (FlxG.width-FlxG.initialWidth)/2;
+
+			var babyArrow:StrumNote = new StrumNote(strumLineX, played ? playerStrumLineY : strumLineY, i, player);
+			babyArrow.downScroll = ClientPrefs.data.downScroll;
+			if (!isStoryMode && !skipArrowStartTween)
+			{
+				babyArrow.alpha = 0;
+				FlxTween.tween(babyArrow, {alpha: targetAlpha}, 1, {ease: FlxEase.circOut, startDelay: 0.5 + (0.2 * i)});
 			}
-			playerStrums.add(babyArrow);
-		}
-		else
-		{
-			if (ClientPrefs.data.middleScroll)
+			else
+				babyArrow.alpha = targetAlpha;
+
+			if (player == 1)
+				playerStrums.add(babyArrow);
+			else
+				opponentStrums.add(babyArrow);
+
+			if (played)
+			{
+				if (isHitboxArrowMode)
+				{
+					var playerArrowScale = isPixelStage ? 1.2 * daPixelZoom : 0.8;
+					final ARROW_SPREAD = 30;
+					babyArrow.scale.set(playerArrowScale, playerArrowScale);
+					babyArrow.updateHitbox();
+					babyArrow.x -= 25;
+					if (i > Std.int(totalColumns / 2) - 1)
+						babyArrow.x += ARROW_SPREAD;
+					else
+						babyArrow.x -= ARROW_SPREAD;
+				}
+				else if (!ClientPrefs.data.middleScroll)
+				{
+					babyArrow.x += (FlxG.width - FlxG.initialWidth) / 2;
+				}
+			}
+			else if (ClientPrefs.data.middleScroll)
 			{
 				babyArrow.x += 310;
-				if (i > 1)
-				{ // Up and Right
+				if (i >= Std.int(totalColumns / 2))
+				{
 					babyArrow.x = FlxG.width - 310 - 168 - 100;
-					if(isHitboxArrowMode)
+					if (isHitboxArrowMode)
 						babyArrow.x += 40;
-					// babyArrow.x += FlxG.width / 2 + 25;
 				}
-				else if(isHitboxArrowMode)
+				else if (isHitboxArrowMode)
 					babyArrow.x -= 90;
 			}
-			opponentStrums.add(babyArrow);
-		}
 
-		strumLineNotes.add(babyArrow);
-		babyArrow.playerPosition();
+			strumLineNotes.add(babyArrow);
+			babyArrow.playerPosition();
+
+			// playerPosition() shifts player == 1 right by half a screen (which centers it in middleScroll).
+			// When playAsOpponent is on, swap that half-screen shift so the opponent's arrows sit in the center instead.
+			if (ClientPrefs.data.middleScroll && playAsOpponent)
+			{
+				babyArrow.x += played ? FlxG.width / 2 : -FlxG.width / 2;
+			}
+		}
 	}
-}
 
 override function openSubState(SubState:FlxSubState)
 {
@@ -2606,6 +2674,10 @@ override public function update(elapsed:Float)
 	callOnScripts('onUpdate', [elapsed]);
 
 	super.update(elapsed);
+
+	#if ONLINE_ALLOWED
+	updateOnline(elapsed);
+	#end
 
 	setOnScripts('curDecStep', curDecStep);
 	setOnScripts('curDecBeat', curDecBeat);
@@ -2786,23 +2858,17 @@ override public function update(elapsed:Float)
 					var fakeCrochet:Float = (60 / SONG.bpm) * 1000;
 					notes.forEachAlive(function(daNote:Note)
 					{
-						var strumGroup:FlxTypedGroup<StrumNote> = playerStrums;
-						if (!daNote.mustPress)
-							strumGroup = opponentStrums;
-
+						var strumGroup:FlxTypedGroup<StrumNote> = daNote.mustPress ? playerStrums : opponentStrums;
 						var strum:StrumNote = strumGroup.members[daNote.noteData];
 						daNote.followStrumNote(strum, fakeCrochet, songSpeed / playbackRate);
 
-						if (daNote.mustPress)
+						if (daNote.playable)
 						{
-							if (cpuControlled
-								&& !daNote.blockHit
-								&& daNote.canBeHit
-								&& (daNote.isSustainNote || daNote.strumTime <= Conductor.songPosition))
-								goodNoteHit(daNote);
+    						if (cpuControlled && !daNote.blockHit && daNote.canBeHit && (daNote.isSustainNote || daNote.strumTime <= Conductor.songPosition))
+        						goodNoteHit(daNote);
 						}
 						else if (daNote.wasGoodHit && !daNote.hitByOpponent && !daNote.ignoreNote)
-							opponentNoteHit(daNote);
+    						opponentNoteHit(daNote);
 
 						if (daNote.isSustainNote && strum.sustainReduce)
 							daNote.clipToStrumNote(strum);
@@ -2810,8 +2876,8 @@ override public function update(elapsed:Float)
 						// Kill extremely late notes and cause misses
 						if (Conductor.songPosition - daNote.strumTime > noteKillOffset)
 						{
-							if (daNote.mustPress && !cpuControlled && !daNote.ignoreNote && !endingSong && (daNote.tooLate || !daNote.wasGoodHit))
-								noteMiss(daNote);
+							if (daNote.playable && !cpuControlled && !daNote.ignoreNote && !endingSong && (daNote.tooLate || !daNote.wasGoodHit))
+    							noteMiss(daNote);
 
 							daNote.active = daNote.visible = false;
 							invalidateNote(daNote);
@@ -2857,10 +2923,6 @@ override public function update(elapsed:Float)
 			iconP2.updateHitbox();
 		}
 
-	setOnScripts('botPlay', cpuControlled);
-	setOnScripts('noMiss', instakillOnMiss);
-	setOnScripts('hideHud', ClientPrefs.data.hideHud);
-
 	setOnScripts('watermarkSong1', ClientPrefs.data.watermarkSong == 'WinMario');
 	setOnScripts('watermarkSong2', ClientPrefs.data.watermarkSong == 'WinMario (Alpha)');
 	setOnScripts('watermarkSong3', ClientPrefs.data.watermarkSong == 'Usaul');
@@ -2897,6 +2959,90 @@ override public function update(elapsed:Float)
 	}
 	#end
 }
+
+#if ONLINE_ALLOWED
+function onlineWaitToStart():Void
+{
+    onlineWaiting = true;
+    NetworkManager.send('READY');
+}
+
+function onlineAccuracy():Float
+    return (totalPlayed > 0 && !Math.isNaN(ratingPercent)) ? CoolUtil.floorDecimal(ratingPercent * 100, 2) : -1;
+
+// score|misses|accuracy|rating|marvelous|sick|good|bad|shit|maxCombo  (the order parseStats reads)
+function onlineStatsLine():String
+    return songScore + '|' + songMisses + '|' + onlineAccuracy() + '|' + StringTools.replace(Std.string(ratingName), '|', '') + '|'
+        + ratingsData[0].hits + '|' + ratingsData[1].hits + '|' + ratingsData[2].hits + '|'
+        + ratingsData[3].hits + '|' + ratingsData[4].hits + '|' + maxCombo;
+
+function updateOnline(elapsed:Float):Void
+{
+    if (!isOnline || endingSong || isDead) return;
+
+    for (msg in NetworkManager.getNewMessages())
+    {
+        var data:Array<String> = msg.split('|');
+        switch (data[0])
+        {
+            case 'READY': onlineOpponentReady = true;
+            case 'STATS': otherOnlineStats = OnlineResultsSubstate.parseStats(data);
+            case 'FINAL_STATS': otherFinalStats = data;
+            case 'PLAYER_DIED': onOpponentDied(); return;
+        }
+    }
+
+    if (onlineWaiting)
+    {
+        onlineWaitTime += elapsed;
+        if (onlineOpponentReady || onlineWaitTime > 15 || !NetworkManager.connected)
+        {
+            onlineWaiting = false;
+            startCountdown();
+        }
+        return;
+    }
+
+    if (!startedCountdown || startingSong) return;
+
+    onlineStatsTimer += elapsed;
+    if (onlineStatsTimer >= 0.25)
+    {
+        onlineStatsTimer = 0;
+        NetworkManager.send('STATS|' + onlineStatsLine());
+    }
+
+    if (NetworkManager.isHost)
+    {
+        onlineSyncTimer += elapsed;
+        if (onlineSyncTimer >= 1)
+        {
+            onlineSyncTimer = 0;
+            NetworkManager.send('SYNC_TIME|' + Conductor.songPosition);
+        }
+    }
+	else
+	{
+    	var samples = NetworkManager.takeTimeSamples();
+    	if (samples.length > 0)
+    	{
+        	var s = samples[samples.length - 1];
+        	var hostNow:Float = s.time + (haxe.Timer.stamp() - s.arrival) * 1000 + NetworkManager.latency;
+        	if (Math.abs(hostNow - Conductor.songPosition) > 150) setSongTime(hostNow);
+    	}
+	}
+}
+
+function onOpponentDied():Void
+{
+    endingSong = true;
+    canPause = false;
+    canResync = false;
+    paused = true;
+    persistentUpdate = false; // otherwise the song keeps running behind the substate and you'd lose health and die
+    openSubState(new VictorySubstate());
+}
+#end
 
 // Health icon updaters
 public dynamic function updateIconsScale(elapsed:Float)
@@ -2994,15 +3140,72 @@ public function gradientTimebar(?dadColor:FlxColor = null, ?bfColor:FlxColor = n
 		if (gf != null)
 		setOnScripts('gfHealthColor', gfHealthColor);
 
+		// Gradient
 		if (ClientPrefs.data.shadedTimeBar == 'Gradient')
 			gradientTimebar();
 		else if (timeBar != null && timeBar.leftBar != null)
-			if (ClientPrefs.data.shadedTimeBar == 'Psych' || ClientPrefs.data.shadedTimeBar == 'Dad Health Color' || ClientPrefs.data.shadedTimeBar == 'BF Health Color' || ClientPrefs.data.shadedTimeBar == 'GF Health Color' || ClientPrefs.data.shadedTimeBar == 'Note Hit') {
+			// White and Lua Code Shit
+			if (ClientPrefs.data.shadedTimeBar == 'White' || ClientPrefs.data.shadedTimeBar == 'Dad Health Color' || ClientPrefs.data.shadedTimeBar == 'BF Health Color' || ClientPrefs.data.shadedTimeBar == 'GF Health Color' || ClientPrefs.data.shadedTimeBar == 'Note Hit') {
 				timeBar.leftBar.color = FlxColor.WHITE;
 			}
+			// Kade
 			else if (ClientPrefs.data.shadedTimeBar == 'Kade') {
 				timeBar.leftBar.color = FlxColor.LIME;
 				timeBar.rightBar.color = FlxColor.GRAY; // Thx TintGox
+			}
+
+			// Color Shit
+			else if (ClientPrefs.data.shadedTimeBar == 'Red') {
+				timeBar.leftBar.color = FlxColor.RED;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Dark Red') {
+				timeBar.leftBar.color = 0xFF800000;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Orange') {
+				timeBar.leftBar.color = 0xFFFF8000;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Yellow') {
+				timeBar.leftBar.color = FlxColor.YELLOW;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Lime') {
+				timeBar.leftBar.color = FlxColor.LIME;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Green') {
+				timeBar.leftBar.color = FlxColor.GREEN;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Cyan') {
+				timeBar.leftBar.color = FlxColor.CYAN;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Light Blue') {
+				timeBar.leftBar.color = 0xFF0080FF;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Blue') {
+				timeBar.leftBar.color = FlxColor.BLUE;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Dark Blue') {
+				timeBar.leftBar.color = 0xFF000080;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Purple') {
+				timeBar.leftBar.color = FlxColor.PURPLE;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Magenta') {
+				timeBar.leftBar.color = FlxColor.MAGENTA;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Pink') {
+				timeBar.leftBar.color = FlxColor.PINK;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Brown') {
+				timeBar.leftBar.color = 0xFF804000;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Light Gray') {
+				timeBar.leftBar.color = 0xFFC0C0C0;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Gray') {
+				timeBar.leftBar.color = FlxColor.GRAY;
+			}
+			else if (ClientPrefs.data.shadedTimeBar == 'Black') {
+				timeBar.leftBar.color = FlxColor.BLACK; // Color TimeBar
+				timeBar.rightBar.color = FlxColor.WHITE; // Color BG Color
 			}
 	}
 
@@ -3114,6 +3317,10 @@ function doDeathCheck(?skipHealthCheck:Bool = false)
 			FlxG.animationTimeScale = 1;
 			boyfriend.stunned = true;
 			deathCounter++;
+
+			#if ONLINE_ALLOWED
+			if (isOnline) NetworkManager.sendDeath();
+			#end
 
 			paused = true;
 			canResync = false;
@@ -3638,8 +3845,10 @@ public var transitioning = false;
 public function endSong()
 {
 	#if TOUCH_CONTROLS_ALLOWED
-	hitbox.visible = #if !android touchPad.visible = #end false;
+	if (hitbox != null) hitbox.visible = false;
+	if (touchPad != null) touchPad.visible = false;
 	#end
+
 	// Should kill you if you tried to cheat
 	if (!startingSong)
 	{
@@ -3680,6 +3889,20 @@ public function endSong()
 	var accPts = ratingPercent * totalPlayed;
 	if (ret != LuaUtils.Function_Stop && !transitioning)
 	{
+		#if ONLINE_ALLOWED
+		if (isOnline)
+		{
+    		transitioning = true;
+    		NetworkManager.send('FINAL_STATS|' + onlineStatsLine());
+    		openSubState(new OnlineResultsSubstate({
+        		score: songScore, misses: songMisses, accuracy: onlineAccuracy(), rating: ratingName,
+        		marvelous: ratingsData[0].hits, sick: ratingsData[1].hits, good: ratingsData[2].hits,
+        		bad: ratingsData[3].hits, shit: ratingsData[4].hits, maxCombo: maxCombo
+    		}));
+    		return true;
+		}
+		#end
+
 		var tempActiveTallises = {
 			score: songScore,
 			accPoints: accPts,
@@ -3695,20 +3918,32 @@ public function endSong()
 			totalNotesHit: totalPlayed,
 			totalNotes: 69,
 		};
+
+			var songId:String = Paths.formatToSongPath(SONG.song);
+			var diffStr:String = Difficulty.getString();
+			var prevScore:Int = Highscore.getScore(Song.loadedSongName, storyDifficulty);
+			var prevAcc:Float = Highscore.getRating(Song.loadedSongName, storyDifficulty);
+			var prevRank:ScoringRank = (prevScore > 0) ? Scoring.calculateRankFromData(prevScore, prevAcc, false) : null;
+
 			#if !switch
-			var percent:Float = ratingPercent;
-			if(Math.isNaN(percent)) percent = 0;
-			Highscore.saveScore(Song.loadedSongName, songScore, storyDifficulty, percent);
+			if (!playAsOpponent && !practiceMode && !cpuControlled)
+			{
+				var percent:Float = ratingPercent;
+				if(Math.isNaN(percent)) percent = 0;
+				Highscore.saveScore(Song.loadedSongName, songScore, storyDifficulty, percent);
+			}
 			#end
 			playbackRate = 1;
 
-		if (!chartingMode && !cpuControlled && !isStoryMode) {
-				// INICIAR FREAKYMENU ANTES DE IR A RESULTSSTATE
+			var comboBreaks:Int = songMisses + ratingsData[3].hits + ratingsData[4].hits;
+			var newRank:ScoringRank = Scoring.calculateRankFromData(songScore, ratingPercent, comboBreaks == 0);
+
+			if (!chartingMode && !cpuControlled && !isStoryMode) {
 				FlxG.sound.playMusic(Paths.music('result-score'), 0.7, true);
 				
 				MusicBeatState.switchState(new ResultsState({
 					score: songScore,
-					prevHighScore: Highscore.getScore(Song.loadedSongName, storyDifficulty),
+					prevHighScore: prevScore,
 					accuracy: ratingPercent,
 					flawlesss: ratingsData[0].hits,
 					sicks: ratingsData[1].hits,
@@ -3719,17 +3954,20 @@ public function endSong()
 					maxCombo: maxCombo,
 					totalNotes: totalPlayed,
 					songName: SONG.song,
-					difficulty: Difficulty.getString(),
+					songId: songId,
+					difficulty: diffStr,
 					isMod: Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0,
 					modFolder: Mods.currentModDirectory,
 					isPractice: practiceMode,
 					ratingName: ratingName,
 					ratingFC: ratingFC,
-					hitData: hitDataArray
+					hitData: hitDataArray,
+					prevScoreRank: prevRank,
+					newScoreRank: newRank
 				}));
-			transitioning = true;
-			return true;
-		}
+				transitioning = true;
+				return true;
+			}
 
 			if (chartingMode)
 			{
@@ -3757,10 +3995,9 @@ public function endSong()
 				campaignSongsCount++;
 
 				storyPlaylist.remove(storyPlaylist[0]);
-
 				#if !switch
 				// !! We have to save the score for current song BEFORE loading the next one
-				if (!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay'))
+				if (!ClientPrefs.getGameplaySetting('opponentplay') && !ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay'))
 				{
 					var percent:Float = ratingPercent;
 					if (Math.isNaN(percent))
@@ -3828,7 +4065,7 @@ public function endSong()
 						else if (campaignMisses > 70) weekRatingFC = Language.getPhrase('rating_skill_issue', 'Skill Issue');
 					}
 
-					if(!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay')) {
+					if (!ClientPrefs.getGameplaySetting('opponentplay') && !ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay')) {
 						StoryMenuState.weekCompleted.set(WeekData.weeksList[storyWeek], true);
 						Highscore.saveWeekScore(WeekData.getWeekFileName(), campaignScore, storyDifficulty);
 
@@ -4299,57 +4536,47 @@ private function onKeyPress(event:KeyboardEvent):Void
 
 private function keyPressed(key:Int)
 {
-	if (cpuControlled || paused || inCutscene || key < 0 || key >= playerStrums.length || !generatedMusic || endingSong || boyfriend.stunned)
+	if (cpuControlled || paused || inCutscene || key < 0 || key >= playableStrums.length || !generatedMusic || endingSong || playableCharacter.stunned)
 		return;
 
-	#if MOBILE_CONTROLS_ALLOWED
-	if (touchPad?.buttonP.justPressed)
+	#if TOUCH_CONTROLS_ALLOWED
+	if (touchPad?.buttonP?.justPressed == true)
 		return;
 	#end
 
-	// Key Viewer
-		if(keyViewer != null) {
-			keyViewer.keyPressed(key);
-		}
+	if(keyViewer != null) {
+		keyViewer.keyPressed(key);
+	}
 
 	var ret:Dynamic = callOnScripts('onKeyPressPre', [key]);
 	if (ret == LuaUtils.Function_Stop)
 		return;
 
-	// more accurate hit time for the ratings?
 	var lastTime:Float = Conductor.songPosition;
 	if (Conductor.songPosition >= 0)
 		Conductor.songPosition = FlxG.sound.music.time + Conductor.offset;
 
-	// obtain notes that the player can hit
 	var plrInputNotes:Array<Note> = notes.members.filter(function(n:Note):Bool
 	{
-		var canHit:Bool = n != null && !strumsBlocked[n.noteData] && n.canBeHit && n.mustPress && !n.tooLate && !n.wasGoodHit && !n.blockHit;
+		var canHit:Bool = n != null && !strumsBlocked[n.noteData] && n.canBeHit && n.playable && !n.tooLate && !n.wasGoodHit && !n.blockHit;
 		return canHit && !n.isSustainNote && n.noteData == key;
 	});
 	plrInputNotes.sort(sortHitNotes);
 
 	if (plrInputNotes.length != 0)
-	{ // slightly faster than doing `> 0` lol
-		var funnyNote:Note = plrInputNotes[0]; // front note
-
-		// Register note hit for TPS/NPS calculation
+	{
+		var funnyNote:Note = plrInputNotes[0];
 		notesHitArray.unshift(Date.now());
 
 		if (plrInputNotes.length > 1)
 		{
 			var doubleNote:Note = plrInputNotes[1];
-
 			if (doubleNote.noteData == funnyNote.noteData)
 			{
-				// if the note has a 0ms distance (is on top of the current note), kill it
 				if (Math.abs(doubleNote.strumTime - funnyNote.strumTime) < 1.0)
 					invalidateNote(doubleNote);
 				else if (doubleNote.strumTime < funnyNote.strumTime)
-				{
-					// replace the note if its ahead of time (or at least ensure "doubleNote" is ahead)
 					funnyNote = doubleNote;
-				}
 			}
 		}
 		goodNoteHit(funnyNote);
@@ -4362,15 +4589,12 @@ private function keyPressed(key:Int)
 			noteMissPress(key);
 	}
 
-	// Needed for the  "Just the Two of Us" achievement.
-	//									- Shadow Mario
 	if (!keysPressed.contains(key))
 		keysPressed.push(key);
 
-	// more accurate hit time for the ratings? part 2 (Now that the calculations are done, go back to the time it was before for not causing a note stutter)
 	Conductor.songPosition = lastTime;
 
-	var spr:StrumNote = playerStrums.members[key];
+	var spr:StrumNote = playableStrums.members[key];
 	if (strumsBlocked[key] != true && spr != null && spr.animation.curAnim.name != 'confirm')
 	{
 		spr.playAnim('pressed');
@@ -4399,19 +4623,18 @@ private function onKeyRelease(event:KeyboardEvent):Void
 
 private function keyReleased(key:Int)
 {
-	if (cpuControlled || !startedCountdown || paused || key < 0 || key >= playerStrums.length)
+	if (cpuControlled || !startedCountdown || paused || key < 0 || key >= playableStrums.length)
 		return;
 
-	// Key Viewer
-		if(keyViewer != null) {
-			keyViewer.keyReleased(key);
-		}
+	if(keyViewer != null) {
+		keyViewer.keyReleased(key);
+	}
 
 	var ret:Dynamic = callOnScripts('onKeyReleasePre', [key]);
 	if (ret == LuaUtils.Function_Stop)
 		return;
 
-	var spr:StrumNote = playerStrums.members[key];
+	var spr:StrumNote = playableStrums.members[key];
 	if (spr != null)
 	{
 		spr.playAnim('static');
@@ -4438,7 +4661,8 @@ public static function getKeyFromEvent(arr:Array<String>, key:FlxKey):Int
 #if TOUCH_CONTROLS_ALLOWED
 private function onHintPress(button:TouchButton):Void
 {
-	var buttonCode:Int = (button.IDs[0].toString().startsWith('HITBOX')) ? button.IDs[1] : button.IDs[0];
+	if (button == null || button.IDs == null || button.IDs.length == 0) return;
+	var buttonCode:Int = (button.IDs[0].toString().startsWith('HITBOX') && button.IDs.length > 1) ? button.IDs[1] : button.IDs[0];
 	callOnScripts('onHintPressPre', [buttonCode]);
 	if (button.justPressed)
 		keyPressed(buttonCode);
@@ -4447,7 +4671,8 @@ private function onHintPress(button:TouchButton):Void
 
 private function onHintRelease(button:TouchButton):Void
 {
-	var buttonCode:Int = (button.IDs[0].toString().startsWith('HITBOX')) ? button.IDs[1] : button.IDs[0];
+	if (button == null || button.IDs == null || button.IDs.length == 0) return;
+	var buttonCode:Int = (button.IDs[0].toString().startsWith('HITBOX') && button.IDs.length > 1) ? button.IDs[1] : button.IDs[0];
 	callOnScripts('onHintReleasePre', [buttonCode]);
 	if (buttonCode > -1)
 		keyReleased(buttonCode);
@@ -4458,7 +4683,6 @@ private function onHintRelease(button:TouchButton):Void
 // Hold notes
 private function keysCheck():Void
 {
-	// HOLDING
 	var holdArray:Array<Bool> = [];
 	var pressArray:Array<Bool> = [];
 	var releaseArray:Array<Bool> = [];
@@ -4469,19 +4693,18 @@ private function keysCheck():Void
 		releaseArray.push(controls.justReleased(key));
 	}
 
-	// TO DO: Find a better way to handle controller inputs, this should work for now
 	if (controls.controllerMode && pressArray.contains(true))
 		for (i in 0...pressArray.length)
 			if (pressArray[i] && strumsBlocked[i] != true)
 				keyPressed(i);
 
-	if (startedCountdown && !inCutscene && !boyfriend.stunned && generatedMusic)
+	if (startedCountdown && !inCutscene && !playableCharacter.stunned && generatedMusic)
 	{
 		if (notes.length > 0)
 		{
 			for (n in notes)
-			{ // I can't do a filter here, that's kinda awesome
-				var canHit:Bool = (n != null && !strumsBlocked[n.noteData] && n.canBeHit && n.mustPress && !n.tooLate && !n.wasGoodHit && !n.blockHit);
+			{
+				var canHit:Bool = (n != null && !strumsBlocked[n.noteData] && n.canBeHit && n.playable && !n.tooLate && !n.wasGoodHit && !n.blockHit);
 
 				if (guitarHeroSustains)
 					canHit = canHit && n.parent != null && n.parent.wasGoodHit;
@@ -4489,7 +4712,6 @@ private function keysCheck():Void
 				if (canHit && n.isSustainNote)
 				{
 					var released:Bool = !holdArray[n.noteData];
-
 					if (!released)
 						goodNoteHit(n);
 				}
@@ -4497,7 +4719,14 @@ private function keysCheck():Void
 		}
 
 		if (!holdArray.contains(true) || endingSong)
-			playerDance();
+    		playerDance();
+		else if (playAsOpponent && otherCharacter != null)
+		{
+    		var otherAnim:String = otherCharacter.getAnimationName();
+    		if (otherCharacter.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * otherCharacter.singDuration
+        		&& otherAnim.startsWith('sing') && !otherAnim.endsWith('miss'))
+        		otherCharacter.dance();
+		}
 
 		#if ACHIEVEMENTS_ALLOWED
 		else
@@ -4505,7 +4734,6 @@ private function keysCheck():Void
 		#end
 	}
 
-	// TO DO: Find a better way to handle controller inputs, this should work for now
 	if ((controls.controllerMode || strumsBlocked.contains(true)) && releaseArray.contains(true))
 		for (i in 0...releaseArray.length)
 			if (releaseArray[i] || strumsBlocked[i] == true)
@@ -4578,10 +4806,7 @@ function noteMissCommon(direction:Int, note:Note = null)
 			note.missed = true;
 			note.canBeHit = false;
 
-			// subtract += 0.385; // you take more damage if playing with this gameplay changer enabled.
-			// i mean its fair :p -Crow
 			subtract *= note.tail.length + 1;
-			// i think it would be fair if damage multiplied based on how long the sustain is -Tahir
 		}
 
 		if (note.missed)
@@ -4623,12 +4848,12 @@ function noteMissCommon(direction:Int, note:Note = null)
 		songMisses++;
 	totalPlayed++;
 	RecalculateRating(true);		
-		if (judgementCounter != null) {
-			judgementCounter.doMissBump();
-		}
+	if (judgementCounter != null) {
+		judgementCounter.doMissBump();
+	}
 
 	// play character anims
-	var char:Character = boyfriend;
+	var char:Character = playableCharacter;
 	if ((note != null && note.gfNote) || (SONG.notes[curSection] != null && SONG.notes[curSection].gfSection))
 		char = gf;
 
@@ -4638,7 +4863,7 @@ function noteMissCommon(direction:Int, note:Note = null)
 		if (note != null)
 			postfix = note.animSuffix;
 
-		var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length - 1, direction)))] + 'miss' + postfix;
+		var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, backend.ExtraKeys.animShape(direction))))] + 'miss' + postfix;
 		char.playAnim(animToPlay, true);
 
 		if (char != gf && lastCombo > 5 && gf != null && gf.hasAnimation('sad'))
@@ -4647,19 +4872,20 @@ function noteMissCommon(direction:Int, note:Note = null)
 			gf.specialAnim = true;
 		}
 	}
-	vocals.volume = 0;
+	playableVoice().volume = 0;
 }
 
 function opponentNoteHit(note:Note):Void
 {
-	var result:Dynamic = callOnLuas('opponentNoteHitPre', [
+	var luaPre = note.mustPress ? 'goodNoteHitPre' : 'opponentNoteHitPre';
+	var result:Dynamic = callOnLuas(luaPre, [
 		notes.members.indexOf(note),
 		Math.abs(note.noteData),
 		note.noteType,
 		note.isSustainNote
 	]);
 	if (result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
-		result = callOnHScript('opponentNoteHitPre', [note]);
+		result = callOnHScript(luaPre, [note]);
 
 	if (result == LuaUtils.Function_Stop)
 		return;
@@ -4667,16 +4893,18 @@ function opponentNoteHit(note:Note):Void
 	if (songName != 'tutorial')
 		camZooming = true;
 
-	if (note.noteType == 'Hey!' && dad.hasAnimation('hey'))
+	var botChar:Character = note.mustPress ? boyfriend : dad;
+
+	if (note.noteType == 'Hey!' && botChar.hasAnimation('hey'))
 	{
-		dad.playAnim('hey', true);
-		dad.specialAnim = true;
-		dad.heyTimer = 0.6;
+		botChar.playAnim('hey', true);
+		botChar.specialAnim = true;
+		botChar.heyTimer = 0.6;
 	}
 	else if (!note.noAnimation)
 	{
-		var char:Character = dad;
-		var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length - 1, note.noteData)))] + note.animSuffix;
+		var char:Character = botChar;
+		var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, backend.ExtraKeys.animShape(note.noteData))))] + note.animSuffix;
 		if (note.gfNote)
 			char = gf;
 
@@ -4698,20 +4926,28 @@ function opponentNoteHit(note:Note):Void
 		}
 	}
 
-	if (opponentVocals.length <= 0)
+	if (playAsOpponent || opponentVocals.length <= 0)
 		vocals.volume = 1;
-	strumPlayAnim(true, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
+	else
+		opponentVocals.volume = 1;
+
+	strumPlayAnim(!note.mustPress, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
 	note.hitByOpponent = true;
 
-	stagesFunc(function(stage:BaseStage) stage.opponentNoteHit(note));
-	var result:Dynamic = callOnLuas('opponentNoteHit', [
+	if (note.mustPress)
+		stagesFunc(function(stage:BaseStage) stage.goodNoteHit(note));
+	else
+		stagesFunc(function(stage:BaseStage) stage.opponentNoteHit(note));
+
+	var luaEvent = note.mustPress ? 'goodNoteHit' : 'opponentNoteHit';
+	var result:Dynamic = callOnLuas(luaEvent, [
 		notes.members.indexOf(note),
 		Math.abs(note.noteData),
 		note.noteType,
 		note.isSustainNote
 	]);
 	if (result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
-		callOnHScript('opponentNoteHit', [note]);
+		callOnHScript(luaEvent, [note]);
 
 	spawnHoldSplashOnNote(note);
 
@@ -4726,13 +4962,14 @@ public function goodNoteHit(note:Note):Void
 	if (cpuControlled && note.ignoreNote)
 		return;
 
-	var isSus:Bool = note.isSustainNote; // GET OUT OF MY HEAD, GET OUT OF MY HEAD, GET OUT OF MY HEAD
+	var isSus:Bool = note.isSustainNote;
 	var leData:Int = Math.round(Math.abs(note.noteData));
 	var leType:String = note.noteType;
 
-	var result:Dynamic = callOnLuas('goodNoteHitPre', [notes.members.indexOf(note), leData, leType, isSus]);
+	var luaPre = note.mustPress ? 'goodNoteHitPre' : 'opponentNoteHitPre';
+	var result:Dynamic = callOnLuas(luaPre, [notes.members.indexOf(note), leData, leType, isSus]);
 	if (result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
-		result = callOnHScript('goodNoteHitPre', [note]);
+		result = callOnHScript(luaPre, [note]);
 
 	if (result == LuaUtils.Function_Stop)
 		return;
@@ -4742,13 +4979,15 @@ public function goodNoteHit(note:Note):Void
 	if (note.hitsoundVolume > 0 && !note.hitsoundDisabled)
 		FlxG.sound.play(Paths.sound(note.hitsound), note.hitsoundVolume);
 
+	var playerChar:Character = note.mustPress ? boyfriend : dad;
+
 	if (!note.hitCausesMiss) // Common notes
 	{
 		if (!note.noAnimation)
 		{
-			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length - 1, note.noteData)))] + note.animSuffix;
+			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, backend.ExtraKeys.animShape(note.noteData))))] + note.animSuffix;
 
-			var char:Character = boyfriend;
+			var char:Character = playerChar;
 			var animCheck:String = 'hey';
 			if (note.gfNote)
 			{
@@ -4786,22 +5025,22 @@ public function goodNoteHit(note:Note):Void
 
 		if (!cpuControlled)
 		{
-			var spr = playerStrums.members[note.noteData];
+			var spr = (note.mustPress ? playerStrums : opponentStrums).members[note.noteData];
 			if (spr != null)
 				spr.playAnim('confirm', true);
 		}
 		else
-			strumPlayAnim(false, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
-			// Registrar tecla en KeyViewer cuando está en botplay (solo notas no-sustain)
-				if(keyViewer != null && !note.isSustainNote) {
-					var keyIndex:Int = note.noteData % 4;
-					keyViewer.keyPressed(keyIndex);
-					// Programar release automático después de un corto tiempo
-					new FlxTimer().start(0.1, function(tmr:FlxTimer) {
-						if(keyViewer != null) keyViewer.keyReleased(keyIndex);
-					});
-				}
-		vocals.volume = 1;
+		{
+			strumPlayAnim(!note.mustPress, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
+			if (keyViewer != null && !note.isSustainNote) {
+				var keyIndex:Int = note.noteData % totalColumns;
+				keyViewer.keyPressed(keyIndex);
+				new FlxTimer().start(0.1, function(tmr:FlxTimer) {
+					if (keyViewer != null) keyViewer.keyReleased(keyIndex);
+				});
+			}
+		}
+		playableVoice().volume = 1;
 
 		if (!note.isSustainNote)
 		{
@@ -4812,11 +5051,11 @@ public function goodNoteHit(note:Note):Void
 			popUpScore(note);
 		}
 		else if (!guitarHeroSustains)
-		{ // ? Legacy scoring for sustains
+		{
 			songScore += 125;
 			updateScoreText();
 		}
-		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
+		var gainHealth:Bool = true;
 		if (guitarHeroSustains && note.isSustainNote)
 			gainHealth = false;
 		if (gainHealth)
@@ -4829,10 +5068,10 @@ public function goodNoteHit(note:Note):Void
 			switch (note.noteType)
 			{
 				case 'Hurt Note':
-					if (boyfriend.hasAnimation('hurt'))
+					if (playerChar.hasAnimation('hurt'))
 					{
-						boyfriend.playAnim('hurt', true);
-						boyfriend.specialAnim = true;
+						playerChar.playAnim('hurt', true);
+						playerChar.specialAnim = true;
 					}
 			}
 		}
@@ -4842,10 +5081,15 @@ public function goodNoteHit(note:Note):Void
 			spawnNoteSplashOnNote(note);
 	}
 
-	stagesFunc(function(stage:BaseStage) stage.goodNoteHit(note));
-	var result:Dynamic = callOnLuas('goodNoteHit', [notes.members.indexOf(note), leData, leType, isSus]);
+	if (note.mustPress)
+		stagesFunc(function(stage:BaseStage) stage.goodNoteHit(note));
+	else
+		stagesFunc(function(stage:BaseStage) stage.opponentNoteHit(note));
+
+	var luaEvent = note.mustPress ? 'goodNoteHit' : 'opponentNoteHit';
+	var result:Dynamic = callOnLuas(luaEvent, [notes.members.indexOf(note), leData, leType, isSus]);
 	if (result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
-		callOnHScript('goodNoteHit', [note]);
+		callOnHScript(luaEvent, [note]);
 	spawnHoldSplashOnNote(note);
 	if (!note.isSustainNote)
 		invalidateNote(note);
@@ -4883,7 +5127,7 @@ public function spawnNoteSplashOnNote(note:Note)
 {
 	if (note != null)
 	{
-		var strum:StrumNote = playerStrums.members[note.noteData];
+		var strum:StrumNote = (note.mustPress ? playerStrums : opponentStrums).members[note.noteData];
 		if (strum != null)
 			spawnNoteSplash(note, strum);
 	}
@@ -5090,10 +5334,22 @@ public function characterBopper(beat:Int):Void
 
 public function playerDance():Void
 {
-	var anim:String = boyfriend.getAnimationName();
-	if (boyfriend.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * boyfriend.singDuration
-		&& anim.startsWith('sing') && !anim.endsWith('miss'))
-		boyfriend.dance();
+	var char:Character = playableCharacter;
+	if (char != null)
+	{
+		var anim:String = char.getAnimationName();
+		if (char.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * char.singDuration
+			&& anim.startsWith('sing') && !anim.endsWith('miss'))
+			char.dance();
+	}
+
+	if (playAsOpponent && otherCharacter != null)
+	{
+		var otherAnim:String = otherCharacter.getAnimationName();
+		if (otherCharacter.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * otherCharacter.singDuration
+			&& otherAnim.startsWith('sing') && !otherAnim.endsWith('miss'))
+			otherCharacter.dance();
+	}
 }
 
 override function sectionHit()

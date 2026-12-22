@@ -4,6 +4,7 @@
 
     "boyfriend": [1250, 242],
     "girlfriend": [640, -150],
-    "opponent": [-520, -160],
-    }
+    "opponent": [-520, 250],
+
+    "camera_boyfriend": [-185, -80]
 }

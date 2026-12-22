@@ -77,7 +77,7 @@ import mikolka.funkin.utils.custom.FunkinTools;
 using mikolka.funkin.utils.ArrayTools;
 using mikolka.funkin.utils.SpriteTools;
 using mikolka.funkin.utils.custom.PsychUITools;
-using mikolka.funkin.utils.StringTools;
+using mikolka.funkin.utils.FunkinStringTools; // I am sick and tired of recieveing those errors.
 
 
 
@@ -110,6 +110,8 @@ import objects.BGSprite;
 
 import states.PlayState;
 import mikolka.vslice.ui.*;
+import camellia.MainMenuState;
+import backend.system.OptimizedBitmapData;
 import states.LoadingState;
 
 #if flxanimate

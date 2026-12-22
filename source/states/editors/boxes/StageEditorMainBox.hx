@@ -4,11 +4,11 @@ import backend.StageData;
 import states.editors.content.PreloadListSubState;
 import backend.StageData.LoadFilters;
 
-@:allow(states.editors.StageEditorState)
+@:allow(states.editors.unmodifed.StageEditorState)
 class StageEditorMainBox extends PsychUIBox {
-    private final host:StageEditorState;
+    private final host:states.editors.unmodifed.StageEditorState;
 
-    public function new(host:StageEditorState) {
+    public function new(host:states.editors.unmodifed.StageEditorState) {
         this.host = host;
         super(FlxG.width - 225, 10, 200, 400, ['Meta', 'Data', 'Object']);
         addDataTab();
@@ -55,7 +55,7 @@ class StageEditorMainBox extends PsychUIBox {
 			stageJson.directory = selected;
 			host.saveObjectsToJson();
 			FlxTransitionableState.skipNextTransIn = FlxTransitionableState.skipNextTransOut = true;
-			MusicBeatState.switchState(new StageEditorState(host.lastLoadedStage, stageJson));
+			MusicBeatState.switchState(new states.editors.unmodifed.StageEditorState(host.lastLoadedStage, stageJson));
 		});
 		directoryDropDown.selectedLabel = stageJson.directory;
 

@@ -25,11 +25,12 @@ Lunar Engine is a Forked Engine of [P-Slice](https://github.com/Psych-Slice/P-Sl
 You are allowed to use my Engine but if you use it to make a modified version or use it as a Non-Sourced, please credit me. But there is rules: <br>
 > 1. You're not allowed to use my engine for Spamming Track Mod. Yes. Like Dead Serious... please don't. I do not want my engine to be popular because of the Spamming Track Mod you made. (_sorry and not sorry Dave & Bambi (+alikes) people_). <br>
 > 2. Do not use my Engine to program Malware or something Malicious. <br>
-> 3. Please do not use my Engine to train AI. Seriously. Please don't. If you do, then I will request it to take it down. If refused, I will force it to take it down. <br>
-> 4. Do not claim you made this Engine. Because that's plagiarism and it's illegal. (Yes. Seriously.)
+> 3. Do not claim you made this Engine. Because that's plagiarism and it's illegal. (Yes. Seriously.) <br>
+> 4. Please do not ask/beg for Android or iOS builds. You already know why. If you don't, look through the [video](https://youtube.com/shorts/_oE-09RRod0?si=SPzLE6-YCYAlP1CJ).
+> 5. Even though Extra Keys is now here but... don't do too much with it. (yeah. like please don't. I mean it. That also goes for you D&B + Vs. Shaggy people)
 
 > [!WARNING]
-**Number 1:** You may take several codes from this engine but some are mine and some are not mine. So be careful when you are trying to use it. <br><br>
+**Number 1:** You may take several codes from this engine but some are mine and some (or several) are not mine. So be careful when you are trying to use it. <br><br>
 > **Number 2:** Yes, Lunar Engine currently supports [Psych](https://github.com/ShadowMario/FNF-PsychEngine) and [P-Slice](https://github.com/Psych-Slice/P-Slice) Mods but always remember the “`scripts`” folder is now separated. So that's why I want you to check inside the “`scripts`” folder to check if there are Lua or Haxe codes inside. If the code file type is `.lua`, please put it under the “`luaScript`” folder because that's a Lua Code, but if it's `.hx` put it under “`haxeScript`” folder because that's Haxe Code. But again... “`scripts`” folder will NOT WORK. <br><br>
 > **Number 3:** While you use the Converters, it can get the information wrong so... always check if it's correct or not. :)))))<br><br>
 > **Number 4:** For Languages file,  same thing for the different file system between `scripts`, Languages has its own File. please put it under the `languages` folder which is outside of the `data` folder. Otherwise it will not load the Languages File. (_more language text data will come soon if I feel like it_)
@@ -40,7 +41,7 @@ And yes... I really hope I can find someone to help me with the Mobile builds (_
 
 > [!TIP]
 _Need to know how to access the other builds? You got it!_<br><br>
-**To access the Legacy/Older builds:** If it's Lunar Engine then look through the Release Tags to look for it. But if it's before it was named “_Lunar Engine_” (which is _WinEngine_) go to the Gamebanana page to download the older versions (by clicking Archived Files). For Source Code, it's either through Gamebanana or GitHub branches (legacy or legacy-alpha)<br><br>
+**To access the Legacy/Older builds:** If it's Lunar Engine then look through the Release Tags to look for it. But if it's before it was named “_Lunar Engine_” (which is _WinEngine_) go to the Gamebanana page to download the older versions (by clicking Archived Files). For Source Code, it's either look through Gamebanana or GitHub branches (legacy or legacy-alpha)<br><br>
 **To access Beta or Dev builds:** You need to have a GitHub account because all you need to do is go to Actions Tab, select the latest Development Version and scroll down to Artifacts and download the latest development version!<br><br>
 > I've finally add new Haxe Script File types! `.hscript`, `.hxc`, & `.hxs`!
 
@@ -58,7 +59,7 @@ _Need to know how to access the other builds? You got it!_<br><br>
     <img src="docs/screenshot-2026-09-24-18-13-03.png" alt="imgOptionslunar" width="854" height="480">
 </a> <br>
 
-4. (Windows Only) When you close the game, the eindoe will do a fade out animation (please thank [Slushi](https://github.com/Slushi-Github) from [Slushi Engine](https://github.com/Slushi-Github/Slushi-Engine) & [Lenin](https://github.com/LeninAsto) from [The Psych Plus Team](https://github.com/Psych-Plus-Team))<br> (you need to go to docs/thevideofile.mp4 to see what it looks like.)<br>
+4. (Windows Only) When you close the game, the window will do a fade out animation (please thank [Slushi](https://github.com/Slushi-Github) from [Slushi Engine](https://github.com/Slushi-Github/Slushi-Engine) & [Lenin](https://github.com/LeninAsto) from [The Psych Plus Team](https://github.com/Psych-Plus-Team))<br> (you need to go to docs/thevideofile.mp4 to see what it looks like.)<br>
 
 5. Add more Notes & it's splashes , and Add Lil Buddies in the Chart Editor (please thank [Rozebud](https://github.com/ThatRozebudDude) for [Original](https://github.com/ThatRozebudDude/FPS-Plus-Public) and & [Awe](https://github.com/Awe-Some-Jack) from [AS Engine](https://github.com/Awe-Some-Jack/FNF-AS-Engine) for port.)<br> <a href="https://github.com/JerryXP/Vs-WinMario/tree/engine-ver">
     <img src="docs/screenshot-2026-09-24-18-14-09.png" alt="notesLunaroptions" width="854" height="480">
@@ -91,7 +92,6 @@ FNF Emulator Version: 0.7.6<br>
 ### -☆- Requirements -☆-
 [Windows](https://www.microsoft.com/windows), [MacOS](https://www.apple.com/mac/), and/or [Linux](https://www.linux.org/pages/download/) PC is needed.<br>
 (Linux Only) [Install VLC](https://www.videolan.org/vlc/)<br>
-(MacOS w/ ARM or Apple Silicon Chips Only) [Install Rosetta](https://support.apple.com/102527)<br>
 Storage: 256 GB<br>
 RAM: 8 GB<br>
 Your Computer needs to be 64-Bit<br>
@@ -109,10 +109,10 @@ Your Computer needs to be 64-Bit<br>
 > [!IMPORTANT]
 I will just use this as Help Wanted because I don't know how to implement them (_cause I suck at coding and I don't know what am I supposed to do. I use Psych Ward and P-Slice Discord Server but nobody is responding to me._) <br><br>
 > Things to add:
-> - Add StepMania and osu!Mania Chart Converters (for Non-Funkin Category)
-> - Modchart Editor
-> - MultiKey Support
-> - Custom/Scripted States or Classes (like Codename Engines)
-> - Add V-Slice Mod Support
-> - Fix the Soundtrack State Crashes when you are trying to access Erect Remixes
-> - Add a Custom Username String instead of using Systems
+> - ~~Add StepMania and osu!Mania Chart Converters (for Non-Funkin Category)~~ (☑️Successful but only StepMania made it through.)
+> - ~~Modchart Editor~~ (❌Scrapped because Can't Implemented.)
+> - ~~MultiKey Support~~ (✅Successful!)
+> - ~~Custom/Scripted States or Classes (like Codename Engines)~~ (✅Successful!)
+> - ~~Add V-Slice Mod Support~~ (❌Scrapped because it's Impossible)
+> - ~~Fix the Soundtrack State Crashes when you are trying to access Erect Remixes~~ (✅Successful!)
+> - ~~Add a Custom Username String instead of using Systems~~ (❌Scrapped because no reason.)

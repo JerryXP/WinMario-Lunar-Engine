@@ -15,6 +15,7 @@ class ModsMenuState extends MusicBeatState
 	var modName:Alphabet;
 	var modDesc:FlxText;
 	var modRestartText:FlxText;
+	var modApiWarningText:FlxText;
 	var modsList:ModsList = null;
 
 	var bgList:FlxSprite;
@@ -221,6 +222,17 @@ class ModsMenuState extends MusicBeatState
 		modRestartText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, RIGHT);
 		add(modRestartText);
 
+		modApiWarningText = new FlxText(
+			bgDescription.x + 15,
+			modRestartText.y - 24,
+			bgDescription.width - 30,
+			"",
+			16
+		);
+		modApiWarningText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.GRAY, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		modApiWarningText.visible = false;
+		add(modApiWarningText);
+
 		bgButtons = FlxSpriteUtil.drawRoundRectComplex(new FlxSprite(bgDescription.x,
 			bgDescription.y + bgDescription.height - myHeight).makeGraphic(840, myHeight, FlxColor.TRANSPARENT), 0, 0, 840,
 			myHeight, 0, 0, 15, 15, FlxColor.WHITE);
@@ -365,7 +377,7 @@ class ModsMenuState extends MusicBeatState
 				FlxG.camera.fade(FlxColor.BLACK, 0.5, false, FlxG.resetGame, false);
 			}
 			else
-				MusicBeatState.switchState(new MainMenuState());
+				MusicBeatState.switchState(new camellia.ExtrasState());
 
 			persistentUpdate = false;
 			FlxG.autoPause = ClientPrefs.data.autoPause;
@@ -755,6 +767,33 @@ class ModsMenuState extends MusicBeatState
 		modName.setScale(newScale, Math.min(newScale * 1.35, 0.8));
 		modName.y = modNameInitialY - (modName.height / 2);
 		modRestartText.visible = curMod.mustRestart;
+		var engineVer:String = camellia.MainMenuState.lunarVersion;
+		modApiWarningText.visible = true;
+
+		if (curMod.apiVersion == null)
+		{
+			modApiWarningText.color = FlxColor.GRAY;
+			modApiWarningText.text = 'Notice: Could not read Lunar Engine version (missing "apiVersion" in pack.json).';
+		}
+		else if (curMod.apiStatus < 0)
+		{
+			modApiWarningText.color = FlxColor.YELLOW;
+			modApiWarningText.text = 'Caution: Mod API (${curMod.apiVersion}) is lower than LE $engineVer. Use it with caution.';
+		}
+		else if (curMod.apiStatus > 0)
+		{
+			modApiWarningText.color = FlxColor.RED;
+			modApiWarningText.text = 'Warning: Mod API (${curMod.apiVersion}) is higher than LE $engineVer. Please use it on newer versions, or bugs will occur.';
+		}
+		else
+		{
+			modApiWarningText.color = FlxColor.LIME;
+			modApiWarningText.text = 'Mod API: ${curMod.apiVersion}';
+		}
+
+		var bottomAnchorY:Float = curMod.mustRestart ? modRestartText.y : (bgButtons.y - 8);
+		modApiWarningText.y = bottomAnchorY - modApiWarningText.height - 6;
+
 		modDesc.text = curMod.desc;
 
 		for (button in buttons)
@@ -891,6 +930,8 @@ class ModItem extends FlxSpriteGroup
 	public var folder:String = 'unknownMod';
 	public var mustRestart:Bool = false;
 	public var settings:Array<Dynamic> = null;
+	public var apiVersion:String = null;
+	public var apiStatus:Int = 0; // -1 = too low (Yellow), 0 = match / unset, 1 = too high (Red)
 
 	public function new(folder:String)
 	{
@@ -956,6 +997,16 @@ class ModItem extends FlxSpriteGroup
 		this.name = folder;
 		if (pack != null)
 		{
+			if (pack.apiVersion != null && Std.string(pack.apiVersion).trim().length > 0)
+			{
+				this.apiVersion = Std.string(pack.apiVersion).trim();
+				this.apiStatus = compareVersions(this.apiVersion, camellia.MainMenuState.lunarVersion);
+			}
+			else
+			{
+				this.apiVersion = null;
+				this.apiStatus = 0;
+			}
 			if (pack.name != null)
 				this.name = pack.name;
 			if (pack.description != null)
@@ -979,6 +1030,22 @@ class ModItem extends FlxSpriteGroup
 		}
 		selectBg.scale.set(width + 5, height + 5);
 		selectBg.updateHitbox();
+	}
+
+	public static function compareVersions(modVer:String, engineVer:String):Int
+	{
+		var modParts:Array<Int> = [for (p in modVer.split('.')) Std.parseInt(p) ?? 0];
+		var engParts:Array<Int> = [for (p in engineVer.split('.')) Std.parseInt(p) ?? 0];
+		var maxLen:Int = Std.int(Math.max(modParts.length, engParts.length));
+
+		for (i in 0...maxLen)
+		{
+			var m:Int = (i < modParts.length) ? modParts[i] : 0;
+			var e:Int = (i < engParts.length) ? engParts[i] : 0;
+			if (m < e) return -1; // Mod API is too low
+			if (m > e) return 1;  // Mod API is too high
+		}
+		return 0;
 	}
 }
 

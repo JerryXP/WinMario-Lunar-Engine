@@ -1,0 +1,94 @@
+package online.substates;
+
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.text.FlxText;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
+import flixel.util.FlxColor;
+import online.backend.NetworkManager;
+
+#if ONLINE_ALLOWED
+/**
+ * Online: the other player was knocked out. Looks like the results screen (OnlineResultsSubstate): a dimmed song, a gold title.
+ */
+class VictorySubstate extends MusicBeatSubstate {
+
+    var leaving:Bool = false;
+
+    override function create() {
+
+        // ---> CORREÇÃO DA CÂMERA <---
+        this.cameras = [PlayState.instance.camOther];
+
+        // (the song stops, with both voices: the opponent's went on singing when they were apart)
+        var game = PlayState.instance;
+        if (FlxG.sound.music != null) FlxG.sound.music.stop();
+        if (game.vocals != null) game.vocals.stop();
+        if (game.opponentVocals != null) game.opponentVocals.stop();
+        if (game.camHUD != null) FlxTween.tween(game.camHUD, {alpha: 0}, 0.4);
+
+        var dim = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
+        dim.scale.set(FlxG.width, FlxG.height);
+        dim.updateHitbox();
+        dim.alpha = 0;
+        add(dim);
+        FlxTween.tween(dim, {alpha: 0.7}, 0.5);
+
+        var title = makeText(0, FlxG.height * 0.5 - 110, FlxG.width, Language.getPhrase('online_victory', "VICTORY"), 96, 0xFFFFD34D);
+        title.scale.set(1.4, 1.4);
+        FlxTween.tween(title.scale, {x: 1, y: 1}, 0.5, {ease: FlxEase.backOut});
+
+        makeText(0, FlxG.height * 0.5 + 10, FlxG.width,
+            Language.getPhrase('online_knocked_out', "{1} was knocked out", [NetworkManager.opponentNickname]), 28, 0xFFDDDDDD);
+
+        var hintText = makeText(0, FlxG.height - 76, FlxG.width, Language.getPhrase('online_knockout_leave', "Press ENTER to leave"), 22, 0xFFBBBBBB);
+        hintText.alpha = 0;
+        FlxTween.tween(hintText, {alpha: 1}, 0.4, {startDelay: 1});
+
+        super.create();
+    }
+
+    function makeText(x:Float, y:Float, width:Float, text:String, size:Int, color:FlxColor):FlxText {
+        var t = new FlxText(x, y, width, text, size);
+        t.setFormat(Paths.font('vcr.ttf'), size, color, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+        t.borderSize = 2;
+        add(t);
+        return t;
+    }
+
+    override function update(elapsed:Float) {
+        super.update(elapsed);
+
+        // ---> LÊ SE O PERDEDOR INICIOU A SAÍDA <---
+        if (!NetworkManager.connected && !leaving) {
+            // o oponente fechou o jogo: não tem por que esperar por ele
+            leaveToLobby();
+            return;
+        }
+        if (NetworkManager.connected && !leaving) {
+            var msgs = NetworkManager.getNewMessages();
+            for (msg in msgs) {
+                if (msg == "RETURN_TO_LOBBY" && !leaving) {
+                    leaveToLobby();
+                }
+            }
+        }
+
+        // ---> AVISA O PERDEDOR SE O GANHADOR APERTAR ENTER <---
+        if (controls.ACCEPT && !leaving) {
+            if (NetworkManager.connected) {
+                NetworkManager.send("RETURN_TO_LOBBY");
+            }
+            leaveToLobby();
+        }
+    }
+
+    function leaveToLobby() {
+        leaving = true;
+        FlxG.sound.playMusic(Paths.music('freakyMenu'));
+
+        openSubState(new mikolka.vslice.StickerSubState(null, (_) -> new online.states.MultiplayerMenuState()));
+    }
+}
+#end

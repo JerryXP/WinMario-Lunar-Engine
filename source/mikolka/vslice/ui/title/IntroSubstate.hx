@@ -62,10 +62,13 @@ class IntroSubstate extends MusicBeatSubstate
 	{
 		super.beatHit();
 		sickBeats++;
-		switch (sickBeats)
-		{
 
-			case 2:
+		final now = Date.now();
+		if (!(now.getMonth() == 7 && now.getDate() == 28))
+		{
+			switch (sickBeats)
+			{
+				case 2:
 					createCoolText(['Lunar Engine by'], 40);
 				case 3:
 					addMoreText('WinMario', 40);
@@ -113,7 +116,45 @@ class IntroSubstate extends MusicBeatSubstate
 					addMoreText('Funkin');
 				case 24:
 					addMoreText('Lunar Engine'); // credTextShit.text += '\nFunkin';
-
+			}
+		}
+		else
+		{
+			switch (sickBeats)
+			{
+				case 2:
+					createCoolText(['Lunar Engine by'], 40);
+				case 4:
+					addMoreText('WM/LXP', 40);
+				case 5:
+					deleteCoolText();
+				case 6:
+					createCoolText(['Happy Birthday'], 40);
+				case 7:
+					addMoreText('WM/LXP!', 40);
+				case 8:
+					deleteCoolText();
+				case 9:
+					createCoolText(['I am Not associated', 'with'], -40);
+				case 10:
+					addMoreText('newgrounds', -40);
+					ngSpr.visible = true;
+				case 11:
+					deleteCoolText();
+					ngSpr.visible = false;
+				case 12:
+					createCoolText([curWacky[0]]);
+				case 13:
+					addMoreText(curWacky[1]);
+				case 14:
+					deleteCoolText();
+				case 15:
+					addMoreText('Happy');
+				case 16:
+					addMoreText('Birthday');
+				case 17:
+					addMoreText('WM/LXP!'); // credTextShit.text += '\nFunkin';
+			}
 		}
 	}
 

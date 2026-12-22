@@ -127,17 +127,23 @@ class CreditsData {
 			]),
 			
 			section('Special Thanks', [
+				person("VeritonR",		 "veritonr",
+				"Helped me adding Custom State
+				Use an Playbar for Charting State, use his MultiKey Support,
+				use his Play Opponent Gameplay Changer, use his Online Utils.
+				use his Custom AchivementsMenuState,
+				and use his Custom Gallery State.",
+				"https://github.com/VeritonR",	"8844DD"),
+
 				person("TintGox",		 "tintgox",	   "Helped me with Kade Engine Color Timebar",	 "https://www.youtube.com/@tintgox10",		"008080"),
-				person("yoshifan66",	"yoshifan66",	"Helped with MultiKey Note Support\n(I know that MCO7's Multi Key support had failed, but hey, I tried.)",		"https://www.youtube.com/@yoshifan66-h",	"00FF00"),
+				person("yoshifan66",	"yoshifan66",	"Sqaure Noteskin & Tried to help me with MultiKey Support at first.",		"https://www.youtube.com/@yoshifan66-h",	"00FF00"),
 			]),
 
 			section('Scripts', [
 				person("Uhard999",		        "",		        "Watermark and Health",					  "https://gamebanana.com/members/1872659",	"808080"),
 				person("Stilic",		        "",		        "Note Combo",					  "https://gamebanana.com/members/1893262",				"FFFFFF"),
 				person("Rodney~ An Imaginative Furball",		    "rodner",		  "Stage Changer",	"https://gamebanana.com/members/1729833",				"b778ff"),
-				person("vCherry.kAI.16",		 "",	   "Combo break = gf cry",	 "https://gamebanana.com/members/1921624",							"ab2e51"),
 				person("SadSami",		 "",	   "Break Time/Note Timer Script",	 			"https://gamebanana.com/members/3418239",				"808080"),
-				person("MCO7",		 "mco7",	   "Beta BF Winning Icon",	 		"https://www.youtube.com/@MC0777",		"FF0000"),
 				person("Super_Hugo",	 "",		 "Blammed Lights & Philly Glow Recreation",		"https://gamebanana.com/members/2151945",			"8080FF"),
 				person("BlixerTheGamebananer",	"",	 "Combo Break Sound Script",			"https://gamebanana.com/members/2179280",			"FF0020"),
 				person("RamenDominoes",		        "ramen",		        "Cinematics",					  "https://gamebanana.com/members/2135195",		"CE9600"),
@@ -154,15 +160,16 @@ class CreditsData {
 			]),
 
 			section('Sprites/Assets', [
+				person("MCO7",		 "mco7",	   "Beta BF Winning Icon",	 		"https://www.youtube.com/@MC0777",		"FF0000"),
 				person("ChazbillYT",		        "",		        "BF alt animations",					  "https://gamebanana.com/members/2151108",	"808080"),
 				person("Vs. Tabi (V1)",	"tabi",      "Scared BF",		"https://gamebanana.com/mods/286388",	"f3c474"),
 				person("pixel_ratto",		"",		"Scared BF & GF (pixel)",			"https://gamebanana.com/members/2004377",		"FF8080"),
 				person("(._.)",		"",		"Expanded Pixel BF",			"https://gamebanana.com/members/1789351",		"000080"),
 				person("OliverGamingAtPaperSchool",	"oliver",      "Noteskin (TABI)",		"https://www.youtube.com/@OliverGamingAtPaperSchool",	"c0c0c0"),
-				person("Olivier99",		"",	"Future & Chip Noteskin (DIVIDE BY ZERO)",			"https://gamebanana.com/members/1860941",		"255d70"),
+				person("Olivier99",		"",	"Future, Chip, and Diamond Noteskin (DIVIDE BY ZERO)",			"https://gamebanana.com/members/1860941",		"255d70"),
 				person("DeliriousPersona",		"",	"Edit the DivideByZero Spritesheet",			"https://gamebanana.com/members/1779588",		"D4AF37"),
 				person("RoboPuff",		"",	"RGB Support for DivideByZero Noteskins",			"https://gamebanana.com/members/2212648",		"ff80c0"),
-				person("BloomEld",	"",      "Entity Noteskin (edit by me)\nShiny Noteskin RGB Support",		"https://gamebanana.com/members/2951815",	"800040"),
+				person("BloomEld",	"",      "Entity & Diamond (Vanilla) Noteskin (edit by me)\nShiny Noteskin RGB Support",		"https://gamebanana.com/members/2951815",	"800040"),
 				person("Ghost1906081",	"",      "Original for Shiny Note",		"https://gamebanana.com/members/1906081",							"808080"),
 				person("Indie Cross",		"indie-cross",			"Note Splash",						"https://gamejolt.com/games/indiecross/643540",					"000000"),
 				person("FNF: ENTITY",		"entity",			"Noteskin",									"https://gamebanana.com/mods/284934",							"FF00FF"),
@@ -180,7 +187,7 @@ class CreditsData {
 				person("Super Funkin' Galaxy",		"SuperFunkinGalaxy",			"Use their Soundbox Sounds & Assets",		"https://gamebanana.com/mods/444759",	"000080"),
 				person("Rozebud",		"rozebud",			"FPS+ Winning Icons\nFPS+ Title Screen Reference\nLil Buddies Song and Chart Editor",		"https://gamebanana.com/members/1767623",	"6000FF"),
 				person("canUbeU",		"canUbeU",			"Pixel Pico, Senpai, & Spirit Winning Icons",		"https://gamebanana.com/members/4540535",	"808080"),
-				person("B-Sides",		"bsides",			"Character Select (game over), Crazy & Cool Pixel Sprite (edit by me)",		"https://gamebanana.com/mods/42724",	"FF00FF"),
+				person("B-Sides",		"bsides",			"Crazy & Cool Pixel Sprite (edit by me)",		"https://gamebanana.com/mods/42724",	"FF00FF"),
 				person("YinaNoka",		"",			"Ok Pixel Sprite (edit by me)",		"https://gamebanana.com/members/1942955",	"79d6e0"),
 				person("E-shrimp",		"",			"Crap/Awful Pixel Sprite (edit by me)",		"https://gamebanana.com/members/1874765",	"e0ab79"),
 				person("FaithfulBunny0",		"",			"Made a Alt Animations for Pico",		"https://gamebanana.com/members/3873890",	"808080"),
@@ -198,6 +205,17 @@ class CreditsData {
 				person("Microslop",	"microsoft",	 			"Custom Menu Select Sounds\n(fuck ai slop bitch.)",							"https://x.com/Microsoft",									"00FF00"),
 				person("The Mockupverse Wiki",	"mockupverse",	 			"Windows Zinc, 14 (old), 16, & 18\nStart-up for Several intros I used.",		"https://mockupverse.fandom.com/wiki/The_Mockupverse_Wiki",		"800000"),
 				person("Newer Team",	"newerTeam",	 "Newer SMBWii Music",			"https://newerteam.com",			"C00000"),
+				person("tictacto",	"",	 "Concept Art for Camellia's MainMenuState",			
+				[
+					{
+						label: 'Twitter',
+						url: 'https://x.com/tictactuh_'
+					},
+					{
+						label: 'YouTube', 
+						url: 'https://www.youtube.com/@tictacto'
+					}
+				], "808080"),
 			]),
 
 			section('Code', [
@@ -207,6 +225,7 @@ class CreditsData {
 				person("Lucas-Sanches",		        "lucas",		        "For using the code for Converters State\n(& Legacy Converters State)",			"https://gamebanana.com/members/2088040",	"FF8000"),
 				person("TBar09",		  "tbar",		      "For hxWindowColorMode Libary",			"https://github.com/TBar09",	"0077CC"),
 				person('MeguminBOT', 'lulu', 'made the Custom Credits State', 'https://github.com/MeguminBOT', '8A6FB0'),
+				person('Never2x Team', 'n2engine', 'Use their Camellia\'s MainMenuState (edited by me)', '', '808080'),
 			]),
 
 			section('Fake Out Spaghetti', [

@@ -265,6 +265,13 @@ class MusicBeatState extends FlxState
 			stage.stepHit();
 		});
 
+		// state scripts (there is no Flixel signal for steps and beats)
+		if (psychlua.StateScripts.hasScripts)
+		{
+			psychlua.StateScripts.set('curStep', curStep);
+			psychlua.StateScripts.call('onStepHit');
+		}
+
 		if (curStep % 4 == 0)
 			beatHit();
 	}
@@ -278,6 +285,12 @@ class MusicBeatState extends FlxState
 			stage.curDecBeat = curDecBeat;
 			stage.beatHit();
 		});
+
+		if (psychlua.StateScripts.hasScripts)
+		{
+			psychlua.StateScripts.set('curBeat', curBeat);
+			psychlua.StateScripts.call('onBeatHit');
+		}
 	}
 
 	public function sectionHit():Void

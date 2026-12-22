@@ -206,11 +206,10 @@ class NoteSplash extends FlxSprite
 
 		setPosition(x, y);
 
-		if (babyArrow != null)
-			setPosition(babyArrow.x - Note.swagWidth * 0.95, babyArrow.y - Note.swagWidth); // To prevent it from being misplaced for one game tick
-
+		// (the colors are the column's, the animation the one of its arrow: they're not the same with more or fewer than 4 arrows)
+		var colorColumn:Int = (note != null) ? note.noteData : noteData % Note.colArray.length;
 		if (note != null)
-			noteData = note.noteData;
+			noteData = backend.ExtraKeys.animShape(note.noteData);
 
 		if (randomize && maxAnims > 1)
 			noteData = noteData % Note.colArray.length + (FlxG.random.int(0, maxAnims - 1) * Note.colArray.length);
@@ -218,10 +217,17 @@ class NoteSplash extends FlxSprite
 		this.noteData = noteData;
 		var anim:String = playDefaultAnim();
 
+		var ekScale:Float = backend.ExtraKeys.scale();
+		scale.set(config.scale * ekScale, config.scale * ekScale);
+		updateHitbox();
+
+		if (babyArrow != null)
+			setPosition(babyArrow.x - Note.swagWidth * 0.95, babyArrow.y - Note.swagWidth);
+
 		var tempShader:RGBPalette = null;
 		if (config.allowRGB)
 		{
-			Note.initializeGlobalRGBShader(noteData % Note.colArray.length);
+			Note.initializeGlobalRGBShader(colorColumn);
 			if (inEditor || (note == null || note.noteSplashData.useRGBShader) && (PlayState.SONG == null || !PlayState.SONG.disableNoteRGB))
 			{
 				tempShader = new RGBPalette();
@@ -235,8 +241,7 @@ class NoteSplash extends FlxSprite
 						{
 							if (i > 2) break;
 
-							var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[noteData % Note.colArray.length];
-							if (PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[noteData % Note.colArray.length];
+							var arr:Array<FlxColor> = backend.ExtraKeys.rgbOf(colorColumn, PlayState.isPixelStage);
 
 							var rgb = colors[i];
 							if (rgb == null)
@@ -261,7 +266,7 @@ class NoteSplash extends FlxSprite
 							else if (i == 2) tempShader.b = color;
 						}
 					}
-					else tempShader.copyValues(Note.globalRgbShaders[noteData % Note.colArray.length]);
+					else tempShader.copyValues(Note.globalRgbShaders[colorColumn]);
 
 					if (note != null)
 					{
@@ -270,21 +275,19 @@ class NoteSplash extends FlxSprite
 						if (note.noteSplashData.b != -1) tempShader.b = note.noteSplashData.b;
 					}
 				}
-				else tempShader.copyValues(Note.globalRgbShaders[noteData % Note.colArray.length]);
+				else tempShader.copyValues(Note.globalRgbShaders[colorColumn]);
 			}
 		}
 		rgbShader.copyValues(tempShader);
 		if (!config.allowPixel) rgbShader.pixelAmount = 1;
 		else if (PlayState.isPixelStage) rgbShader.pixelAmount = 6;
 
-		offset.set(10, 10);
+		offset.set(10 * ekScale, 10 * ekScale);
 		var conf:NoteSplashAnim = config.animations.get(anim);
-		var offsets:Array<Float> = [0, 0];
-		if (conf != null) offsets = conf.offsets;
-		if (offsets != null)
+		if (conf != null && conf.offsets != null)
 		{
-			offset.x += offsets[0];
-			offset.y += offsets[1];
+			offset.x += conf.offsets[0] * ekScale;
+			offset.y += conf.offsets[1] * ekScale;
 		}
 
 		animation.finishCallback = function(name:String) {

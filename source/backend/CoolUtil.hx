@@ -9,7 +9,7 @@ class CoolUtil
 public static function checkForUpdates(url:String = null):String {
 		if (url == null || url.length == 0)
 			url = "https://raw.githubusercontent.com/JerryXP/WinMario-Lunar-Engine/main/gitVersion.txt";
-		var version:String = mikolka.vslice.ui.MainMenuState.lunarVersion.trim();
+		var version:String = MainMenuState.lunarVersion.trim();
 		if(ClientPrefs.data.checkForUpdates) {
 			trace('checking for updates...');
 			var http = new haxe.Http(url);
@@ -216,7 +216,7 @@ public static function checkForUpdates(url:String = null):String {
 	inline public static function getSavePath():String {
 		final company:String = FlxG.stage.application.meta.get('company');
 		// #if (flixel < "5.0.0") return company; #else
-		return '${company}/${flixel.util.FlxSave.validate("PsychEngine")}'; //! hardcoding for backwards compatibility
+		return '${company}/${flixel.util.FlxSave.validate("LunarEngine")}'; //! hardcoding for backwards compatibility
 		// #end
 	}
 

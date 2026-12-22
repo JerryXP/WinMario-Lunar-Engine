@@ -5,6 +5,9 @@ import objects.Character;
 import psychlua.LuaUtils;
 import psychlua.CustomSubstate;
 
+import winmario.LoginState;
+import winmario.LoginStateStrict;
+
 #if LUA_ALLOWED
 import psychlua.FunkinLua;
 #end
@@ -101,7 +104,15 @@ class HScript extends Iris
 		{
 			var f:String = file.replace('\\', '/');
 			if(f.contains('/') && !f.contains('\n')) {
-				scriptThing = NativeFileSystem.getContent(f);
+				var realPath:String = NativeFileSystem.getPathLike(f);
+				if (realPath != null)
+					scriptThing = NativeFileSystem.getContent(realPath);
+				else if (openfl.utils.Assets.exists(f))
+					scriptThing = openfl.utils.Assets.getText(f);
+				else if (openfl.utils.Assets.exists('shared:' + f))
+					scriptThing = openfl.utils.Assets.getText('shared:' + f);
+				else
+					scriptThing = NativeFileSystem.getContent(f);
 				scriptName = f;
 			}
 		}
@@ -164,6 +175,12 @@ class HScript extends Iris
 		set('ClientPrefs', ClientPrefs);
 		set('MainMenuState', MainMenuState);
 		set('StoryMenuState', StoryMenuState);
+		set('OptionsState', options.OptionsState);
+		set('LoginState', winmario.LoginState);
+		set('LoginStateStrict', winmario.LoginStateStrict);
+		set('DesktopState', winmario.DesktopState);
+		set('DesktopSettingsSubState', options.DesktopSettingsSubState);
+		set('UserErrorSubstate', mikolka.vslice.components.crash.UserErrorSubstate);
 		set('ClientPrefs', ClientPrefs);
 		#if ACHIEVEMENTS_ALLOWED
 		set('Achievements', Achievements);
@@ -202,14 +219,14 @@ class HScript extends Iris
 		});
 		set('debugPrint', function(text:String, ?color:FlxColor = null) {
 			if(color == null) color = FlxColor.WHITE;
-			PlayState.instance.addTextToDebug(text, color);
+			printToDebug(text, color);
 		});
 		set('getModSetting', function(saveTag:String, ?modName:String = null) {
 			if(modName == null)
 			{
 				if(this.modFolder == null)
 				{
-					PlayState.instance.addTextToDebug('getModSetting: Argument #2 is null and script is not inside a packed Mod folder!', FlxColor.RED);
+					printToDebug('getModSetting: Argument #2 is null and script is not inside a packed Mod folder!', FlxColor.RED);
 					return null;
 				}
 				modName = this.modFolder;
@@ -402,6 +419,18 @@ class HScript extends Iris
 			set('addBehindDad', PlayState.instance.addBehindDad);
 			set('addBehindBF', PlayState.instance.addBehindBF);
 		}
+	}
+
+	/**
+	 * Shows a line on the song's debug text, or on the state scripts' text outside of a song (menus, loading screen...).
+	 * PlayState.instance can be null (or an old, destroyed song) when this runs outside of a song.
+	 */
+	public static function printToDebug(text:String, color:FlxColor)
+	{
+		if(PlayState.instance != null && FlxG.state == PlayState.instance)
+			PlayState.instance.addTextToDebug(text, color);
+		else
+			StateScripts.print(text, color);
 	}
 
 	#if LUA_ALLOWED

@@ -105,6 +105,7 @@ class FunkinLua {
 		set('chartPath', Song.chartPath);
 		set('startedCountdown', false);
 		set('curStage', PlayState.SONG.stage);
+		set('keyCount', backend.ExtraKeys.keyCount);
 
 		set('isStoryMode', PlayState.isStoryMode);
 		set('difficulty', PlayState.storyDifficulty);
@@ -163,8 +164,9 @@ class FunkinLua {
 			set('instakillOnMiss', game.instakillOnMiss);
 			set('botPlay', game.cpuControlled);
 			set('practice', game.practiceMode);
+			set('playAsOpponent', game.playAsOpponent);
 	
-			for (i in 0...4) {
+			for (i in 0...backend.ExtraKeys.MAX) {
 				set('defaultPlayerStrumX' + i, 0);
 				set('defaultPlayerStrumY' + i, 0);
 				set('defaultOpponentStrumX' + i, 0);
@@ -1593,12 +1595,18 @@ class FunkinLua {
 
 		try{
 			var realName = NativeFileSystem.getPathLike(scriptName);
-			var isString = realName == null;
 			var result:Dynamic = null;
-			if(!isString)
-				result = LuaL.dofile(lua, realName);
+			var isString:Bool = false;
+
+			if (realName != null)
+    			result = LuaL.dofile(lua, realName);
+			else if (Assets.exists(scriptName))
+    			result = LuaL.dostring(lua, Assets.getText(scriptName));
 			else
-				result = LuaL.dostring(lua, scriptName);
+			{
+    			isString = true;
+    			result = LuaL.dostring(lua, scriptName);
+			}
 
 			var resultStr:String = Lua.tostring(lua, result);
 			if(resultStr != null && result != 0) {
@@ -1831,7 +1839,7 @@ class FunkinLua {
 	{
 		if(!ClientPrefs.data.shaders) return false;
 
-		#if (MODS_ALLOWED && !flash && sys)
+		#if (!flash && sys)
 		if(runtimeShaders.exists(name))
 		{
 			var shaderData:Array<String> = runtimeShaders.get(name);
@@ -1842,40 +1850,50 @@ class FunkinLua {
 			}
 		}
 
-		var foldersToCheck:Array<String> = [Paths.mods('shaders/')];
+		var foldersToCheck:Array<String> = [Paths.getSharedPath('shaders/')];
+		#if MODS_ALLOWED
+		foldersToCheck.insert(0, Paths.mods('shaders/'));
 		if(Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
 			foldersToCheck.insert(0, Paths.mods(Mods.currentModDirectory + '/shaders/'));
 
 		for(mod in Mods.getGlobalMods())
 			foldersToCheck.insert(0, Paths.mods(mod + '/shaders/'));
+		#end
 
 		for (folder in foldersToCheck)
 		{
-			if(NativeFileSystem.exists(folder))
+			var fragPath:String = folder + name + '.frag';
+			var vertPath:String = folder + name + '.vert';
+			var frag:String = null;
+			var vert:String = null;
+			var found:Bool = false;
+
+			if(NativeFileSystem.exists(fragPath))
 			{
-				var frag:String = folder + name + '.frag';
-				var vert:String = folder + name + '.vert';
-				var found:Bool = false;
-				if(NativeFileSystem.exists(frag))
-				{
-					frag = NativeFileSystem.getContent(frag);
-					found = true;
-				}
-				else frag = null;
+				frag = NativeFileSystem.getContent(fragPath);
+				found = true;
+			}
+			else if(Assets.exists(fragPath))
+			{
+				frag = Assets.getText(fragPath);
+				found = true;
+			}
 
-				if(NativeFileSystem.exists(vert))
-				{
-					vert = NativeFileSystem.getContent(vert);
-					found = true;
-				}
-				else vert = null;
+			if(NativeFileSystem.exists(vertPath))
+			{
+				vert = NativeFileSystem.getContent(vertPath);
+				found = true;
+			}
+			else if(Assets.exists(vertPath))
+			{
+				vert = Assets.getText(vertPath);
+				found = true;
+			}
 
-				if(found)
-				{
-					runtimeShaders.set(name, [frag, vert]);
-					//trace('Found shader $name!');
-					return true;
-				}
+			if(found)
+			{
+				runtimeShaders.set(name, [frag, vert]);
+				return true;
 			}
 		}
 		luaTrace('Missing shader $name .frag AND .vert files!', false, false, FlxColor.RED);

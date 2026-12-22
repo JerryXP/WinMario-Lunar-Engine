@@ -7,7 +7,7 @@ import openfl.display.BitmapData;
 import backend.CreditsData;
 import backend.CreditsData.CreditSection;
 import backend.CreditsData.CreditPerson;
-import mikolka.vslice.ui.MainMenuState;
+import camellia.MainMenuState;
 
 using StringTools;
 
@@ -189,8 +189,8 @@ class CreditsState extends MusicBeatState {
 
 		// After super.create(): it runs initPsychCamera, whose FlxG.cameras.reset() would destroy the
 		// controls camera this adds.
-		#if mobile
-		addTouchPad('FULL', 'A_B');
+		#if TOUCH_CONTROLS_ALLOWED
+		addTouchPad('LEFT_FULL', 'A_B');
 		#end
 	}
 

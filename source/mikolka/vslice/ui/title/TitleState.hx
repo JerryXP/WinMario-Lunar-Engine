@@ -19,7 +19,7 @@ import mikolka.vslice.components.ScreenshotPlugin;
 import mikolka.vslice.ui.title.AttractState;
 #end
 import flixel.addons.display.FlxBackdrop;
-
+import camellia.MainMenuState;
 
 
 typedef TitleData =
@@ -245,9 +245,15 @@ class TitleState extends MusicBeatState
 
 					if (titleJSON.backgroundSprite != null && titleJSON.backgroundSprite.trim().length > 0)
 					{
-						var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image(titleJSON.backgroundSprite));
-						bg.antialiasing = VsliceOptions.ANTIALIASING;
-						add(bg);
+						if (!(Date.now().getMonth() == 7 && Date.now().getDate() == 28)) {
+							var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image(titleJSON.backgroundSprite));
+							bg.antialiasing = VsliceOptions.ANTIALIASING;
+							add(bg);
+						} else {
+							var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('titleBGbirthday'));
+							bg.antialiasing = VsliceOptions.ANTIALIASING;
+							add(bg);
+						}
 					}
 				}
 				catch (e:haxe.Exception)
@@ -465,7 +471,11 @@ class TitleState extends MusicBeatState
 		#end
 		#if desktop
 		if (controls.BACK)
+			#if (VIDEOS_ALLOWED && !x86_BUILD)
 			MusicBeatState.switchState(new states.OutroGameState());
+			#else
+			openfl.Lib.application.window.close();
+			#end
 		#end
 
 		super.update(elapsed);
@@ -512,6 +522,9 @@ class TitleState extends MusicBeatState
 					FlxG.sound.music.onComplete = moveToAttract;
 					#end
 					FlxG.sound.music.fadeIn(4, 0, 0.7);
+				case 18:
+					if (Date.now().getMonth() == 7 && Date.now().getDate() == 28)
+						skipIntro();
 				case 25:
 					skipIntro();
 			}

@@ -16,6 +16,9 @@ import options.OptionsState;
 import flixel.addons.display.FlxBackdrop;
 import flixel.addons.display.FlxGridOverlay;
 import mikolka.compatibility.VsliceOptions;
+#if ONLINE_ALLOWED
+import online.backend.NetworkManager;
+#end
 
 class PauseSubState extends MusicBeatSubstate
 {
@@ -110,6 +113,11 @@ class PauseSubState extends MusicBeatSubstate
 		}
 		else
 			menuItems = menuItemsOG;
+
+		#if ONLINE_ALLOWED
+		if (PlayState.instance.isOnline)
+    		menuItems = menuItemsOG = ['Resume', 'Exit to menu'];
+		#end
 
 		for (i in 0...Difficulty.list.length)
 		{
@@ -261,7 +269,7 @@ class PauseSubState extends MusicBeatSubstate
 			return;
 		}
 
-		if (FlxG.keys.justPressed.F5)
+		if (FlxG.keys.justPressed.F5 #if ONLINE_ALLOWED && !PlayState.instance.isOnline #end)
 		{
 			FlxTransitionableState.skipNextTransIn = true;
 			FlxTransitionableState.skipNextTransOut = true;
@@ -445,6 +453,9 @@ class PauseSubState extends MusicBeatSubstate
 					}
 					OptionsState.onPlayState = true;
 				case "Exit to menu":
+					#if ONLINE_ALLOWED
+    				if (PlayState.instance.isOnline) { exitOnline(); return; }
+    				#end
 					#if DISCORD_ALLOWED DiscordClient.resetClientID(); #end
 					PlayState.deathCounter = 0;
 					PlayState.seenCutscene = false;
@@ -495,6 +506,25 @@ class PauseSubState extends MusicBeatSubstate
 		skipTimeText = null;
 		skipTimeTracker = null;
 	}
+
+	#if ONLINE_ALLOWED
+	function exitOnline():Void
+	{
+    	// leaving mid-song is a forfeit: the other player gets the victory screen
+    	if (NetworkManager.connected) NetworkManager.send('PLAYER_DIED');
+
+    	PlayState.deathCounter = 0;
+    	PlayState.seenCutscene = false;
+    	PlayState.chartingMode = false;
+    	PlayState.changedDifficulty = false;
+    	PlayState.instance.canResync = false;
+    	FlxG.camera.followLerp = 0;
+
+    	Mods.loadTopMod();
+    	openSubState(new StickerSubState(null, (_) -> new online.states.MultiplayerMenuState()));
+    	FlxG.sound.playMusic(Paths.music('freakyMenu'));
+	}
+	#end
 
 	public static function restartSong(noTrans:Bool = false)
 	{

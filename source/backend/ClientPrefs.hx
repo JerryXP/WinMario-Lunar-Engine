@@ -8,6 +8,13 @@ import states.InitState;
 
 // Add a variable here and it will get automatically saved
 @:structInit class SaveVariables {
+	// VS. WINMARIO SETTINGS
+	public var pcWidgets:Bool = true;
+	public var pcLight:Bool = false;
+	public var strictLogin:Bool = false;
+	public var skipLogin:String = 'None';
+	public var wallpaper:String = 'Internal Reality';
+	
 	// LUNAR ENGINE SETTINGS
 	public var showComboSprite:Bool = false; // Show the Combo Sprite
 	public var showComboNumLune:Bool = true; // Show the Combo Num Sprites
@@ -15,10 +22,11 @@ import states.InitState;
 	public var shadedNote:String = 'OFF'; // Color Note
 	public var gridsPause:Bool = true; // This setting was added all thanks to dude who complains about "optimization"
 	public var debugkeysLunar:Bool = true; // Allow users to press "debug_1" & "debug_2" in MainMenuState & PlayState
-	public var showKeyViewer:Bool = false;
+	public var showKeyViewer:Bool = false; // It displays How many Keys are being displayed.
 	public var keyViewerOffset:Array<Int> = [0, 0]; // X, Y offset for key viewer
 	public var keyViewerColor:String = 'Gray'; // Color name for key viewer
 	public var shadedTimeBar:String = 'Gradient'; // Changes the Color Timebar
+	public var longTimebar:Bool = false; // Well... uses the Long Timebar just like Older Engines (like Kade & Mic'd Up?).
 	public var timeTxthx:Bool = true; // Display the Clock
 	public var vsliceLegacyBar2:String = "Custom"; // Changes the Healthbar Color
 	public var opponentNote:Bool = true; // Think about like... Kade Engine. ; Opponent Note Glow
@@ -39,7 +47,9 @@ import states.InitState;
 	public var playSongOST:Bool = false; // Access Songs through Soundtrack State
 	#end
 	public var clock:String = '12 Hour'; // Clock type
-	public var showWatermark:Bool = false; // Show a Watermark throught the Game
+	public var showWatermark:Bool = false; // Show a Watermark throught the Game.
+
+	public var opponentView:Bool = true; //online: the other player's notes shown the way they see them (their downscroll, their lanes)
 
 	// Mobile and Mobile Controls Releated
 	public var extraHints:String = "NONE"; // hitbox extra hint option
@@ -107,6 +117,9 @@ import states.InitState;
 		[0xFF71E300, 0xFFF6FFE6, 0xFF003100],
 		[0xFFFF884E, 0xFFFFFAF5, 0xFF6C0000]];
 
+	public var extraArrowRGB:Array<Array<FlxColor>> = ExtraKeys.defaultExtraColors();
+	public var extraArrowRGBPixel:Array<Array<FlxColor>> = ExtraKeys.defaultExtraColors();
+
 	public var ghostTapping:Bool = true;
 	public var timeBarType:String = 'WinMario (simple)';
 	public var scoreZoom:Bool = true;
@@ -136,7 +149,8 @@ import states.InitState;
 		'instakill' => false,
 		'practice' => false,
 		'botplay' => false,
-		'opponentplay' => false
+		'opponentplay' => false,
+ 		'playasopponent' => false
 	];
 	public var comboOffset:Array<Int> = [0, 0, 0, 0, 0];
 	public var ratingOffset:Int = 0;
@@ -185,6 +199,10 @@ class ClientPrefs {
 		
 		'debug_1'		=> [SEVEN],
 		'debug_2'		=> [EIGHT]
+		
+		#if ONLINE_ALLOWED
+		,'chat'			=> [T], //the online chat (see online.backend.OnlineChat)
+		#end
 	];
 	public static var gamepadBinds:Map<String, Array<FlxGamepadInputID>> = [
 		'note_up'		=> [DPAD_UP, Y],
@@ -258,6 +276,7 @@ class ClientPrefs {
 
 	public static function loadDefaultKeys()
 	{
+		ExtraKeys.addDefaultBinds(keyBinds); //(the keys of songs with more or fewer than 4 arrows)
 		defaultKeys = keyBinds.copy();
 		defaultButtons = gamepadBinds.copy();
 		defaultMobileBinds = mobileBinds.copy();
@@ -284,8 +303,12 @@ class ClientPrefs {
 		#if ACHIEVEMENTS_ALLOWED Achievements.load(); #end
 
 		for (key in Reflect.fields(data))
-			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
-				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
+   			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
+   			{
+   				var val:Dynamic = Reflect.field(FlxG.save.data, key);
+   				if (val != null)
+   					Reflect.setField(data, key, val);
+   			}
 		
 		if(Main.debugDisplay != null){
 			Main.debugDisplay.isAdvanced = data.fpsRework;

@@ -1,0 +1,7 @@
+Place your STATE scripts in here! (HScript, it needs to be .hx)
+
+The file name is the screen's class name: MainMenuState.hx, TitleState.hx, StoryMenuState.hx, LoadingState.hx...
+Global.hx runs on every screen. Songs (PlayState) don't use this folder.
+
+These scripts don't run during songs: the .hx files directly inside "haxeScript/" are the song scripts.
+More info in docs/STATE_SCRIPTS.md

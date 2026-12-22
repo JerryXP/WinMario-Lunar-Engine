@@ -5,7 +5,7 @@ import mikolka.funkin.custom.mobile.MobileScaleMode;
 import mikolka.vslice.ui.title.TitleState;
 import flixel.input.keyboard.FlxKey;
 import mikolka.vslice.ui.disclaimer.TextWarnings.FlashingState;
-import mikolka.vslice.ui.disclaimer.TextWarnings.OutdatedState;
+// import mikolka.vslice.ui.disclaimer.TextWarnings.OutdatedState;
 import mikolka.vslice.components.ScreenshotPlugin;
 
 #if android

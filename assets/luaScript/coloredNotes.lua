@@ -1,4 +1,5 @@
 --This is a mod made by BloonyFox
+-- Edited for Extra Keys
 --Colours
 dadCols = {150, 150, 150}
 dadColsDark = {50, 50, 50}
@@ -16,26 +17,23 @@ bfColsDarkKap = {50, 50, 50}
 kapSt = true		--Some notes are darker!
 kapStVal = -100
 
---Notes pos:  0 Left, 1 DOWN, 2 UP, 3 Right
+--Notes pos:  0 Left, 1 DOWN, 2 UP, 3 Right (Used when keyCount == 4)
 kapStNote1 = 1
 kapStNote2 = 3
 
 function onCreatePost()
-	--Colorize notes
 	if notedColored then
 		colorizeNotes()
 	end
 end
 
 function onCountdownTick()
-	--Colorize notes
 	if notedColored then
 		colorizeNotes()
 	end
 end
 
 function onEvent(name, val1, val2)
-	--Change character fixes
 	if name == "Change Character" then
 		if notedColored then
 			colorizeNotes()
@@ -44,154 +42,72 @@ function onEvent(name, val1, val2)
 end
 
 function colorizeNotes()
-	--Set cols
 	for i = 1, 3 do
-		--Prepare change colours!
-		--Do the cols
 		bfCols[i] = getProperty('boyfriend.healthColorArray')[i]
 		dadCols[i] = getProperty('dad.healthColorArray')[i]
 		
-		--Do the cols (DARK)
 		bfColsDark[i] = getProperty('boyfriend.healthColorArray')[i]-125
 		dadColsDark[i] = getProperty('dad.healthColorArray')[i]-125
 
-		--DARKER! (Kapi style)
-		--Do the cols
 		bfColsKap[i] = bfCols[i]+kapStVal
 		dadColsKap[i] = dadCols[i]+kapStVal
 		
-		--Do the cols (DARK)
 		bfColsDarkKap[i] = bfColsDark[i]+kapStVal
 		dadColsDarkKap[i] = dadColsDark[i]+kapStVal
 		
-		--Fix the cols
-		if bfCols[i] < 0 then
-			bfCols[i] = 0
-		end
-		if bfCols[i] > 255 then
-			bfCols[i] = 255
-		end
-		if dadCols[i] < 0 then
-			dadCols[i] = 0
-		end
-		if dadCols[i] > 255 then
-			dadCols[i] = 255
-		end
-		
-		--Fix the cols (DARK)
-		if bfColsDark[i] < 0 then
-			bfColsDark[i] = 0
-		end
-		if bfColsDark[i] > 255 then
-			bfColsDark[i] = 255
-		end
-		if dadColsDark[i] < 0 then
-			dadColsDark[i] = 0
-		end
-		if dadColsDark[i] > 255 then
-			dadColsDark[i] = 255
-		end
-		
-		--Fix the cols (KAP)
-		if bfColsKap[i] < 0 then
-			bfColsKap[i] = 0
-		end
-		if bfColsKap[i] > 255 then
-			bfColsKap[i] = 255
-		end
-		if dadColsKap[i] < 0 then
-			dadColsKap[i] = 0
-		end
-		if dadColsKap[i] > 255 then
-			dadColsKap[i] = 255
-		end
-		
-		--Fix the cols (KAP) (DARK)
-		if bfColsDarkKap[i] < 0 then
-			bfColsDarkKap[i] = 0
-		end
-		if bfColsDarkKap[i] > 255 then
-			bfColsDarkKap[i] = 255
-		end
-		if dadColsDarkKap[i] < 0 then
-			dadColsDarkKap[i] = 0
-		end
-		if dadColsDarkKap[i] > 255 then
-			dadColsDarkKap[i] = 255
-		end
-    end
+		--Clamp values between 0 and 255
+		bfCols[i] = math.max(0, math.min(255, bfCols[i]))
+		dadCols[i] = math.max(0, math.min(255, dadCols[i]))
+		bfColsDark[i] = math.max(0, math.min(255, bfColsDark[i]))
+		dadColsDark[i] = math.max(0, math.min(255, dadColsDark[i]))
+		bfColsKap[i] = math.max(0, math.min(255, bfColsKap[i]))
+		dadColsKap[i] = math.max(0, math.min(255, dadColsKap[i]))
+		bfColsDarkKap[i] = math.max(0, math.min(255, bfColsDarkKap[i]))
+		dadColsDarkKap[i] = math.max(0, math.min(255, dadColsDarkKap[i]))
+	end
 
-	--Colorize notes
-	--Player 1
 	noteColFix(bfCols, bfColsDark, bfColsKap, bfColsDarkKap, true)
-	
-	--Opponent
 	noteColFix(dadCols, dadColsDark, dadColsKap, dadColsDarkKap, false)
 end
 
+-- Helper function to check if a note column should use the darker Kapi tint
+function isDarkNote(noteData)
+	if not kapSt then return false end
+	local kc = keyCount or 4
+	if kc == 4 then
+		return (noteData == kapStNote1 or noteData == kapStNote2)
+	else
+		return (noteData % 2 == 1)
+	end
+end
+
+function applyColorsToGroup(groupName, stCol, stColDark, stColKap, stColDarkKap, stHit)
+	for i = 0, getProperty(groupName .. '.length') - 1 do
+		local tmpNoteData = getPropertyFromGroup(groupName, i, 'noteData')
+		if getPropertyFromGroup(groupName, i, 'mustPress') == stHit and getPropertyFromGroup(groupName, i, 'rgbShader.enabled', true) then
+			if not isDarkNote(tmpNoteData) then
+				setPropertyFromGroup(groupName, i, 'rgbShader.r', stCol)
+				setPropertyFromGroup(groupName, i, 'rgbShader.b', stColDark)
+				setPropertyFromGroup(groupName, i, 'noteSplashData.r', stCol)
+				setPropertyFromGroup(groupName, i, 'noteSplashData.b', stColDark)
+			else
+				setPropertyFromGroup(groupName, i, 'rgbShader.r', stColKap)
+				setPropertyFromGroup(groupName, i, 'rgbShader.b', stColDarkKap)
+				setPropertyFromGroup(groupName, i, 'noteSplashData.r', stColKap)
+				setPropertyFromGroup(groupName, i, 'noteSplashData.b', stColDarkKap)
+			end
+		end
+	end
+end
+
 function noteColFix(stCol, stColDark, stColKap, stColDarkKap, stHit)
-	--Final result
-	--Normal
 	stCol = getColorFromHex(rgbToHex(stCol))
 	stColDark = getColorFromHex(rgbToHex(stColDark))
-	
-	--Kap
 	stColKap = getColorFromHex(rgbToHex(stColKap))
 	stColDarkKap = getColorFromHex(rgbToHex(stColDarkKap))
 
-	--Check notes (Not spawned)
-	for i = 0, getProperty('unspawnNotes.length') - 1 do
-		local tmpNoteData = getPropertyFromGroup('unspawnNotes', i, 'noteData')
-	
-        --Change note colours!
-		if getPropertyFromGroup('unspawnNotes', i, 'mustPress') == stHit and getPropertyFromGroup('unspawnNotes', i, 'rgbShader.enabled', true) then
-			--Check kapi style
-			if (kapSt == true and tmpNoteData ~= kapStNote1 and tmpNoteData ~= kapStNote2) or kapSt == false then
-				--Do the cols!
-				setPropertyFromGroup('unspawnNotes', i, 'rgbShader.r', stCol)
-				setPropertyFromGroup('unspawnNotes', i, 'rgbShader.b', stColDark)
-				
-				--Splashes
-				setPropertyFromGroup('unspawnNotes', i, 'noteSplashData.r', stCol)
-				setPropertyFromGroup('unspawnNotes', i, 'noteSplashData.b', stColDark)
-			else
-				--Do the cols! (DARK)
-				setPropertyFromGroup('unspawnNotes', i, 'rgbShader.r', stColKap)
-				setPropertyFromGroup('unspawnNotes', i, 'rgbShader.b', stColDarkKap)
-				
-				--Splashes
-				setPropertyFromGroup('unspawnNotes', i, 'noteSplashData.r', stColKap)
-				setPropertyFromGroup('unspawnNotes', i, 'noteSplashData.b', stColDarkKap)
-			end
-		end
-    end
-	
-	--Check notes
-	for i = 0, getProperty('notes.length') - 1 do
-		local tmpNoteData = getPropertyFromGroup('notes', i, 'noteData')
-	
-        --Change note colours!
-		if getPropertyFromGroup('notes', i, 'mustPress') == stHit and getPropertyFromGroup('notes', i, 'rgbShader.enabled', true) then
-			--Check kapi style
-			if (kapSt == true and tmpNoteData ~= kapStNote1 and tmpNoteData ~= kapStNote2) or kapSt == false then
-				--Do the cols!
-				setPropertyFromGroup('notes', i, 'rgbShader.r', stCol)
-				setPropertyFromGroup('notes', i, 'rgbShader.b', stColDark)
-				
-				--Splashes
-				setPropertyFromGroup('notes', i, 'noteSplashData.r', stCol)
-				setPropertyFromGroup('notes', i, 'noteSplashData.b', stColDark)
-			else
-				--Do the cols! (DARK)
-				setPropertyFromGroup('notes', i, 'rgbShader.r', stColKap)
-				setPropertyFromGroup('notes', i, 'rgbShader.b', stColDarkKap)
-				
-				--Splashes
-				setPropertyFromGroup('notes', i, 'noteSplashData.r', stColKap)
-				setPropertyFromGroup('notes', i, 'noteSplashData.b', stColDarkKap)
-			end
-		end
-    end
+	applyColorsToGroup('unspawnNotes', stCol, stColDark, stColKap, stColDarkKap, stHit)
+	applyColorsToGroup('notes', stCol, stColDark, stColKap, stColDarkKap, stHit)
 end
 
 function rgbToHex(array)

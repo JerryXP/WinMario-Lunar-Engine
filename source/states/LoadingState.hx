@@ -303,7 +303,14 @@ class LoadingState extends MusicBeatState
 				else
 					stateChangeDelay = Math.max(0, stateChangeDelay - elapsed);
 			}
-			intendedPercent = loaded / loadMax;
+			intendedPercent = (loadMax > 0) ? (loaded / loadMax) : 1.0;
+
+			// tells the state scripts (haxeScript/states/LoadingState.hx) how much was loaded
+			if (loaded != lastToldLoaded)
+			{
+				lastToldLoaded = loaded;
+				psychlua.StateScripts.call('onLoadingProgress', [loaded, loadMax, (loadMax > 0) ? loaded / loadMax : 1]);
+			}
 		}
 
 		if (curPercent != intendedPercent)
@@ -416,8 +423,23 @@ class LoadingState extends MusicBeatState
 
 	var finishedLoading:Bool = false;
 
+	// State scripts (haxeScript/states/LoadingState.hx) can hold the screen after everything loaded
+	var lastToldLoaded:Int = -1;
+	var scriptAllowedFinish:Bool = false;
+	var waitingForScript:Bool = false;
+
 	function onLoad()
 	{
+		if (!scriptAllowedFinish && psychlua.StateScripts.call('onFinishedLoading') == psychlua.LuaUtils.Function_Stop)
+		{
+			waitingForScript = true;
+			transitioning = true; // (so update doesn't call onLoad again)
+			intendedPercent = curPercent = 1;
+			bar.scale.x = barWidth;
+			bar.updateHitbox();
+			return;
+		}
+
 		_loaded();
 
 		if (stopMusic && FlxG.sound.music != null)
@@ -428,6 +450,32 @@ class LoadingState extends MusicBeatState
 			MusicBeatState.switchState(target);
 		transitioning = true;
 		finishedLoading = true;
+	}
+
+	/**
+	 * For state scripts that held the screen (returned Function_Stop on onFinishedLoading): goes on to the song.
+	 */
+	public function finishLoading():Void
+	{
+		if (!waitingForScript) return;
+		waitingForScript = false;
+		scriptAllowedFinish = true;
+		onLoad();
+	}
+
+	/**
+	 * Hides the default loading screen sprites (and the bar, if asked), so a state script can show its own.
+	 */
+	public function hideDefaultScreen(hideBar:Bool = false):Void
+	{
+		#if PSYCH_WATERMARKS
+		if (logo != null) logo.visible = false;
+		#else
+		for (obj in [funkay, micDisplay, runningBF, runningGF])
+			if (obj != null) obj.visible = false;
+		if (loadingText != null) loadingText.visible = false;
+		#end
+		if (hideBar && barGroup != null) barGroup.visible = false;
 	}
 
 	static function _loaded()
@@ -822,8 +870,10 @@ class LoadingState extends MusicBeatState
 		{
 				if (mutex != null)
 				{
-					trace("Mutex already made! Cancelling this request!");
-					return;
+   					mutex.acquire();
+    				loaded++;
+    				trace('$loaded/$loadMax assets loaded');
+    				mutex.release();
 				}
 				mutex = new Mutex();
 				trace("Made mutex");
@@ -885,12 +935,16 @@ class LoadingState extends MusicBeatState
 				});
 		}
 
-			inline private static function preloadCharacter(char:String, ?prefixVocals:String)
+		inline private static function preloadCharacter(char:String, ?prefixVocals:String)
 		{
 				try
 				{
+					// In preloadCharacter():
 					var path:String = Paths.getPath('characters/$char.json', TEXT);
-					var character:Dynamic = Json.parse(NativeFileSystem.getContent(path));
+					var rawJson:String = NativeFileSystem.exists(path) ? NativeFileSystem.getContent(path) : OpenFlAssets.getText(path);
+					if (rawJson == null) return;
+					var character:Dynamic = Json.parse(rawJson);
+
 
 					var isAnimateAtlas:Bool = false;
 					var img:String = character.image;

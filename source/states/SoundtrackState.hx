@@ -58,8 +58,12 @@ class SoundtrackState extends MusicBeatState
 
 	override function create()
 	{
-		//Paths.clearStoredMemory();
-		//Paths.clearUnusedMemory();
+		CacheSystem.clearStoredMemory();
+		CacheSystem.clearUnusedMemory();
+		FlxG.mouse.visible = false;
+		#if FLX_MOUSE
+		FlxG.mouse.useSystemCursor = false;
+		#end
 		
 		persistentUpdate = true;
 		PlayState.isStoryMode = false;
@@ -76,7 +80,7 @@ class SoundtrackState extends MusicBeatState
 			persistentUpdate = false;
 			MusicBeatState.switchState(new states.addonsOST.ErrorState("NO WEEKS ADDED FOR OST\n\nPress ACCEPT to go to the Week Editor Menu.\nPress BACK to return to Main Menu.",
 				function() MusicBeatState.switchState(new states.editors.WeekEditorState()),
-				function() MusicBeatState.switchState(new mikolka.vslice.ui.MainMenuState())));
+				function() MusicBeatState.switchState(new camellia.ExtrasState())));
 			return;
 		}
 
@@ -323,7 +327,7 @@ class SoundtrackState extends MusicBeatState
 			{
 				persistentUpdate = false;
 				FlxG.sound.play(Paths.sound('cancelMenu'));
-				MusicBeatState.switchState(new mikolka.vslice.ui.MainMenuState());
+				MusicBeatState.switchState(new camellia.ExtrasState());
 			}
 		}
 
@@ -340,16 +344,40 @@ class SoundtrackState extends MusicBeatState
 				FlxG.sound.music.volume = 0;
 
 				Mods.currentModDirectory = songs[curSelected].folder;
-				var poop:String = Highscore.formatSong(songs[curSelected].songName.toLowerCase(), curDifficulty);
-				Song.loadFromJson(poop, songs[curSelected].songName.toLowerCase());
-				if (PlayState.SONG.needsVoices)
+				var songLowercase:String = Paths.formatToSongPath(songs[curSelected].songName);
+				var diffName:String = Difficulty.getString(curDifficulty, false).toLowerCase();
+					if ((diffName == "erect" || diffName == "nightmare") && backend.Paths.fileExists('${songLowercase}-erect/Inst.${Paths.SOUND_EXT}', SOUND, false, 'songs'))
+						PlayState.altInstrumentals = '${songLowercase}-erect';
+					else
+						PlayState.altInstrumentals = null;
+				var isErect:Bool = (diffName == "erect" || diffName == "nightmare");
+
+				var poop:String = Highscore.formatSong(songLowercase, curDifficulty);
+				try
+				{
+					Song.loadFromJson(poop, songLowercase);
+				}
+				catch(e:Dynamic)
+				{
+					trace('OST Preview chart fallback: $e');
+				}
+
+				// Point to "<song>-erect" folder if it exists!
+				var audioFolder:String = songLowercase;
+				if (isErect && backend.Paths.fileExists('${songLowercase}-erect/Inst.${Paths.SOUND_EXT}', SOUND, false, 'songs'))
+					audioFolder = '${songLowercase}-erect';
+
+				if (PlayState.SONG == null || PlayState.SONG.needsVoices)
 				{
 					vocals = new FlxSound();
 					try
 					{
-						var playerVocals:String = getVocalFromCharacter(PlayState.SONG.player1);
-						var loadedVocals = Paths.voices(PlayState.SONG.song, (playerVocals != null && playerVocals.length > 0) ? playerVocals : 'Player');
-						if(loadedVocals == null) loadedVocals = Paths.voices(PlayState.SONG.song);
+						var playerVocals:String = (PlayState.SONG != null) ? getVocalFromCharacter(PlayState.SONG.player1) : null;
+						var pPrefix:String = (playerVocals != null && playerVocals.length > 0) ? playerVocals : 'Player';
+
+						var loadedVocals = Paths.voices(audioFolder, pPrefix);
+						if (loadedVocals == null && isErect) loadedVocals = Paths.voices(audioFolder, '$pPrefix-erect');
+						if (loadedVocals == null) loadedVocals = Paths.voices(audioFolder);
 						
 						if(loadedVocals != null && loadedVocals.length > 0)
 						{
@@ -370,9 +398,11 @@ class SoundtrackState extends MusicBeatState
 					opponentVocals = new FlxSound();
 					try
 					{
-						//trace('please work...');
-						var oppVocals:String = getVocalFromCharacter(PlayState.SONG.player2);
-						var loadedVocals = Paths.voices(PlayState.SONG.song, (oppVocals != null && oppVocals.length > 0) ? oppVocals : 'Opponent');
+						var oppVocals:String = (PlayState.SONG != null) ? getVocalFromCharacter(PlayState.SONG.player2) : null;
+						var oPrefix:String = (oppVocals != null && oppVocals.length > 0) ? oppVocals : 'Opponent';
+
+						var loadedVocals = Paths.voices(audioFolder, oPrefix);
+						if (loadedVocals == null && isErect) loadedVocals = Paths.voices(audioFolder, '$oPrefix-erect');
 						
 						if(loadedVocals != null && loadedVocals.length > 0)
 						{
@@ -382,18 +412,16 @@ class SoundtrackState extends MusicBeatState
 							opponentVocals.volume = 0.8;
 							opponentVocals.play();
 							opponentVocals.pause();
-							//trace('yaaay!!');
 						}
 						else opponentVocals = FlxDestroyUtil.destroy(opponentVocals);
 					}
 					catch(e:Dynamic)
 					{
-						//trace('FUUUCK');
 						opponentVocals = FlxDestroyUtil.destroy(opponentVocals);
 					}
 				}
 
-				FlxG.sound.playMusic(Paths.inst(PlayState.SONG.song), 0.8);
+				FlxG.sound.playMusic(Paths.inst(audioFolder), 0.8);
 				FlxG.sound.music.pause();
 				instPlaying = curSelected;
 
