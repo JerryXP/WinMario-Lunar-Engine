@@ -31,6 +31,7 @@ jobs:
   build:
     name: Build (${{ inputs.archName }})
     runs-on: macos-15
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@main

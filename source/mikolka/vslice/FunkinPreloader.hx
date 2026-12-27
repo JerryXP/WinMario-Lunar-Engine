@@ -155,9 +155,9 @@ class FunkinPreloader extends FlxBasePreloader
 		#if hxWindowColorMode
 		WindowColorMode.setDarkMode();
 
-		// It will be Indiago if it's a New Year
+		// It will be Gold if it's a New Year
 		if (Date.now().getMonth() == 0 && Date.now().getDate() == 1) {
-			WindowColorMode.setWindowBorderColor([25, 32, 64], true, false);
+			WindowColorMode.setWindowBorderColor([75, 50, 0], true, false);
 		}
 
 		// It will be Rose if it's a Valentine's Day
