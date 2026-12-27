@@ -1,1 +1,1 @@
-Place your HAXE scripts in here! (it needs to be .hx)
+Place your HAXE scripts in here! (it needs to be .hx, .hxc, .hscript, or .hxs)

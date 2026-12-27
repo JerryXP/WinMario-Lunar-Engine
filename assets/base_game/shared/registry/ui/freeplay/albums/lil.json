@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "name": "Lil' Buddies",
+  "artists": ["Rozebud"],
+  "albumArtAsset": "freeplay/albumRoll/lil",
+  "albumTitleAsset": "freeplay/albumRoll/lil-text"
+}

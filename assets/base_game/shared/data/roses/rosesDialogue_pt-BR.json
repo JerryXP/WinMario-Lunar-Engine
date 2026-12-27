@@ -7,14 +7,15 @@
 			"portrait": "senpai-pixel",
 			"boxState": "normal",
 			"expression": "angry",
-			"text": "Not bad for an ugly worm."
-		},				{
+			"text": "Nada mal para um verme como você."
+		},				
+		{
 			"sound": "pixelText",
 			"speed": 0.05,
 			"portrait": "senpai-pixel",
 			"boxState": "normal",
 			"expression": "angry",
-			"text": "But this time I'll rip your nuts off right after your girlfriend finishes gargling mine."
+			"text": "Só que dessa vez, eu vou arrancar suas bolas assim que sua namorada engolir as minhas."
 		},
 		{
 			"sound": "pixelText",
@@ -22,7 +23,7 @@
 			"portrait": "bf-pixel",
 			"boxState": "normal",
 			"expression": "idle",
-			"text": "Bop beep be be skdoo bep"
+			"text": "op beep be be skdoo bep"
 		}
 	]
 }
