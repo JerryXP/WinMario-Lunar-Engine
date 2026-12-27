@@ -24,7 +24,7 @@ import mikolka.compatibility.ModsHelper;
 import online.backend.NetworkManager;
 
 class MainMenuState extends MusicBeatState {
-	public static var lunarVersion:String = '1.5'; // This is also used for Discord RPC
+	public static var lunarVersion:String = '1.5.1'; // This is also used for Discord RPC
 
 	public static var psychEngineVersion:String = '1.0.4'; 
 	public static var pSliceVersion:String = '3.4.2';
