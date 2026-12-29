@@ -31,7 +31,6 @@ class InitState extends MusicBeatState
 		persistentDraw = true;
 		FlxG.mouse.visible = false;
 
-
 		#if (cpp && windows)
 		trace("Fixing DPI aware:");
 		backend.Native.fixScaling();

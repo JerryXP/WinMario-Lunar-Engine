@@ -23,6 +23,7 @@ import backend.Paths;
 #if hxWindowColorMode
 import hxwindowmode.WindowColorMode;
 #end
+import openfl.media.Sound;
 
 using StringTools;
 
@@ -31,6 +32,15 @@ using StringTools;
 
 @:bitmap("art/banner.png")
 class LogoImage extends BitmapData
+{
+}
+
+// Winmario, put your as- sound here! (lmfao - WinMario)
+// Go to line 145 for the sound variable
+// Go to line 228 for constructing a class
+// Go to line 948 for playing the sound
+@:sound('art/starting_app.ogg')
+class SoundIntro extends Sound
 {
 }
 
@@ -135,6 +145,8 @@ class FunkinPreloader extends FlxBasePreloader
 	var box:Sprite;
 	var progressLines:Sprite;
 
+	var mario:Sound;
+
 	public function new()
 	{
 		super(0.0, ["psych-slice.github.io", FlxBasePreloader.LOCAL]);
@@ -214,6 +226,8 @@ class FunkinPreloader extends FlxBasePreloader
 			bmp.y = (this._height - bmp.height) / 2;
 		});
 		addChild(logo);
+
+		mario = new SoundIntro();
 
 		var amountOfPieces:Int = 16;
 		progressBarPieces = [];
@@ -932,6 +946,7 @@ class FunkinPreloader extends FlxBasePreloader
 				if (completeTime < 0)
 				{
 					completeTime = elapsed;
+					mario.play();
 				}
 
 				return 1.0;
@@ -958,7 +973,7 @@ class FunkinPreloader extends FlxBasePreloader
 			#end
 
 			default:
-				// Do nothing.
+				trace('What the fuck did you do?');
 		}
 
 		return 0.0;

@@ -135,7 +135,7 @@ class CreditsData {
 				and use his Custom Gallery State.",
 				"https://github.com/VeritonR",	"8844DD"),
 
-				person("TintGox",		 "tintgox",	   "Helped me with Kade Engine Color Timebar",	 "https://www.youtube.com/@tintgox10",		"008080"),
+				person("TintGox",		 "tintgox",	   "Helped me with Kade Engine Color Timebar & Implement the Intro Sound on the Preloader.",	 "https://www.youtube.com/@tintgox10",		"008080"),
 				person("yoshifan66",	"yoshifan66",	"Sqaure Noteskin & Tried to help me with MultiKey Support at first.",		"https://www.youtube.com/@yoshifan66-h",	"00FF00"),
 			]),
 
