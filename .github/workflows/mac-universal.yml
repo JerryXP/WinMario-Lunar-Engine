@@ -41,9 +41,6 @@ jobs:
         with:
           haxe-version: ${{ env.HAXE_VERSION }}
 
-      - name: Set XCode app
-        run: sudo xcode-select -s /Applications/Xcode_16.4.app
-
       - name: Restore Libraries for compilation
         id: load-lib-cache
         uses: actions/cache@v3
