@@ -11,9 +11,19 @@ jobs:
     permissions: write-all
     uses: ./.github/workflows/dependencies.yml
     with:
-      os: ubuntu-24.04
+      os: ubuntu-26.04
       setupScript: sh ./setup/unix.sh
       CACHE_NAME: LunarEngine.1.5.desktop-cache
+  
+  # If the PlayState on Mobile is Fixed then it will be re-enabled.
+  # BuildMobileCache:
+  #   name: Build Caches
+  #   permissions: write-all
+  #   uses: ./.github/workflows/dependencies.yml
+  #   with:
+  #     os: macos-26
+  #     CACHE_NAME: LunarEngine.1.5.mobile-cache
+  #     setupScript: sh ./setup/mobile.sh
 
   BuildMacosArm64:
     name: macOS (ARM64)
@@ -74,3 +84,23 @@ jobs:
       cacheLibrariesPath: LunarEngine.1.5.desktop-cache
       cachePath: LunarEngine.build-linux
       artifactPath: export/release/linux/bin/*
+
+  # BuildAndroid:
+    # name: Android
+    # os: ubuntu-26.04
+    # exportPath: android
+    # buildArgs: "android"
+    # cacheLibrariesPath: LunarEngine.1.5.mobile-cache
+    # artifactName: LunarEngine-android
+    # cachePath: LunarEngine.build-android
+    # artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
+  
+  # BuildiOS:
+    # name: iOS
+    # os: macos-26
+    # exportPath: ios/LunarEngine/haxe/build/Release-iphoneos-64/
+    # buildArgs: "ios -nosign -final"
+    # cacheLibrariesPath: LunarEngine.1.5.mobile-cache
+    # artifactName: LunarEngine-ios
+    # cachePath: LunarEngine.build-ios
+    # artifactPath: "export/release/ios/build/Release-iphoneos/*.ipa"
