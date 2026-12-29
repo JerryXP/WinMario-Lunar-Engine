@@ -87,32 +87,47 @@ jobs:
 
   # BuildAndroid:
     # name: Android
-    # os: ubuntu-26.04
-    # exportPath: android
-    # buildArgs: "android"
-    # cacheLibrariesPath: LunarEngine.1.5.mobile-cache
-    # artifactName: LunarEngine-android
-    # cachePath: LunarEngine.build-android
-    # artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
+    # needs: BuildMobileCache
+    # permissions: write-all
+    # uses: ./.github/workflows/build.yml
+    # with:
+     #  name: Android
+     #  os: ubuntu-26.04
+     #  exportPath: android
+     #  buildArgs: "android"
+     #  cacheLibrariesPath: LunarEngine.1.5.mobile-cache
+     #  artifactName: LunarEngine-android
+     #  cachePath: LunarEngine.build-android
+     #  artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
   
   # BuildiOS:
     # name: iOS
-    # os: macos-26
-    # exportPath: ios/LunarEngine/haxe/build/Release-iphoneos-64/
-    # buildArgs: "ios -nosign -final"
-    # cacheLibrariesPath: LunarEngine.1.5.mobile-cache
-    # artifactName: LunarEngine-ios
-    # cachePath: LunarEngine.build-ios
-    # artifactPath: "export/release/ios/build/Release-iphoneos/*.ipa"
+    # needs: BuildMobileCache
+    # permissions: write-all
+    # uses: ./.github/workflows/build.yml
+    # with:
+    #   name: iOS
+    #   os: macos-26
+    #   exportPath: ios/LunarEngine/haxe/build/Release-iphoneos-64/
+    #   buildArgs: "ios -nosign -final"
+    #   cacheLibrariesPath: LunarEngine.1.5.mobile-cache
+    #   artifactName: LunarEngine-ios
+    #   cachePath: LunarEngine.build-ios
+    #   artifactPath: "export/release/ios/build/Release-iphoneos/*.ipa"
 
   # this version is indev or unfinished.
   # it's on hold.
   # BuildSwitch:
     # name: Nintendo Switch
-    # os: ubuntu-26.04
-    # exportPath: switch
-    # buildArgs: "switch"
-    # cacheLibrariesPath: LunarEngine.1.5.mobile-cache
-    # artifactName: LunarEngine-switch
-    # cachePath: LunarEngine.build-switch
-    # artifactPath: "export/release/switch/bin/*.nro"
+    # needs: BuildMobileCache
+    # permissions: write-all
+    # uses: ./.github/workflows/build.yml
+    # with:
+    #   name: Nintendo Switch
+    #   os: ubuntu-26.04
+    #   exportPath: switch
+    #   buildArgs: "switch"
+    #   cacheLibrariesPath: LunarEngine.1.5.mobile-cache
+    #   artifactName: LunarEngine-switch
+    #   cachePath: LunarEngine.build-switch
+    #   artifactPath: "export/release/switch/bin/*.nro"
