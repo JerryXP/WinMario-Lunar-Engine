@@ -180,7 +180,7 @@ class MusicPlayer extends FlxGroup
 			}
 		}
 	
-		if (controls.RESET)
+		if (controls.RESET #if TOUCH_CONTROLS_ALLOWED || instance.touchPad?.buttonC.justPressed #end)
 		{
 			playbackRate = 1;
 			setPlaybackRate();
@@ -259,7 +259,9 @@ class MusicPlayer extends FlxGroup
 
 		if (playingMusic)
 		{
-			instance.bottomText.text = Language.getPhrase('musicplayer_tip', 'Press [SPACE] to Pause / Press [ESCAPE] to Exit / Press [R] to Reset the Song');
+			instance.bottomText.text = (!controls.mobileC
+				? Language.getPhrase('musicplayer_tip', 'Press [SPACE] to Pause / Press [ESCAPE] to Exit / Press [R] to Reset the Song')
+				: Language.getPhrase('musicplayer_tip_mobile', 'Press [A] to Pause / Press [B] to Exit / Press [C] to Reset the Song'));
 			positionSong();
 			
 			progressBar.setRange(0, FlxG.sound.music.length);

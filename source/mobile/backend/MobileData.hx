@@ -34,12 +34,27 @@ class MobileData
 
 	public static function getButtonsColors():Array<FlxColor>
 	{
-		// Dynamic Controls Color
 		var data:Dynamic = ClientPrefs.data;
 		if (ClientPrefs.data.dynamicColors)
-			return [data.arrowRGB[0][0],data.arrowRGB[1][0],data.arrowRGB[2][0],data.arrowRGB[3][0],0xFF0066FF,0xA6FF00];
+		{
+			var colors:Array<FlxColor> = [];
+			for (i in 0...backend.ExtraKeys.keyCount)
+				colors.push(backend.ExtraKeys.rgbOf(i)[0]); // Fill color for column i
+
+			// Append extra action colors (SINGLE / DOUBLE)
+			colors.push(0xFF0066FF);
+			colors.push(0xA6FF00);
+			return colors;
+		}
 		else
-			return [0xFFC24B99,0xFF00FFFF,0xFF12FA05,0xFFF9393F,0xFF0066FF,0xA6FF00];
+		{
+			// Fallback static palette up to 9 keys + 2 extra buttons
+			return [
+				0xFFC24B99, 0xFF00FFFF, 0xFF12FA05, 0xFFF9393F, // 0-3
+				0xFFD8D8D8, 0xFFE8C400, 0xFF9B3FE0, 0xFFB31D3A, 0xFF2847D9, // 4-8
+				0xFF0066FF, 0xA6FF00 // Extra 1 & 2
+			];
+		}
 	}
 
 	public static function readDirectory(folder:String, map:Dynamic)

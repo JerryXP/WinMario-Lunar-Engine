@@ -46,6 +46,11 @@ class VictorySubstate extends MusicBeatSubstate {
         hintText.alpha = 0;
         FlxTween.tween(hintText, {alpha: 1}, 0.4, {startDelay: 1});
 
+        #if TOUCH_CONTROLS_ALLOWED
+        addTouchPad('NONE', 'A');
+        addTouchPadCamera();
+        #end
+
         super.create();
     }
 
@@ -76,7 +81,7 @@ class VictorySubstate extends MusicBeatSubstate {
         }
 
         // ---> AVISA O PERDEDOR SE O GANHADOR APERTAR ENTER <---
-        if (controls.ACCEPT && !leaving) {
+        if ((controls.ACCEPT #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonA.justPressed #end) && !leaving) {
             if (NetworkManager.connected) {
                 NetworkManager.send("RETURN_TO_LOBBY");
             }

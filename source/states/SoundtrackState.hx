@@ -1,6 +1,5 @@
 package states;
 
-#if desktop
 import backend.WeekData;
 import backend.Highscore;
 import backend.Song;
@@ -78,7 +77,9 @@ class SoundtrackState extends MusicBeatState
 		{
 			FlxTransitionableState.skipNextTransIn = true;
 			persistentUpdate = false;
-			MusicBeatState.switchState(new states.addonsOST.ErrorState("NO WEEKS ADDED FOR OST\n\nPress ACCEPT to go to the Week Editor Menu.\nPress BACK to return to Main Menu.",
+			MusicBeatState.switchState(new states.addonsOST.ErrorState((!controls.mobileC
+				? "NO WEEKS ADDED FOR OST\n\nPress [ACCEPT] to go to the Week Editor Menu.\nPress [BACK] to return to Main Menu."
+				: "NO WEEKS ADDED FOR OST\n\nPress [A] to go to the Week Editor Menu.\nPress [B] to return to Main Menu."),
 				function() MusicBeatState.switchState(new states.editors.WeekEditorState()),
 				function() MusicBeatState.switchState(new camellia.ExtrasState())));
 			return;
@@ -183,7 +184,7 @@ class SoundtrackState extends MusicBeatState
 		bottomBG.alpha = 0.6;
 		add(bottomBG);
 
-		var leText:String = Language.getPhrase("freeplay_tip", "Press [SPACE] listen to the Song");
+		var leText:String = (!controls.mobileC ? Language.getPhrase("freeplay_tip", "Press [SPACE] listen to the Song") : Language.getPhrase("freeplay_tip_mobile", "Press [A] listen to the Song"));
 		bottomString = leText;
 		var size:Int = 16;
 		bottomText = new FlxText(bottomBG.x, bottomBG.y + 4, FlxG.width, leText, size);
@@ -196,7 +197,13 @@ class SoundtrackState extends MusicBeatState
 		
 		changeSelection();
 		updateTexts();
+
 		super.create();
+
+		#if TOUCH_CONTROLS_ALLOWED
+		addTouchPad('LEFT_FULL', 'A_B_C');
+		addTouchPadCamera();
+		#end
 	}
 
 	override function closeSubState()
@@ -204,6 +211,11 @@ class SoundtrackState extends MusicBeatState
 		changeSelection(0, false);
 		persistentUpdate = true;
 		super.closeSubState();
+
+		#if TOUCH_CONTROLS_ALLOWED
+		addTouchPad('LEFT_FULL', 'A_B_C');
+		addTouchPadCamera();
+		#end
 	}
 
 	public function addSong(songName:String, weekNum:Int, songCharacter:String, color:Int)
@@ -227,6 +239,12 @@ class SoundtrackState extends MusicBeatState
 	{
 		if(WeekData.weeksList.length < 1)
 			return;
+
+		if (subState != null)
+		{
+			super.update(elapsed);
+			return;
+		}
 
 		if (FlxG.sound.music.volume < 0.7)
 			FlxG.sound.music.volume += 0.5 * elapsed;
@@ -308,7 +326,7 @@ class SoundtrackState extends MusicBeatState
 			}
 		}
 
-		if (controls.BACK)
+		if (controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end)
 		{
 			if (player.playingMusic)
 			{
@@ -331,12 +349,15 @@ class SoundtrackState extends MusicBeatState
 			}
 		}
 
-		if(FlxG.keys.justPressed.CONTROL && !player.playingMusic)
+		if((FlxG.keys.justPressed.CONTROL #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonC.justPressed #end) && !player.playingMusic)
 		{
 			persistentUpdate = false;
+			#if TOUCH_CONTROLS_ALLOWED
+			removeTouchPad();
+			#end
 			openSubState(new GameplayChangersSubstate());
 		}
-		else if(FlxG.keys.justPressed.SPACE)
+		else if (FlxG.keys.justPressed.SPACE #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonA.justPressed #end)
 		{
 			if(instPlaying != curSelected && !player.playingMusic)
 			{
@@ -655,4 +676,3 @@ class SongMetadata
 		if(this.folder == null) this.folder = '';
 	}
 }
-#end

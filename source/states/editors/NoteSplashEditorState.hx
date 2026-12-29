@@ -74,7 +74,7 @@ class NoteSplashEditorState extends MusicBeatState
 
         var tipText:FlxText = new FlxText();
         tipText.setFormat(null, 24);
-        tipText.text = "Press F1 for Help";
+        tipText.text = (!controls.mobileC ? "Press F1 for Help" : "Press F for Help");
         tipText.setPosition(properUI.x - properUI.width + 15, UI.y);
         add(tipText);
 
@@ -119,6 +119,11 @@ class NoteSplashEditorState extends MusicBeatState
         add(curText);
 
         super.create();
+
+        #if TOUCH_CONTROLS_ALLOWED
+        addTouchPad('LEFT_FULL', 'NOTE_SPLASH_EDITOR');
+        addTouchPadCamera();
+        #end
     }
 
     var animDropDown:PsychUIDropDownMenu;
@@ -536,39 +541,50 @@ class NoteSplashEditorState extends MusicBeatState
             }
 
             var changedOffset = false;
-            if (FlxG.keys.pressed.CONTROL && config.animations.get(curAnim) != null)
+            var zHeld:Bool = #if TOUCH_CONTROLS_ALLOWED (touchPad != null && touchPad.buttonZ.pressed) #else false #end;
+            if ((FlxG.keys.pressed.CONTROL && config.animations.get(curAnim) != null) #if TOUCH_CONTROLS_ALLOWED || (touchPad != null && config.animations.get(curAnim) != null) #end)
             {
-                if (FlxG.keys.justPressed.C)
+                if ((FlxG.keys.pressed.CONTROL && FlxG.keys.justPressed.R) #if TOUCH_CONTROLS_ALLOWED || (zHeld && touchPad.buttonC.justPressed) #end)
+                {
+                    var conf = config.animations.get(curAnim);
+                    conf.offsets = [0.0, 0.0];
+                    config.animations.set(curAnim, conf);
+                    changedOffset = true;
+                }
+                else if ((FlxG.keys.pressed.CONTROL && FlxG.keys.justPressed.C) #if TOUCH_CONTROLS_ALLOWED || (!zHeld && touchPad.buttonC.justPressed) #end)
                 {
                     copiedOffset = config.animations.get(curAnim).offsets.copy();
                 }
-                else if (FlxG.keys.justPressed.V)
+                else if ((FlxG.keys.pressed.CONTROL && FlxG.keys.justPressed.V) #if TOUCH_CONTROLS_ALLOWED || touchPad.buttonV.justPressed #end)
                 {
                     var conf = config.animations.get(curAnim);
                     conf.offsets = copiedOffset.copy(); 
                     config.animations.set(curAnim, conf);
                     changedOffset = true;
                 }
-                else if(FlxG.keys.justPressed.R)
-                {
-                    var conf = config.animations.get(curAnim);
-                    conf.offsets = [0, 0];
-                    config.animations.set(curAnim, conf);
-                    changedOffset = true;
-                }
             }
 
-            var multiplier:Int = (FlxG.keys.pressed.SHIFT || FlxG.gamepads.anyPressed(LEFT_SHOULDER)) ? 10 : 1;
+            var multiplier:Int = (FlxG.keys.pressed.SHIFT || FlxG.gamepads.anyPressed(LEFT_SHOULDER) || zHeld) ? 10 : 1;
 
-            var moveKeysP = [FlxG.keys.justPressed.LEFT, FlxG.keys.justPressed.RIGHT, FlxG.keys.justPressed.UP, FlxG.keys.justPressed.DOWN];
-            if(moveKeysP.contains(true))
+            var moveKeysP = [
+                FlxG.keys.justPressed.LEFT #if TOUCH_CONTROLS_ALLOWED || controls.UI_LEFT_P #end,
+                FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS_ALLOWED || controls.UI_RIGHT_P #end,
+                FlxG.keys.justPressed.UP #if TOUCH_CONTROLS_ALLOWED || controls.UI_UP_P #end,
+                FlxG.keys.justPressed.DOWN #if TOUCH_CONTROLS_ALLOWED || controls.UI_DOWN_P #end
+            ];
+            if (moveKeysP.contains(true))
             {
                 config.animations[curAnim].offsets[0] += ((moveKeysP[0] ? 1 : 0) - (moveKeysP[1] ? 1 : 0)) * multiplier;
                 config.animations[curAnim].offsets[1] += ((moveKeysP[2] ? 1 : 0) - (moveKeysP[3] ? 1 : 0)) * multiplier;
                 changedOffset = true;
             }
     
-            var moveKeys = [FlxG.keys.pressed.LEFT, FlxG.keys.pressed.RIGHT, FlxG.keys.pressed.UP, FlxG.keys.pressed.DOWN];
+            var moveKeys = [
+                FlxG.keys.pressed.LEFT #if TOUCH_CONTROLS_ALLOWED || controls.UI_LEFT #end,
+                FlxG.keys.pressed.RIGHT #if TOUCH_CONTROLS_ALLOWED || controls.UI_RIGHT #end,
+                FlxG.keys.pressed.UP #if TOUCH_CONTROLS_ALLOWED || controls.UI_UP #end,
+                FlxG.keys.pressed.DOWN #if TOUCH_CONTROLS_ALLOWED || controls.UI_DOWN #end
+            ];
             if(moveKeys.contains(true))
             {
                 holdingArrowsTime += elapsed;
@@ -586,7 +602,7 @@ class NoteSplashEditorState extends MusicBeatState
             }
             else holdingArrowsTime = 0;
 
-            if(changedOffset || FlxG.keys.justPressed.SPACE) splash();
+            if(changedOffset || FlxG.keys.justPressed.SPACE #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonA.justPressed #end) splash();
         }
 
         if (!blockInput)
@@ -596,7 +612,7 @@ class NoteSplashEditorState extends MusicBeatState
                 FlxG.sound.playMusic(Paths.music('freakyMenu'));
             }
 
-            if (FlxG.keys.justPressed.F1) {
+            if (FlxG.keys.justPressed.F1 #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonF?.justPressed #end) {
                 openSubState(new NoteSplashEditorHelpSubState());
             }
         }
@@ -940,18 +956,34 @@ class NoteSplashEditorHelpSubState extends MusicBeatSubstate
         bg.alpha = 0.6;
         add(bg);
 
-        var str:Array<String> = ["Click on a Strum or Press Space",
-        "to spawn a Splash",
-        "",
-        "Arrow Keys - Move Offset",
-        "Hold Shift - Move Offsets 10x faster",
-        "",
-        "Ctrl + C - Copy Current Offset",
-        "Ctrl + V - Paste Copied Offset on Current Splash",
-        "Ctrl + R - Reset Current Offset",
-        "",
-        "On every 4 subsequent note datas",
-        "an extra set of animations will be added"];
+        var str:Array<String> = (!controls.mobileC ? [
+            "Click on a Strum or Press Space",
+            "to spawn a Splash",
+            "",
+            "Arrow Keys - Move Offset",
+            "Hold Shift - Move Offsets 10x faster",
+            "",
+            "Ctrl + C - Copy Current Offset",
+            "Ctrl + V - Paste Copied Offset on Current Splash",
+            "Ctrl + R - Reset Current Offset",
+            "",
+            "On every 4 subsequent note datas",
+            "an extra set of animations will be added"
+        ] : [
+            "Tap a Strum or Press A",
+            "to spawn a Splash",
+            "",
+            "D-Pad Arrows - Move Offset",
+            "Hold Z - Move Offsets 10x faster",
+            "",
+            "C - Copy Current Offset",
+            "V - Paste Copied Offset on Current Splash",
+            "Hold Z + C - Reset Current Offset",
+            "B - Exit Editor",
+            "",
+            "On every 4 subsequent note datas",
+            "an extra set of animations will be added"
+        ]);
 
         var helpTexts:FlxSpriteGroup = new FlxSpriteGroup();
         for (i => txt in str)
@@ -977,13 +1009,18 @@ class NoteSplashEditorHelpSubState extends MusicBeatSubstate
         noteDataText.y = FlxG.height - noteDataText.height - 5;
 
         add(noteDataText);
+
+        #if TOUCH_CONTROLS_ALLOWED
+        addTouchPad('NONE', 'B');
+        addTouchPadCamera();
+        #end
     }
 
     override function update(elapsed:Float)
     {
         super.update(elapsed);
 
-        if (controls.BACK || FlxG.keys.justPressed.F1)
+        if (controls.BACK || FlxG.keys.justPressed.F1 #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end)
             close();
     }
 }

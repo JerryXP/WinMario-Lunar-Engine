@@ -111,6 +111,11 @@ class OnlineResultsSubstate extends MusicBeatSubstate
 		noticeText = makeText(0, FlxG.height - 76, FlxG.width, '', 20, 0xFFBBBBBB, CENTER);
 		hintText = makeText(0, FlxG.height - 44, FlxG.width, '', 24, FlxColor.WHITE, CENTER);
 
+		#if TOUCH_CONTROLS_ALLOWED
+		addTouchPad('NONE', 'A');
+		addTouchPadCamera();
+		#end
+
 		super.create();
 	}
 
@@ -138,7 +143,7 @@ class OnlineResultsSubstate extends MusicBeatSubstate
 		}
 
 		shownTime += elapsed;
-		if (shownTime > 1 && controls.ACCEPT) leave();
+		if (shownTime > 1 && (controls.ACCEPT #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonA.justPressed #end)) leave();
 	}
 
 	function readMessages():Void

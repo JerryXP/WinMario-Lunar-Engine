@@ -113,6 +113,11 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		animationEditor = new StageEditorAnimationSubstate();
 
 		super.create();
+
+		#if TOUCH_CONTROLS_ALLOWED
+		addTouchPad('LEFT_FULL', 'A_B_C_D_V_X_Y_Z_STAGE_EDITOR');
+		addTouchPadCamera();
+		#end
 	}
 
 	function loadJsonAssetDirectory()
@@ -134,7 +139,8 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		var btn = 'F2';
 		#end
 
-		var str:Array<String> = ["E/Q - Camera Zoom In/Out",
+		var str:Array<String> = (!controls.mobileC ? [
+			"E/Q - Camera Zoom In/Out",
 			"J/K/L/I - Move Camera",
 			"R - Reset Camera Zoom",
 			"Arrow Keys/Mouse & Right Click - Move Object",
@@ -143,7 +149,18 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 			"F12 - Toggle Selection Rectangle",
 			"Hold Shift - Move Objects and Camera 4x faster",
 			"Hold Control - Move Objects pixel-by-pixel and Camera 4x slower"
-		];
+		] : [
+			"Y/X - Camera Zoom In/Out (or Pinch)",
+			"Drag Screen - Move Camera",
+			"A - Reset Camera Zoom",
+			"D-Pad Arrows - Move Selected Object",
+			"",
+			"V - Toggle HUD",
+			"Tap D - Toggle Selection Rectangle",
+			"Hold Z - Move Objects and Zoom 4x faster",
+			"Hold D - Move Objects pixel-by-pixel and Zoom 4x slower",
+			"B - Exit Stage Editor"
+		]);
 
 		helpBg = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
 		helpBg.scale.set(FlxG.width, FlxG.height);
@@ -226,7 +243,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		bg.updateHitbox();
 		add(bg);
 		
-		var tipText:FlxText = new FlxText(0, FlxG.height - 44, 300, 'Press F1 for Help', 20);
+		var tipText:FlxText = new FlxText(0, FlxG.height - 44, 300, (!controls.mobileC ? 'Press F1 for Help' : 'Press C for Help'), 20);
 		tipText.alignment = CENTER;
 		tipText.cameras = [camHUD];
 		tipText.scrollFactor.set();
@@ -1332,6 +1349,9 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		}
 	}
 
+	var lastPanX:Float = 0;
+	var lastPanY:Float = 0;
+	var usedDModifier:Bool = false;
 	var outputTime:Float = 0;
 	override function update(elapsed:Float)
 	{
@@ -1348,7 +1368,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 
 		if(PsychUIInputText.focusOn != null) return;
 
-		if(FlxG.keys.justPressed.ESCAPE)
+		if(FlxG.keys.justPressed.ESCAPE #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end)
 		{
 			if(!unsavedProgress)
 			{
@@ -1374,17 +1394,13 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 			updateSelectedUI();
 		}
 
-		if(FlxG.keys.justPressed.F1 || (helpBg.visible && FlxG.keys.justPressed.ESCAPE))
+		if(FlxG.keys.justPressed.F1 #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonC.justPressed #end || (helpBg.visible && (FlxG.keys.justPressed.ESCAPE #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end)))
 		{
 			helpBg.visible = !helpBg.visible;
 			helpTexts.visible = helpBg.visible;
 		}
 
-		#if FLX_DEBUG
-		if(FlxG.keys.justPressed.F3)
-		#else
-		if(FlxG.keys.justPressed.F2)
-		#end
+		if(#if FLX_DEBUG FlxG.keys.justPressed.F3 #else FlxG.keys.justPressed.F2 #end #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonV.justPressed #end)
 		{
 			UI_box.visible = !UI_box.visible;
 			UI_box.active = !UI_box.active;
@@ -1398,13 +1414,24 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 			spriteListRadioGroup.updateRadioItems();
 		}
 		
-		if(FlxG.keys.justPressed.F12)
+		var dPressed:Bool = #if TOUCH_CONTROLS_ALLOWED (touchPad != null && touchPad.buttonD.pressed) #else false #end;
+		var dJustReleased:Bool = #if TOUCH_CONTROLS_ALLOWED (touchPad != null && touchPad.buttonD.justReleased) #else false #end;
+
+		if (FlxG.keys.justPressed.F12 || (dJustReleased && !usedDModifier))
 			showSelectionQuad = !showSelectionQuad;
+
+		if (!dPressed)
+			usedDModifier = false;
 		
 		var shiftMult:Float = 1;
 		var ctrlMult:Float = 1;
-		if(FlxG.keys.pressed.SHIFT) shiftMult = 4;
-		if(FlxG.keys.pressed.CONTROL) ctrlMult = 0.25;
+		if (FlxG.keys.pressed.SHIFT #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonZ.pressed #end) shiftMult = 4;
+		if (FlxG.keys.pressed.CONTROL || dPressed)
+		{
+			ctrlMult = 0.25;
+			if (dPressed && (controls.UI_LEFT || controls.UI_RIGHT || controls.UI_UP || controls.UI_DOWN #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonX.pressed || touchPad?.buttonY.pressed #end))
+				usedDModifier = true;
+		}
 
 		// CAMERA CONTROLS
 		var camX:Float = 0;
@@ -1415,34 +1442,37 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		if (FlxG.keys.pressed.L) camX += camMove;
 		if (FlxG.keys.pressed.I) camY -= camMove;
 
-		if(camX != 0 || camY != 0)
+		if (camX != 0 || camY != 0)
 		{
 			FlxG.camera.scroll.x += camX;
 			FlxG.camera.scroll.y += camY;
-			if(FlxG.camera.target != null) FlxG.camera.target = null;
-			if(focusRadioGroup.checked > -1) focusRadioGroup.checked = -1;
+			if (FlxG.camera.target != null) FlxG.camera.target = null;
+			if (focusRadioGroup.checked > -1) focusRadioGroup.checked = -1;
 		}
 
 		var lastZoom = FlxG.camera.zoom;
-		if(FlxG.keys.justPressed.R && !FlxG.keys.pressed.CONTROL)
+		if ((FlxG.keys.justPressed.R && !FlxG.keys.pressed.CONTROL) #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonA.justPressed #end)
 			FlxG.camera.zoom = stageJson.defaultZoom;
-		else if (FlxG.keys.pressed.E && FlxG.camera.zoom < maxZoom)
+		else if ((FlxG.keys.pressed.E #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonY.pressed #end) && FlxG.camera.zoom < maxZoom)
 			FlxG.camera.zoom = Math.min(maxZoom, FlxG.camera.zoom + elapsed * FlxG.camera.zoom * shiftMult * ctrlMult);
-		else if (FlxG.keys.pressed.Q && FlxG.camera.zoom > minZoom)
+		else if ((FlxG.keys.pressed.Q #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonX.pressed #end) && FlxG.camera.zoom > minZoom)
 			FlxG.camera.zoom = Math.max(minZoom, FlxG.camera.zoom - elapsed * FlxG.camera.zoom * shiftMult * ctrlMult);
+
+		var isPanningCam:Bool = false;
+		var lastPinchDist:Float = 0;
 		
 		// SPRITE X/Y
 		var shiftMult:Float = 1;
 		var ctrlMult:Float = 1;
-		if(FlxG.keys.pressed.SHIFT) shiftMult = 4;
-		if(FlxG.keys.pressed.CONTROL) ctrlMult = 0.2;
+		if (FlxG.keys.pressed.SHIFT #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonZ.pressed #end) shiftMult = 4;
+		if (FlxG.keys.pressed.CONTROL || dPressed) ctrlMult = 0.2;
 
 		var moveX:Float = 0;
 		var moveY:Float = 0;
-		if (FlxG.keys.justPressed.LEFT) moveX -= 5 * shiftMult * ctrlMult;
-		if (FlxG.keys.justPressed.RIGHT) moveX += 5 * shiftMult * ctrlMult;
-		if (FlxG.keys.justPressed.UP) moveY -= 5 * shiftMult * ctrlMult;
-		if (FlxG.keys.justPressed.DOWN) moveY += 5 * shiftMult * ctrlMult;
+		if (FlxG.keys.justPressed.LEFT #if TOUCH_CONTROLS_ALLOWED || controls.UI_LEFT_P #end) moveX -= 5 * shiftMult * ctrlMult;
+		if (FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS_ALLOWED || controls.UI_RIGHT_P #end) moveX += 5 * shiftMult * ctrlMult;
+		if (FlxG.keys.justPressed.UP #if TOUCH_CONTROLS_ALLOWED || controls.UI_UP_P #end) moveY -= 5 * shiftMult * ctrlMult;
+		if (FlxG.keys.justPressed.DOWN #if TOUCH_CONTROLS_ALLOWED || controls.UI_DOWN_P #end) moveY += 5 * shiftMult * ctrlMult;
 
 		if(FlxG.mouse.pressedRight && (FlxG.mouse.deltaScreenX != 0 || FlxG.mouse.deltaScreenY != 0))
 		{
@@ -2034,10 +2064,19 @@ class StageEditorAnimationSubstate extends MusicBeatSubstate {
 			add(target.sprite);
 			reloadAnimList();
 			trace('Opened substate');
+
+			#if TOUCH_CONTROLS_ALLOWED
+			addTouchPad('LEFT_FULL', 'A_B_C_D_V_X_Y_Z_STAGE_EDITOR');
+			addTouchPadCamera();
+			#end
 		};
 
 		closeCallback = function()
 		{
+			#if TOUCH_CONTROLS_ALLOWED
+			removeTouchPad();
+			#end
+
 			FlxG.camera.zoom = originalZoom;
 			FlxG.camera.scroll.set(originalCamPoint.x, originalCamPoint.y);
 			FlxG.camera.target = originalCamTarget;
@@ -2276,9 +2315,9 @@ class StageEditorAnimationSubstate extends MusicBeatSubstate {
 		if(target.animations.length > 1)
 		{
 			var changedAnim:Bool = false;
-			if(FlxG.keys.justPressed.W && (changedAnim = true)) curAnim--;
-			else if(FlxG.keys.justPressed.S && (changedAnim = true)) curAnim++;
-			else if(FlxG.keys.justPressed.SPACE) changedAnim = true;
+			if((FlxG.keys.justPressed.W #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonX.justPressed #end) && (changedAnim = true)) curAnim--;
+			else if((FlxG.keys.justPressed.S #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonY.justPressed #end) && (changedAnim = true)) curAnim++;
+			else if(FlxG.keys.justPressed.SPACE #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonA.justPressed #end) changedAnim = true;
 
 			if(changedAnim)
 			{
@@ -2288,15 +2327,31 @@ class StageEditorAnimationSubstate extends MusicBeatSubstate {
 			}
 		}
 
+		// #if TOUCH_CONTROLS_ALLOWED
+		// if (touchPad?.buttonZ.justPressed)
+		// {
+    	// 	mobileSpeedMode = (mobileSpeedMode + 1) % 3;
+    	// 	var modeName:String = switch (mobileSpeedMode) {
+        // 		case 1: 'Fast (4x)';
+        // 		case 2: 'Precision (1px)';
+        // 		default: 'Normal (1x)';
+    	// 	};
+    	// 	showOutput('Move/Zoom Speed: $modeName');
+		// }
+		// #end
+
 		var shiftMult:Float = 1;
 		var ctrlMult:Float = 1;
 		var shiftMultBig:Float = 1;
-		if(FlxG.keys.pressed.SHIFT)
+		if (FlxG.keys.pressed.SHIFT #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonZ.pressed #end)
 		{
 			shiftMult = 4;
 			shiftMultBig = 10;
 		}
-		if(FlxG.keys.pressed.CONTROL) ctrlMult = 0.25;
+		if (FlxG.keys.pressed.CONTROL #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonD.pressed #end)
+		{
+			ctrlMult = 0.25;
+		}
 
 		// OFFSET
 		if(target.sprite.animation.curAnim != null)
@@ -2385,17 +2440,17 @@ class StageEditorAnimationSubstate extends MusicBeatSubstate {
 		}
 
 		var lastZoom = FlxG.camera.zoom;
-		if(FlxG.keys.justPressed.R && !FlxG.keys.pressed.CONTROL)
+		if ((FlxG.keys.justPressed.R && !FlxG.keys.pressed.CONTROL) #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonV.justPressed #end)
 			FlxG.camera.zoom = 0.5;
-		else if (FlxG.keys.pressed.E && FlxG.camera.zoom < maxZoom)
+		else if ((FlxG.keys.pressed.E #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonY.pressed #end) && FlxG.camera.zoom < maxZoom)
 			FlxG.camera.zoom = Math.min(maxZoom, FlxG.camera.zoom + elapsed * FlxG.camera.zoom * shiftMult * ctrlMult);
-		else if (FlxG.keys.pressed.Q && FlxG.camera.zoom > minZoom)
+		else if ((FlxG.keys.pressed.Q #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonX.pressed #end) && FlxG.camera.zoom > minZoom)
 			FlxG.camera.zoom = Math.max(minZoom, FlxG.camera.zoom - elapsed * FlxG.camera.zoom * shiftMult * ctrlMult);
 
-		if(FlxG.keys.justPressed.ESCAPE)
+		if(FlxG.keys.justPressed.ESCAPE #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end)
 		{
-			persistentDraw = true;
-			close();
+    		persistentDraw = true;
+    		close();
 		}
 	}
 }

@@ -12,7 +12,10 @@ import states.ModsMenuState;
 #end
 #end
 import states.SoundtrackState;
-
+#if TOUCH_CONTROLS_ALLOWED
+import mobile.backend.TouchUtil;
+import mobile.backend.SwipeUtil;
+#end
 
 class ExtrasState extends MusicBeatState {
 	public static var fromMainMenu:Bool = false;
@@ -131,6 +134,11 @@ class ExtrasState extends MusicBeatState {
 
 		(fromMainMenu ? borderTop : borderBot).transitionTween(true);
 		fromMainMenu = false;
+
+		#if TOUCH_CONTROLS_ALLOWED
+		addTouchPad('NONE', 'B');
+		addTouchPadCamera();
+		#end
 	}
 
 	function selectExtra() {
@@ -218,6 +226,7 @@ class ExtrasState extends MusicBeatState {
 
 		if (exiting) return;
 
+		#if desktop
 		if (FlxG.mouse.justMoved && (Math.abs(FlxG.mouse.x - lastMouseX) >= MOUSE_DEADZONE || Math.abs(FlxG.mouse.y - lastMouseY) >= MOUSE_DEADZONE)) {
 			FlxG.mouse.visible = true;
 			lastMouseX = FlxG.mouse.x;
@@ -238,14 +247,36 @@ class ExtrasState extends MusicBeatState {
 			if (!hovered && curSelected != -1)
 				changeSelection(-1);
 		}
+		#end
 
-		if (controls.BACK || FlxG.mouse.justPressedRight) {
-			exiting = true;
-			FlxG.sound.play(Paths.sound("cancelMenu"));
-			borderTop.transitionTween(false, 0, 0.25, function() {
-				FlxG.switchState(new camellia.MainMenuState());
-			});
-		}
+		if (controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end || FlxG.mouse.justPressedRight) {
+ 			exiting = true;
+ 			FlxG.sound.play(Paths.sound("cancelMenu"));
+ 			borderTop.transitionTween(false, 0, 0.25, function() {
+ 				FlxG.switchState(new camellia.MainMenuState());
+ 			});
+ 		}
+
+		#if TOUCH_CONTROLS_ALLOWED
+ 		if (SwipeUtil.swipeUp || SwipeUtil.swipeDown) {
+ 			changeSelection(FlxMath.wrap(curSelected + (SwipeUtil.swipeUp ? 1 : -1), 0, extras.length - 1));
+ 			FlxG.sound.play(Paths.sound("scrollMenu"));
+ 		}
+
+ 		if (TouchUtil.justPressed) {
+ 			for (i => banner in banners.members) {
+ 				if (TouchUtil.overlaps(banner)) {
+ 					if (i != curSelected) {
+ 						FlxG.sound.play(Paths.sound("scrollMenu"));
+ 						changeSelection(i);
+ 					} else {
+ 						selectExtra();
+ 					}
+ 					break;
+ 				}
+ 			}
+ 		}
+ 		#end
 
 		final downJustPressed:Bool = (controls.UI_DOWN_P);
 		if (downJustPressed || controls.UI_UP_P) {
@@ -254,6 +285,7 @@ class ExtrasState extends MusicBeatState {
 			FlxG.sound.play(Paths.sound("scrollMenu"));
 		}
 
+		#if desktop
 		if (FlxG.mouse.justPressed) {
 			for (i => banner in banners.members) {    
 				if (FlxG.mouse.overlaps(banner)) {
@@ -263,7 +295,7 @@ class ExtrasState extends MusicBeatState {
 					break;
 				}
 			}
-		} else if (controls.ACCEPT)
+		} else #end if (controls.ACCEPT)
 			selectExtra();
 	}
 }

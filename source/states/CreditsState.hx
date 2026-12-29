@@ -181,7 +181,8 @@ class CreditsState extends MusicBeatState {
 		linksLabel.alpha = 0.7;
 		add(linksLabel);
 
-		hintText = mkText(0, FlxG.height - 32, FlxG.width, '[ARROWS] Navigate   [Q/E] Section   [ENTER] Open link   [/] Search   [ESC] Back', 16, CENTER);
+		hintText = mkText(0, FlxG.height - 32, FlxG.width, 
+			(!controls.mobileC ? '[ARROWS] Navigate   [Q/E] Section   [ENTER/NUM/CLICK] Open link   [/] Search   [ESC] Back' : '[ARROWS] Navigate   [X/Y] Section   [A/TAP] Open link   [B] Back'), 16, CENTER);
 		add(hintText);
 
 		selectSection(0, false);
@@ -190,7 +191,8 @@ class CreditsState extends MusicBeatState {
 		// After super.create(): it runs initPsychCamera, whose FlxG.cameras.reset() would destroy the
 		// controls camera this adds.
 		#if TOUCH_CONTROLS_ALLOWED
-		addTouchPad('LEFT_FULL', 'A_B');
+		addTouchPad('LEFT_FULL', 'A_B_X_Y');
+		addTouchPadCamera();
 		#end
 	}
 
@@ -210,7 +212,10 @@ class CreditsState extends MusicBeatState {
 		}
 
 		handleKeyboard();
-		handleMouse();
+ 		#if TOUCH_CONTROLS_ALLOWED
+ 		handleTouch();
+ 		#end
+ 		handleMouse();
 		super.update(elapsed);
 	}
 
@@ -220,9 +225,9 @@ class CreditsState extends MusicBeatState {
 			return;
 		}
 
-		if (FlxG.keys.justPressed.E || FlxG.keys.justPressed.TAB)
+		if (FlxG.keys.justPressed.E || FlxG.keys.justPressed.TAB #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonY.justPressed #end)
 			cycleSection(1);
-		else if (FlxG.keys.justPressed.Q)
+		else if (FlxG.keys.justPressed.Q #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonX.justPressed #end)
 			cycleSection(-1);
 
 		if (viewPeople.length > 0) {
@@ -235,7 +240,7 @@ class CreditsState extends MusicBeatState {
 			if (controls.UI_DOWN_P)
 				moveGrid(0, 1);
 
-			if (controls.ACCEPT)
+			if (controls.ACCEPT #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonA.justPressed #end)
 				openLink(0);
 
 			var numKeys:Array<FlxKey> = [ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE];
@@ -244,9 +249,57 @@ class CreditsState extends MusicBeatState {
 					openLink(i);
 		}
 
-		if (controls.BACK)
+		if (controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end)
 			exitState();
 	}
+
+	#if TOUCH_CONTROLS_ALLOWED
+ 	function handleTouch():Void {
+ 		if (!mobile.backend.TouchUtil.justPressed)
+ 			return;
+
+ 		if (touchPad != null && mobile.backend.TouchUtil.overlaps(touchPad))
+ 			return;
+
+ 		if (mobile.backend.TouchUtil.overlaps(searchText)) {
+ 			if (searching) endSearch();
+ 			else beginSearch();
+ 			return;
+ 		}
+
+ 		for (i in 0...sidebarBgs.length) {
+ 			var sectionIdx:Int = sidebarSlotSection[i];
+ 			if (sectionIdx < 0) continue;
+
+ 			if (mobile.backend.TouchUtil.overlaps(sidebarBgs[i])) {
+ 				if (searching) endSearch();
+ 				if (sectionIdx != curSectionIdx)
+ 					selectSection(sectionIdx, true);
+ 				return;
+ 			}
+ 		}
+
+ 		for (vi in 0...gridIcons.length) {
+ 			var spr:FlxSprite = gridIcons[vi];
+ 			if (!spr.visible) continue;
+
+ 			if (mobile.backend.TouchUtil.overlaps(spr)) {
+ 				if (vi == curPerson)
+ 					openLink(0);
+ 				else
+ 					selectPerson(vi);
+ 				return;
+ 			}
+ 		}
+
+ 		for (i in 0...linkTexts.length) {
+ 			if (mobile.backend.TouchUtil.overlaps(linkTexts[i])) {
+ 				openLink(i);
+ 				return;
+ 			}
+ 		}
+ 	}
+ 	#end
 
 	function handleMouse():Void {
 		if (FlxG.mouse.wheel != 0 && viewPeople.length > 0)
@@ -577,11 +630,11 @@ class CreditsState extends MusicBeatState {
 		// 0-9 48-57. Compared as plain ints (FlxKey doesn't coerce to Int for </>).
 
 		var k:Int = FlxG.keys.firstJustPressed();
-		if (k == 13 || k == 27) {
-			endSearch();
-			FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
-			return;
-		}
+		if (k == 13 || k == 27 #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end) {
+ 			endSearch();
+ 			FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+ 			return;
+ 		}
 
 		if (k == 8)
 			query = query.length > 0 ? query.substr(0, query.length - 1) : '';

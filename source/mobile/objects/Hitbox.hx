@@ -29,6 +29,8 @@ class Hitbox extends MobileInputManager
 	public var onButtonDown:FlxTypedSignal<TouchButton->Void> = new FlxTypedSignal<TouchButton->Void>();
 	public var onButtonUp:FlxTypedSignal<TouchButton->Void> = new FlxTypedSignal<TouchButton->Void>();
 
+	public var laneButtons:Array<TouchButton> = [];
+
 	var storedButtonsIDs:Map<String, Array<MobileInputID>> = new Map<String, Array<MobileInputID>>();
 	var hitboxType:HitboxType;
 
@@ -48,44 +50,65 @@ class Hitbox extends MobileInputManager
 			default: BARS_ONLY;
 		};
 
-		for (button in Reflect.fields(this))
-		{
-			var field = Reflect.field(this, button);
-			if (Std.isOfType(field, TouchButton))
-				storedButtonsIDs.set(button, Reflect.getProperty(field, 'IDs'));
-		}
+		// for (button in Reflect.fields(this))
+		// {
+		// 	var field = Reflect.field(this, button);
+		// 	if (Std.isOfType(field, TouchButton))
+		// 		storedButtonsIDs.set(button, Reflect.getProperty(field, 'IDs'));
+		// }
 
 		final HITBOX_NOTE_SIZE = FlxG.width / 4;
+		final keyCount:Int = backend.ExtraKeys.keyCount;
+		final laneWidth:Float = FlxG.width / keyCount;
+		final defaultIDs:Array<MobileInputID> = [
+			MobileInputID.NOTE_LEFT,
+			MobileInputID.NOTE_DOWN,
+			MobileInputID.NOTE_UP,
+			MobileInputID.NOTE_RIGHT
+		];
+
+		var laneY:Int = 0;
+		var laneHeight:Int = FlxG.height;
+
+		if (extraMode == SINGLE || extraMode == DOUBLE)
+		{
+			laneY = offsetSec;
+			laneHeight = Std.int(FlxG.height / 4) * 3;
+		}
+
+		for (i in 0...keyCount)
+		{
+			var ids:Array<MobileInputID> = (keyCount == 4 && i < defaultIDs.length) ? [MobileInputID.HITBOX_LEFT, defaultIDs[i]] : [];
+			var colColor:FlxColor = (i < colorMap.length) ? colorMap[i] : 0xFFFFFFFF;
+
+			var hint:TouchButton = createHint(laneWidth * i, laneY, laneWidth, laneHeight, colColor);
+			hint.ID = i;
+			hint.IDs = ids;
+
+			laneButtons.push(hint);
+			add(hint);
+		}
+
+		if (keyCount == 4)
+		{
+			buttonLeft = laneButtons[0];
+			buttonDown = laneButtons[1];
+			buttonUp = laneButtons[2];
+			buttonRight = laneButtons[3];
+		}
+
+		var extraColor1:FlxColor = colorMap[colorMap.length - 2];
+		var extraColor2:FlxColor = colorMap[colorMap.length - 1];
+
 		switch (extraMode)
 		{
-			case NONE:
-				add(buttonLeft = createHint(0, 0, HITBOX_NOTE_SIZE, FlxG.height, colorMap[0]));
-				add(buttonDown = createHint(HITBOX_NOTE_SIZE, 0, HITBOX_NOTE_SIZE, FlxG.height, colorMap[1]));
-				add(buttonUp = createHint(HITBOX_NOTE_SIZE * 2, 0, HITBOX_NOTE_SIZE, FlxG.height, colorMap[2]));
-				add(buttonRight = createHint(HITBOX_NOTE_SIZE * 3, 0, HITBOX_NOTE_SIZE, FlxG.height, colorMap[3]));
 			case SINGLE:
-				add(buttonLeft = createHint(0, offsetSec, HITBOX_NOTE_SIZE, Std.int(FlxG.height / 4) * 3, colorMap[0]));
-				add(buttonDown = createHint(HITBOX_NOTE_SIZE, offsetSec, HITBOX_NOTE_SIZE, Std.int(FlxG.height / 4) * 3, colorMap[1]));
-				add(buttonUp = createHint(FlxG.width / 2, offsetSec, HITBOX_NOTE_SIZE, Std.int(FlxG.height / 4) * 3, colorMap[2]));
-				add(buttonRight = createHint(HITBOX_NOTE_SIZE * 3, offsetSec, HITBOX_NOTE_SIZE, Std.int(FlxG.height / 4) * 3, colorMap[3]));
-				add(buttonExtra = createHint(0, offsetFir, FlxG.width, Std.int(FlxG.height / 4), colorMap[4]));
+				add(buttonExtra = createHint(0, offsetFir, FlxG.width, Std.int(FlxG.height / 4), extraColor1));
 			case DOUBLE:
-				add(buttonLeft = createHint(0, offsetSec, HITBOX_NOTE_SIZE, Std.int(FlxG.height / 4) * 3, colorMap[0]));
-				add(buttonDown = createHint(HITBOX_NOTE_SIZE, offsetSec, HITBOX_NOTE_SIZE, Std.int(FlxG.height / 4) * 3, colorMap[1]));
-				add(buttonUp = createHint(FlxG.width / 2, offsetSec, HITBOX_NOTE_SIZE, Std.int(FlxG.height / 4) * 3, colorMap[2]));
-				add(buttonRight = createHint(HITBOX_NOTE_SIZE * 3, offsetSec, HITBOX_NOTE_SIZE, Std.int(FlxG.height / 4) * 3, colorMap[3]));
-				add(buttonExtra2 = createHint(Std.int(FlxG.width / 2), offsetFir, Std.int(FlxG.width / 2), Std.int(FlxG.height / 4), colorMap[5]));
-				add(buttonExtra = createHint(0, offsetFir, Std.int(FlxG.width / 2), Std.int(FlxG.height / 4), colorMap[4]));
-			case ARROWS: // This is a special case
-				final SCREEN_MIDDLE = FlxG.width/2;
-				final ARROW_HITBOX_SIZE = 270;
-				final ARROW_DISTANCE = 220;
-				final ARROW_SPREAD = 30;
-
-				add(buttonLeft = createHint(SCREEN_MIDDLE-(ARROW_DISTANCE*1.5)-(ARROW_HITBOX_SIZE/2) - ARROW_SPREAD, 0, ARROW_HITBOX_SIZE, FlxG.height, colorMap[0]));
-				add(buttonDown = createHint(SCREEN_MIDDLE-(ARROW_DISTANCE*0.5)-(ARROW_HITBOX_SIZE/2)-ARROW_SPREAD, 0, ARROW_HITBOX_SIZE, FlxG.height, colorMap[1]));
-				add(buttonUp = createHint(SCREEN_MIDDLE+(ARROW_DISTANCE*0.5)-(ARROW_HITBOX_SIZE/2)+ARROW_SPREAD, 0, ARROW_HITBOX_SIZE, FlxG.height, colorMap[2]));
-				add(buttonRight = createHint(SCREEN_MIDDLE+(ARROW_DISTANCE*1.5)-(ARROW_HITBOX_SIZE/2)+ARROW_SPREAD, 0, ARROW_HITBOX_SIZE, FlxG.height, colorMap[3]));
+				add(buttonExtra = createHint(0, offsetFir, Std.int(FlxG.width / 2), Std.int(FlxG.height / 4), extraColor1));
+				add(buttonExtra2 = createHint(Std.int(FlxG.width / 2), offsetFir, Std.int(FlxG.width / 2), Std.int(FlxG.height / 4), extraColor2));
+			default:
+				// ???
 		}
 
 		for (button in Reflect.fields(this))
@@ -109,6 +132,10 @@ class Hitbox extends MobileInputManager
 		super.destroy();
 		onButtonUp.destroy();
 		onButtonDown.destroy();
+
+		for (btn in laneButtons)
+			FlxDestroyUtil.destroy(btn);
+		laneButtons = [];
 
 		for (fieldName in Reflect.fields(this))
 		{
@@ -202,6 +229,7 @@ class Hitbox extends MobileInputManager
 	function createHintGraphic(Width:Float, Height:Float, type:HitboxType, ?isLane:Bool = false):FlxGraphic
 	{
 		var shape:Shape = new Shape();
+		final lineThick:Float = Math.max(4, 10 * backend.ExtraKeys.scale());
 		shape.graphics.beginFill(0xFFFFFF);
 		switch (hitboxType)
 		{
@@ -216,7 +244,7 @@ class Hitbox extends MobileInputManager
 				shape.graphics.drawRect(0, 0, Width, Height);
 				shape.graphics.endFill();
 			case NO_GRADIENT_OLD:
-				shape.graphics.lineStyle(10, 0xFFFFFF, 1);
+				shape.graphics.lineStyle(lineThick, 0xFFFFFF, 1);
 				shape.graphics.drawRect(0, 0, Width, Height);
 				shape.graphics.endFill();
 
@@ -235,7 +263,7 @@ class Hitbox extends MobileInputManager
 			case BARS_ONLY:
 				if (isLane)
 				{
-					shape.graphics.lineStyle(10, 0xFFFFFF, 1);
+					shape.graphics.lineStyle(lineThick, 0xFFFFFF, 1);
 					shape.graphics.drawRect(0, 0, Width, Height);
 					shape.graphics.endFill();
 				}

@@ -22,6 +22,8 @@ import converters.ConverterState;
 import funkin.vis.dsp.SpectralAnalyzer;
 import mikolka.compatibility.ModsHelper;
 import online.backend.NetworkManager;
+import mobile.backend.TouchUtil;
+import mobile.backend.AssetUtil;
 
 class MainMenuState extends MusicBeatState {
 	public static var lunarVersion:String = '1.5.1'; // This is also used for Discord RPC
@@ -86,12 +88,14 @@ class MainMenuState extends MusicBeatState {
 		#end
 
 		if (FlxG.sound.music != null) {
-        	FlxG.sound.music.volume = 0.7;
-    	}
+			FlxG.sound.music.volume = 0.7;
+		}
 
+		#if !mobile
 		FlxG.mouse.visible = true;
 		#if FLX_MOUSE
 		FlxG.mouse.useSystemCursor = false;
+		#end
 		#end
 		lastMouseX = FlxG.mouse.x;
 		lastMouseY = FlxG.mouse.y;
@@ -148,14 +152,14 @@ class MainMenuState extends MusicBeatState {
 			_needsAnalyzerInit = true;
 		}
 
-		var possible = [for (file in FileSystem.readDirectory("assets/shared/images/menus/MainMenu/sideArt")) Path.withoutExtension(file)];
+		var possible = [for (file in #if desktop FileSystem.readDirectory("assets/shared/images/menus/MainMenu/sideArt") #else AssetUtil.readDirectory("assets/shared/images/menus/MainMenu/sideArt") #end ) Path.withoutExtension(file)];
 		sideArt = new FlxSprite(FlxG.width, 0, Paths.image("menus/MainMenu/sideArt/" + possible[FlxG.random.int(0, possible.length - 1)]));
 		sideArt.scale.scale(FlxG.height / sideArt.frameHeight);
 		sideArt.updateHitbox();
 		gradMask = new GradMask();
 		sideArt.shader = gradMask;
-		gradMask.from.value = [1];
-		gradMask.to.value = [1];
+		gradMask.from.value = [1.0];
+		gradMask.to.value = [1.0];
 		add(sideArt);
 		sideArt.x -= sideArt.width * 0.2;
 		artTwn = FlxTween.num(0, 1, 1, {startDelay: 0.2}, function(num) {
@@ -163,7 +167,6 @@ class MainMenuState extends MusicBeatState {
 			gradMask.to.value[0] = 1.0 - 0.7 * FlxEase.quintOut(num);
 			gradMask.from.value[0] = 1.0 - FlxEase.quintOut(num);
 		});
-		//FlxTween.tween(sideArt, {x: FlxG.width - sideArt.width, alpha: 1}, 1, {ease: FlxEase.quintOut, startDelay: 0.2});
 
 		mainMenuTile = new FlxBackdrop(Paths.image('menus/MainMenu/text'), Y);
 		mainMenuTile.velocity.y = 25;
@@ -197,14 +200,21 @@ class MainMenuState extends MusicBeatState {
 						persistentUpdate = false;
 						FlxTransitionableState.skipNextTransIn = true;
 						FlxTransitionableState.skipNextTransOut = true;
+						#if TOUCH_CONTROLS_ALLOWED
+						removeTouchPad();
+						#end
 
 						openSubState(new FreeplayState());
 						subStateClosed.addOnce(state -> {
 							FlxTransitionableState.skipNextTransIn = false;
 							FlxTransitionableState.skipNextTransOut = false;
+							#if TOUCH_CONTROLS_ALLOWED
+							addTouchPad('NONE', ClientPrefs.data.debugkeysLunar ? 'B_C' : 'B');
+							addTouchPadCamera();
+							#end
 
 							persistentUpdate = true;
-							FlxG.mouse.visible = true;
+							#if !mobile FlxG.mouse.visible = true; #end
 							curSelected = -1;
 							changeSelection(1);
 
@@ -318,15 +328,15 @@ class MainMenuState extends MusicBeatState {
 		add(fnfVer);
 
 		var winVerSPtexts:Array<String> = [
-    		'I love Mario\n(yes including Sonic)',
-    		'Baldi please don\'t hit a student',
-    		'An cool engine :D',
-    		'Collect all the progress!',
-    		'Red is so sus...\n(i know. it\'s a outdated joke >:/)',
-    		'Minecraft Forever!!',
-    		'If Lua, use "luaScript" folder\nIf Haxe, use "haxeScript" folder!\nUsing just "scripts" folder will NOT work!',
-    		'We have winning Icons! (it\'s optional)\nBut it\'s not optional for Freeplay State!',
-    		'Vibin\' Forever',
+			'I love Mario\n(yes including Sonic)',
+			'Baldi please don\'t hit a student',
+			'An cool engine :D',
+			'Collect all the progress!',
+			'Red is so sus...\n(i know. it\'s a outdated joke >:/)',
+			'Minecraft Forever!!',
+			'If Lua, use "luaScript" folder\nIf Haxe, use "haxeScript" folder!\nUsing just "scripts" folder will NOT work!',
+			'We have winning Icons! (it\'s optional)\nBut it\'s not optional for Freeplay State!',
+			'Vibin\' Forever',
 			'Starry Night (of winter lmao)',
 			'Line up for the Ruins!',
 			'Engine based of my own Mod...\nVs. WinMario!',
@@ -349,26 +359,38 @@ class MainMenuState extends MusicBeatState {
 			'1.0.4 Psych is better than Legacy Psych\n(it\'s my opinion)',
 			'You can always change your Username\nInside the Online Settings.',
 
-
 			#if windows
 			'When you close LE, the window will do a fade out transition!',
 			'If you\'re on Windows 11...\nThe Pop-Up Color has changed for LE!',
-			'To access Mods Menu or Master Editor\nPress 7 on Main Menu.\nTo access Converters State, Press 8.'
+			'To access Master Editor\nPress 7 on Main Menu.\nTo access Converters State, Press 8.'
 			#end
 
 			#if mac
 			'Wow. Apple\'s Security is really strict about you\nwith the applications... right?',
 			'I know it\'s very sad to see nobody makes\ngames or mods for MacOS people.',
-			'To access Mods Menu or Master Editor\nPress 7 on Main Menu.'
+			'To access Master Editor\nPress 7 on Main Menu.'
 			#end
 
 			#if linux
 			'Wow! You on Linux!\nis it worth it..?',
 			'Possibly No one makes games for Linux\nBut small people do.',
 			'You know you need LibVLC to see\nthe videos... right?',
-			'To access Mods Menu or Master Editor\nPress 7 on Main Menu.\nTo access Converters State, Press 8.'
+			'To access Master Editor\nPress 7 on Main Menu.\nTo access Converters State, Press 8.'
 			#end
-  		];
+
+			#if android
+			'Be grateful that you have a build that you keep on begging.',
+			'That took me a year to finally port this to this device.',
+			'To access Master Editor\nTap C.'
+			#end
+
+			#if ios
+			'Be grateful that you have a build that you keep on begging.',
+			'Wow. Apple\'s Security is really strict about you\nwith the applications... right?',
+			'Sorry but not sorry for not signing this app.',
+			'To access Master Editor\nTap C.'
+			#end
+		];
 
 		var splashText:String = FlxG.random.getObject(winVerSPtexts);
 		
@@ -413,6 +435,11 @@ class MainMenuState extends MusicBeatState {
 		backend.Achievements.reloadList();
 		#end
 		#end
+
+		#if TOUCH_CONTROLS_ALLOWED
+		addTouchPad('NONE', ClientPrefs.data.debugkeysLunar ? 'B_C' : 'B');
+		addTouchPadCamera();
+		#end
 	}
 
 	function goToOptions()
@@ -441,16 +468,12 @@ class MainMenuState extends MusicBeatState {
 		if(_needsAnalyzerInit && FlxG.sound.music != null && FlxG.sound.music.playing) {
 			@:privateAccess
 			if(FlxG.sound.music._channel != null && FlxG.sound.music._channel.__audioSource != null) {
-				// Improved spectral analyzer calibration
 				_analyzer = new SpectralAnalyzer(FlxG.sound.music._channel.__audioSource, VIZ_BAR_COUNT, 0.08, 25);
-				// Better frequency range for music visualization
 				_analyzer.minFreq = 40;
 				_analyzer.maxFreq = 18000;
-				// Adjust dB range for better sensitivity
 				_analyzer.minDb = -80;
 				_analyzer.maxDb = -15;
 				#if !web
-				// Higher FFT size for better frequency resolution
 				_analyzer.fftN = 512;
 				#end
 				_needsAnalyzerInit = false;
@@ -486,7 +509,7 @@ class MainMenuState extends MusicBeatState {
 		if (curSelected < -1) return;
 
 		if (ClientPrefs.data.debugkeysLunar) {
-			if (controls.justPressed('debug_1')) {
+			if (controls.justPressed('debug_1') #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonC.justPressed #end) {
 				curSelected = -2;
 				FlxTransitionableState.skipNextTransIn = false;
 				FlxTransitionableState.skipNextTransOut = false;
@@ -506,7 +529,7 @@ class MainMenuState extends MusicBeatState {
 			#end
 		}
 		
-		if (controls.BACK || FlxG.mouse.justPressedRight) {
+		if (controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end || FlxG.mouse.justPressedRight) {
 			FlxG.sound.play(Paths.sound("cancelMenu"));
 			borderBot.transitionTween(false, 0.25, 0.25, () -> {
 				FlxG.switchState(new TitleState());
@@ -514,8 +537,26 @@ class MainMenuState extends MusicBeatState {
 			});
 			curSelected = -2;
 			return;
-		} 
+		}
 
+		#if TOUCH_CONTROLS_ALLOWED
+		if (TouchUtil.justPressed) {
+			for (option in objs) {
+				if (!option.visible) continue;
+
+				if (TouchUtil.overlaps(option)) {
+					if (curSelected != option.ID) {
+						changeSelection(option.ID);
+					} else {
+						selectItem();
+					}
+					break;
+				}
+			}
+		}
+		#end
+
+		#if desktop
 		if (FlxG.mouse.justMoved && (Math.abs(FlxG.mouse.x - lastMouseX) >= MOUSE_DEADZONE || Math.abs(FlxG.mouse.y - lastMouseY) >= MOUSE_DEADZONE)) {
 			FlxG.mouse.visible = true;
 			lastMouseX = FlxG.mouse.x;
@@ -530,15 +571,13 @@ class MainMenuState extends MusicBeatState {
 					if (curSelected != option.ID)
 						changeSelection(option.ID);
 					break;
+				}
 			}
+
+			if (!hovered && curSelected != -1)
+				changeSelection(-1);
 		}
-
-		if (!hovered && curSelected != -1)
-			changeSelection(-1);
-	}
-
-	/*	if (Controls.justPressed('back') || FlxG.mouse.justPressedRight)
-		FlxG.switchState(new TitleState());*/
+		#end
 
 		final leftJustPressed:Bool = (controls.UI_LEFT_P);
 		final downJustPressed:Bool = (controls.UI_DOWN_P);
@@ -557,6 +596,7 @@ class MainMenuState extends MusicBeatState {
 		
 		if (curSelected < 0) return;
 
+		#if desktop
 		if (FlxG.mouse.justPressed) {
 			FlxG.mouse.visible = true;
 			for (option in objs) {
@@ -569,12 +609,12 @@ class MainMenuState extends MusicBeatState {
 				}
 			}
 		}
+		#end
 
 		if (curSelected < 0) return;
 
 		if (controls.ACCEPT)
-		selectItem();
-
+			selectItem();
 	}
 
 	function selectItem() {
@@ -639,9 +679,6 @@ class MainMenuState extends MusicBeatState {
 		curObj.bg.color = 0xFFFFFFFF;
 		curObj.bg.alpha = 1;
 
-		//if (!funnyScroll)
-			//borderBot.scrollText = Language.getPhrase(list[index] + "_desc") + " • ";
-		
 		curObj.text.font = Paths.font('Neon Energy x Italic.ttf');
 		@:privateAccess curObj.text.regenGraphic();
 		curObj.text.origin.set(0, curObj.text.frameHeight);

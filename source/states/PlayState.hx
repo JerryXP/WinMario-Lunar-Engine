@@ -2448,7 +2448,7 @@ class PlayState extends MusicBeatState
 		var playerStrumLineY = strumLineY;
 
 		#if TOUCH_CONTROLS_ALLOWED
-		final isHitboxArrowMode = ClientPrefs.data.extraHints == "ARROWS" && ClientPrefs.data.middleScroll;
+		final isHitboxArrowMode = ClientPrefs.data.extraHints == "ARROWS" && ClientPrefs.data.middleScroll && totalColumns == 4;
 		if(isHitboxArrowMode && ClientPrefs.data.downScroll) playerStrumLineY -= 50;
 		Note.swagWidth = 160 * (isHitboxArrowMode ? 0.8 : 0.7) * backend.ExtraKeys.scale();
 		#else
@@ -4661,8 +4661,20 @@ public static function getKeyFromEvent(arr:Array<String>, key:FlxKey):Int
 #if TOUCH_CONTROLS_ALLOWED
 private function onHintPress(button:TouchButton):Void
 {
-	if (button == null || button.IDs == null || button.IDs.length == 0) return;
-	var buttonCode:Int = (button.IDs[0].toString().startsWith('HITBOX') && button.IDs.length > 1) ? button.IDs[1] : button.IDs[0];
+	if (button == null) return;
+
+	var buttonCode:Int = -1;
+	if (hitbox != null && hitbox.laneButtons.contains(button))
+	{
+		buttonCode = button.ID; // Directly maps 0..8 to PlayState's keyPressed(0..8)
+	}
+	else if (button.IDs != null && button.IDs.length > 0)
+	{
+		buttonCode = (button.IDs[0].toString().startsWith('HITBOX') && button.IDs.length > 1) ? button.IDs[1] : button.IDs[0];
+	}
+
+	if (buttonCode < 0) return;
+
 	callOnScripts('onHintPressPre', [buttonCode]);
 	if (button.justPressed)
 		keyPressed(buttonCode);
@@ -4671,11 +4683,22 @@ private function onHintPress(button:TouchButton):Void
 
 private function onHintRelease(button:TouchButton):Void
 {
-	if (button == null || button.IDs == null || button.IDs.length == 0) return;
-	var buttonCode:Int = (button.IDs[0].toString().startsWith('HITBOX') && button.IDs.length > 1) ? button.IDs[1] : button.IDs[0];
+	if (button == null) return;
+
+	var buttonCode:Int = -1;
+	if (hitbox != null && hitbox.laneButtons.contains(button))
+	{
+		buttonCode = button.ID;
+	}
+	else if (button.IDs != null && button.IDs.length > 0)
+	{
+		buttonCode = (button.IDs[0].toString().startsWith('HITBOX') && button.IDs.length > 1) ? button.IDs[1] : button.IDs[0];
+	}
+
+	if (buttonCode < 0) return;
+
 	callOnScripts('onHintReleasePre', [buttonCode]);
-	if (buttonCode > -1)
-		keyReleased(buttonCode);
+	keyReleased(buttonCode);
 	callOnScripts('onHintRelease', [buttonCode]);
 }
 #end
@@ -4686,11 +4709,16 @@ private function keysCheck():Void
 	var holdArray:Array<Bool> = [];
 	var pressArray:Array<Bool> = [];
 	var releaseArray:Array<Bool> = [];
-	for (key in keysArray)
+	for (i in 0...keysArray.length)
 	{
-		holdArray.push(controls.pressed(key));
-		pressArray.push(controls.justPressed(key));
-		releaseArray.push(controls.justReleased(key));
+		var isHeld:Bool = controls.pressed(keysArray[i]);
+		#if TOUCH_CONTROLS_ALLOWED
+		if (hitbox != null && i < hitbox.laneButtons.length && hitbox.laneButtons[i].pressed)
+			isHeld = true;
+		#end
+		holdArray.push(isHeld);
+		pressArray.push(controls.justPressed(keysArray[i]));
+		releaseArray.push(controls.justReleased(keysArray[i]));
 	}
 
 	if (controls.controllerMode && pressArray.contains(true))

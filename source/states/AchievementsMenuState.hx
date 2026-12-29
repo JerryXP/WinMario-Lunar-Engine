@@ -98,14 +98,20 @@ class AchievementsMenuState extends MusicBeatState
 
 		var bottom:FlxSprite = new FlxSprite(0, GRID_BOTTOM + 14).makeGraphic(FlxG.width, Std.int(FlxG.height - GRID_BOTTOM - 14), Style.INK);
 		add(bottom);
-		var hint:FlxText = new FlxText(0, bottom.y + 12, FlxG.width, Language.getPhrase('achievements_hint',
-			'ARROWS or MOUSE: select | R: reset | ESC: back'), 16);
+		var hint:FlxText = new FlxText(0, bottom.y + 12, FlxG.width, 
+			(!controls.mobileC ? Language.getPhrase('achievements_hint', '[ARROWS] or [MOUSE]: Select | [R]: Reset | [ESC]: Back') : Language.getPhrase('achievements_hint_mobile', '[ARROWS]: Select | [C]: Reset | [B]: Back')), 16);
 		hint.setFormat(Paths.font('vcr.ttf'), 16, Style.MUTED, CENTER);
 		add(hint);
 
 		FlxG.mouse.visible = true;
 		refreshPanel(false);
 		placeGrid(1);
+
+		#if TOUCH_CONTROLS_ALLOWED
+		addTouchPad('LEFT_FULL', 'B_C');
+		addTouchPadCamera();
+		#end
+
 		super.create();
 	}
 
@@ -417,16 +423,26 @@ class AchievementsMenuState extends MusicBeatState
 
 			updateMouse();
 
-			if(controls.RESET && (options[curSelected].unlocked || options[curSelected].curProgress > 0))
-				openSubState(new ResetAchievementSubstate());
+			if ((controls.RESET #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonC.justPressed #end) && (options[curSelected].unlocked || options[curSelected].curProgress > 0)) {
+    			#if TOUCH_CONTROLS_ALLOWED removeTouchPad(); #end
+    			openSubState(new ResetAchievementSubstate());
+			}
 		}
 
-		if(controls.BACK)
+		if(controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end)
 		{
 			FlxG.sound.play(Paths.sound('cancelMenu'));
 			MusicBeatState.switchState(new camellia.ExtrasState());
 			goingBack = true;
 		}
+	}
+
+	override function closeSubState() {
+    	super.closeSubState();
+    	#if TOUCH_CONTROLS_ALLOWED
+    	addTouchPad('LEFT_FULL', 'B_C');
+    	addTouchPadCamera();
+    	#end
 	}
 
 	// LEFT/RIGHT go one by one through all of them; UP/DOWN a row, around to the other end on the same column
@@ -463,7 +479,8 @@ class AchievementsMenuState extends MusicBeatState
 		lastMouseY = my;
 
 		var gridRight:Float = GRID_X + COLUMNS * (TILE + GAP) - GAP;
-		var onGrid:Bool = mx >= GRID_X && mx < gridRight && my >= GRID_TOP - 14 && my < GRID_BOTTOM + 14;
+		var onTouchPad:Bool = #if TOUCH_CONTROLS_ALLOWED (touchPad != null && mobile.backend.TouchUtil.overlaps(touchPad)) #else false #end;
+		var onGrid:Bool = !onTouchPad && mx >= GRID_X && mx < gridRight && my >= GRID_TOP - 14 && my < GRID_BOTTOM + 14;
 
 		if(FlxG.mouse.justPressed && onGrid)
 		{
@@ -545,6 +562,11 @@ class ResetAchievementSubstate extends MusicBeatSubstate
 	{
 		super();
 
+		#if TOUCH_CONTROLS_ALLOWED
+		addTouchPad('LEFT_RIGHT', 'A_B');
+		addTouchPadCamera();
+		#end
+
 		var dim:FlxSprite = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
 		dim.setGraphicSize(FlxG.width, FlxG.height);
 		dim.updateHitbox();
@@ -584,27 +606,28 @@ class ResetAchievementSubstate extends MusicBeatSubstate
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
-		if(controls.BACK)
+		if (controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end)
 		{
 			FlxG.sound.play(Paths.sound('cancelMenu'));
 			close();
 			return;
 		}
 
-		if(controls.UI_LEFT_P || controls.UI_RIGHT_P)
+		if (controls.UI_LEFT_P || controls.UI_RIGHT_P #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonLeft.justPressed || touchPad?.buttonRight.justPressed #end)
 		{
 			onYes = !onYes;
 			updateOptions();
 		}
+
 		var overYes:Bool = FlxG.mouse.overlaps(yesButton);
 		var overNo:Bool = FlxG.mouse.overlaps(noButton);
-		if((overYes && !onYes) || (overNo && onYes))
+		if ((FlxG.mouse.justMoved || FlxG.mouse.justPressed) && ((overYes && !onYes) || (overNo && onYes)))
 		{
 			onYes = overYes;
 			updateOptions();
 		}
 
-		if(controls.ACCEPT || (FlxG.mouse.justPressed && (overYes || overNo)))
+		if(controls.ACCEPT #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonA.justPressed #end || (FlxG.mouse.justPressed && (overYes || overNo)))
 		{
 			if(onYes) resetIt();
 			close();

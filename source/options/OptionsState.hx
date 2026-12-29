@@ -48,7 +48,10 @@ class OptionsState extends MusicBeatState
 				{
 					funnyCam.visible = persistentUpdate = true;
 					UserErrorSubstate.makeMessage("Unsupported controls", 
-					"You don't need to go there on mobile!\n\nIf you wish to go there anyway\nSet 'Mobile Controls Opacity' to 0%");
+					"You don't need to go there on mobile!\n\n"
+					+ "If you wish to go there anyway\n"
+					+ "Set 'Mobile Controls Opacity' to 0%\n"
+					+ "Please note that you need a keyboard to use it.");
 				}
 				else
 					openSubState(new options.ControlsSubState());
@@ -69,7 +72,17 @@ class OptionsState extends MusicBeatState
 			case 'Gameplay Changer':
 				openSubState(new GameplayChangersSubstate());
 			case 'Extra Keys':
-				openSubState(new ExtraKeysSubState());
+				if (controls.mobileC)
+				{
+					funnyCam.visible = persistentUpdate = true;
+					UserErrorSubstate.makeMessage("Unsupported controls", 
+					"You don't need to go there on mobile!\n\n"
+					+ "If you wish to go there anyway\n"
+					+ "Set 'Mobile Controls Opacity' to 0%\n"
+					+ "Please note that you need a keyboard to use it.");
+				}
+				else
+					openSubState(new ExtraKeysSubState());
 			#if (TOUCH_CONTROLS_ALLOWED || mobile)
 			case 'Mobile Options':
 				openSubState(new mobile.options.MobileOptionsSubState());

@@ -32,6 +32,15 @@ class ErrorState extends MusicBeatState
 		errorText.screenCenter();
 		add(errorText);
 		super.create();
+
+		#if TOUCH_CONTROLS_ALLOWED
+		var actionMode:String = (acceptCallback != null && backCallback != null) ? 'A_B' : (acceptCallback != null ? 'A' : (backCallback != null ? 'B' : 'NONE'));
+		if (actionMode != 'NONE')
+		{
+			addTouchPad('NONE', actionMode);
+			addTouchPadCamera();
+		}
+		#end
 	}
 
 	override function update(elapsed:Float)
@@ -39,9 +48,9 @@ class ErrorState extends MusicBeatState
 		errorSine += 180 * elapsed;
 		errorText.alpha = 1 - Math.sin((Math.PI * errorSine) / 180);
 
-		if(controls.ACCEPT && acceptCallback != null)
+		if ((controls.ACCEPT #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonA.justPressed #end) && acceptCallback != null)
 			acceptCallback();
-		else if(controls.BACK && backCallback != null)
+		else if ((controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end) && backCallback != null)
 			backCallback();
 
 		super.update(elapsed);

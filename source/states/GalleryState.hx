@@ -123,7 +123,9 @@ class GalleryState extends MusicBeatState
         rightArrow.screenCenter(Y);
         add(rightArrow);
 
-        infoText = new FlxText(0, 10, FlxG.width, Language.getPhrase('gallery_hint', "Press F for Fullscreen | Scroll = Zoom In/Out | Drag = Move | R = Reset"), 18);
+        infoText = new FlxText(0, 10, FlxG.width, (!controls.mobileC
+            ? Language.getPhrase('gallery_hint', "Press [F] for Fullscreen | Scroll = Zoom In/Out | Drag = Move | [R] = Reset")
+            : Language.getPhrase('gallery_hint_mobile', "Press [X] for Fullscreen | Pinch = Zoom In/Out | Touch = Move | [Y] = Reset")), 18);
         infoText.setFormat(Paths.font("vcr.ttf"), 18, 0xFFE7D8FF, CENTER);
         infoText.antialiasing = ClientPrefs.data.antialiasing;
         add(infoText);
@@ -135,7 +137,9 @@ class GalleryState extends MusicBeatState
 
         saveButton = new FlxSprite(FlxG.width - 300, bottomBar.y + 35).makeGraphic(280, 60, 0xFFD43FA8);
         add(saveButton);
-        saveText = new FlxText(saveButton.x, saveButton.y + 19, saveButton.width, Language.getPhrase("gallery_save", "SAVE A COPY (S)"), 20);
+        saveText = new FlxText(saveButton.x, saveButton.y + 19, saveButton.width, (!controls.mobileC
+            ? Language.getPhrase("gallery_save", "SAVE A COPY (S)")
+            : Language.getPhrase("gallery_save_mobile", "SAVE A COPY (A)")), 20);
         saveText.setFormat(Paths.font("vcr.ttf"), 20, FlxColor.WHITE, CENTER);
         add(saveText);
 
@@ -197,9 +201,14 @@ class GalleryState extends MusicBeatState
             changeImage(0);
         } else {
             titleText.text = Language.getPhrase('gallery_empty', "EMPTY FOLDER!");
-            creatorText.text = Language.getPhrase('gallery_empty_info', "No pictures in captures/ or images/gallery/");
+            creatorText.text = Language.getPhrase('gallery_empty_info', "No pictures in screenshots/ or images/gallery/");
             titleText.color = FlxColor.RED;
         }
+
+        #if TOUCH_CONTROLS_ALLOWED
+        addTouchPad('NONE', 'A_B_X_Y');
+        addTouchPadCamera();
+        #end
 
         FlxG.mouse.visible = true;
     }
@@ -216,7 +225,7 @@ class GalleryState extends MusicBeatState
                 if (controls.UI_RIGHT_P) changeImage(1);
             }
 
-            if (FlxG.keys.justPressed.F)
+            if (FlxG.keys.justPressed.F #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonX.justPressed #end)
             {
                 isFullscreen = !isFullscreen;
                 FlxG.sound.play(Paths.sound('scrollMenu'));
@@ -232,7 +241,7 @@ class GalleryState extends MusicBeatState
                 updateImageScale();
             }
 
-            if (FlxG.keys.justPressed.R)
+            if (FlxG.keys.justPressed.R #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonY.justPressed #end)
             {
                 updateImageScale();
             }
@@ -250,7 +259,7 @@ class GalleryState extends MusicBeatState
 
             var overSave:Bool = saveButton.visible && FlxG.mouse.overlaps(saveButton);
             saveButton.color = overSave ? 0xFFB0A0E0 : FlxColor.WHITE;
-            if (FlxG.keys.justPressed.S || (overSave && FlxG.mouse.justPressed)) saveCopy();
+            if (FlxG.keys.justPressed.S #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonA.justPressed #end || (overSave && FlxG.mouse.justPressed)) saveCopy();
 
             if (FlxG.mouse.wheel != 0)
             {
@@ -270,7 +279,43 @@ class GalleryState extends MusicBeatState
                 imageSprite.y = oldMidY - imageSprite.height / 2;
             }
 
-            if (FlxG.mouse.justPressed && !(saveButton.visible && FlxG.mouse.overlaps(saveButton)) && !(leftArrow.visible && (FlxG.mouse.overlaps(leftArrow) || FlxG.mouse.overlaps(rightArrow))))
+            #if mobile
+            if (FlxG.touches.list.length >= 2)
+            {
+                isDragging = false;
+                var t0 = FlxG.touches.list[0];
+                var t1 = FlxG.touches.list[1];
+                var curDist = FlxMath.distanceBetween(t0, t1);
+                var prevDist = FlxMath.distanceBetween(
+                    FlxPoint.weak(t0.screenX - t0.deltaScreenX, t0.screenY - t0.deltaScreenY),
+                    FlxPoint.weak(t1.screenX - t1.deltaScreenX, t1.screenY - t1.deltaScreenY)
+                );
+                if (prevDist > 0 && curDist != prevDist)
+                {
+                    var newScale = FlxMath.bound(imageSprite.scale.x * (curDist / prevDist), 0.1, 15);
+                    var oldMidX = imageSprite.x + imageSprite.width / 2;
+                    var oldMidY = imageSprite.y + imageSprite.height / 2;
+
+                    imageSprite.scale.set(newScale, newScale);
+                    imageSprite.updateHitbox();
+
+                    imageSprite.x = oldMidX - imageSprite.width / 2;
+                    imageSprite.y = oldMidY - imageSprite.height / 2;
+                }
+            }
+            #end
+
+            var onTouchPad:Bool = false;
+            #if TOUCH_CONTROLS_ALLOWED
+            if (touchPad != null)
+            {
+                for (btn in [touchPad.buttonA, touchPad.buttonB, touchPad.buttonX, touchPad.buttonY])
+                    if (btn != null && (btn.pressed || btn.justPressed))
+                        onTouchPad = true;
+            }
+            #end
+
+            if (FlxG.mouse.justPressed && !onTouchPad && !(saveButton.visible && FlxG.mouse.overlaps(saveButton)) && !(leftArrow.visible && (FlxG.mouse.overlaps(leftArrow) || FlxG.mouse.overlaps(rightArrow))))
             {
                 isDragging = true;
                 lastMouseX = FlxG.mouse.screenX;
@@ -297,7 +342,7 @@ class GalleryState extends MusicBeatState
 
         updateFrame(elapsed);
 
-        if (controls.BACK)
+        if (controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end)
         {
             FlxG.sound.play(Paths.sound('cancelMenu'));
             FlxG.mouse.visible = false; 

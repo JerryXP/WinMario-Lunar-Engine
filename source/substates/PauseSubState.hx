@@ -26,13 +26,13 @@ class PauseSubState extends MusicBeatSubstate
 
 	var menuItems:Array<String> = [];
 	var menuItemsOG:Array<String> = [
-		'Resume',
-		'Restart Song',
-		#if DEV_PURPOSES 'End Song', #end
-		#if TOUCH_CONTROLS_ALLOWED 'Chart Editor', #end
-		'Change Difficulty',
-		'Options',
-		'Exit to menu'
+    	'Resume',
+    	'Restart Song',
+    	// #if DEV_PURPOSES 'End Song', #end
+    	// #if TOUCH_CONTROLS_ALLOWED if (ClientPrefs.data.debugkeysLunar) 'Chart Editor', #end
+    	'Change Difficulty',
+    	'Options',
+    	'Exit to menu'
 	];
 	var difficultyChoices = [];
 	var curSelected:Int = 0;
@@ -86,6 +86,10 @@ class PauseSubState extends MusicBeatSubstate
 		FlxG.sound.play(Paths.sound('pause_sfx'), 0.7);
 
 		controls.isInSubstate = true;
+		#if TOUCH_CONTROLS_ALLOWED
+		if (ClientPrefs.data.debugkeysLunar && !PlayState.chartingMode)
+			menuItemsOG.insert(2, 'Chart Editor');
+		#end
 		if (Difficulty.list.length < 2)
 			menuItemsOG.remove('Change Difficulty'); // No need to change difficulty if there is only one!
 
@@ -409,8 +413,8 @@ class PauseSubState extends MusicBeatSubstate
 					practiceText.visible = PlayState.instance.practiceMode;
 				case "Restart Song":
 					restartSong();
-				case 'Chart Editor':
-					PlayState.instance.openChartEditor();
+				case 'Chart Editor' if (ClientPrefs.data.debugkeysLunar):
+    				PlayState.instance.openChartEditor();
 				case "Leave Charting Mode":
 					restartSong();
 					PlayState.chartingMode = false;

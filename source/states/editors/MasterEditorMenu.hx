@@ -110,7 +110,7 @@ class MasterEditorMenu extends MusicBeatState
 		modDir = new ModSelector(null);
 		modDir.allowInput = true;
 		add(modDir);
-		/*if(controls.mobileC){
+		if(controls.mobileC){
 
 			var btn_sharedY = (FlxG.height - 90);
             var prevBtn =  new PsychUIButton(40,btn_sharedY,"<=",() -> modDir.changeDirectory(-1),140,50);
@@ -123,14 +123,15 @@ class MasterEditorMenu extends MusicBeatState
             nextBtn.normalStyle.bgColor = 0xFF888888;
             add(prevBtn);
             add(nextBtn);
-		}*/
+		}
 		#end
-		
-		//#if TOUCH_CONTROLS_ALLOWED
-		//addTouchPad('NONE', 'B_TOP');
-		//#end
 
 		super.create();
+
+		#if TOUCH_CONTROLS_ALLOWED
+		addTouchPad('NONE', 'B_C');
+		addTouchPadCamera();
+		#end
 	}
 
 	override function update(elapsed:Float)
@@ -146,14 +147,14 @@ class MasterEditorMenu extends MusicBeatState
 		}
 		#end
 
-		if (controls.BACK)
+		if (controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end)
 		{
 			MusicBeatState.switchState(new MainMenuState());
 		}
 
 		super.update(elapsed);
 
-		if (FlxG.keys.justPressed.TAB)
+		if (FlxG.keys.justPressed.TAB #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonC.justPressed #end)
 		{
 			curPage = (curPage == 0) ? 1 : 0;
 			FlxG.sound.play(Paths.sound('scrollMenu'));

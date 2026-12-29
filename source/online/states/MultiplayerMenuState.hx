@@ -275,23 +275,28 @@ class MultiplayerMenuState extends MusicBeatState
         add(prefsText);
 
         changeConnSelection(0);
-        super.create();
 
-        /*#if mobile
+        super.create();
+        #if TOUCH_CONTROLS_ALLOWED
+        addTouchPad('LEFT_FULL', 'A_B_X_Y');
+        addTouchPadCamera();
+        #end
+
+        #if mobile
         // (a phone's keyboard on the screen types through text, not keys)
         lime.app.Application.current.window.onTextInput.add(onScreenKeyboard);
-        #else*/
+        #else
         FlxG.stage.addEventListener(KeyboardEvent.KEY_DOWN, onTextInput);
-        //#end
+        #end
     }
 
     override function destroy() {
-        // #if mobile
-        // lime.app.Application.current.window.onTextInput.remove(onScreenKeyboard);
-        // lime.app.Application.current.window.textInputEnabled = false;
-        // #else
+        #if mobile
+        lime.app.Application.current.window.onTextInput.remove(onScreenKeyboard);
+        lime.app.Application.current.window.textInputEnabled = false;
+        #else
         FlxG.stage.removeEventListener(KeyboardEvent.KEY_DOWN, onTextInput);
-        // #end
+        #end
         super.destroy();
     }
 
@@ -302,11 +307,11 @@ class MultiplayerMenuState extends MusicBeatState
 
     // The nickname's text, as it says how to change it (a tap on a phone, TAB on a computer: there's no TAB on a phone's keyboard)
     static function nicknameLabel(nickname:String):String {
-        //#if mobile
-        //return t('nick_touch', "Nick: {1}\n(Tap to change)", [nickname]);
-        //#else
+        #if mobile
+        return t('nick_touch', "Nick: {1}\n(Tap to change)", [nickname]);
+        #else
         return t('nick', "Nick: {1}\n[TAB] To Change", [nickname]);
-        //#end
+        #end
     }
 
     // Captura APENAS o texto digitado aqui. Os botões de controle (ENTER, ESC) ficam no update().
@@ -507,27 +512,27 @@ class MultiplayerMenuState extends MusicBeatState
         prefsHint.visible = inLobby;
         if (inLobby) prefsHint.text = t('prefs_hint', "P: {1}'s preferences", [NetworkManager.opponentNickname]);
         if (!inLobby || OnlineChat.typing || typingNickname || typingIP) showingPrefs = false;
-        else if (FlxG.keys.justPressed.P) {
+        else if (FlxG.keys.justPressed.P #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonY.justPressed #end) {
             showingPrefs = !showingPrefs;
             FlxG.sound.play(Paths.sound(showingPrefs ? 'scrollMenu' : 'cancelMenu'));
         }
         prefsBg.visible = prefsText.visible = showingPrefs;
         if (showingPrefs) {
             updatePrefsText();
-            // (the panel takes the keys while it's open: ESC closes it)
-            if (controls.BACK || controls.ACCEPT) {
+            // (the panel takes the keys while it's open: ESC / B / A / D closes it)
+            if (controls.BACK || controls.ACCEPT #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed || touchPad?.buttonA.justPressed || touchPad?.buttonY.justPressed #end) {
                 showingPrefs = false;
                 FlxG.sound.play(Paths.sound('cancelMenu'));
             }
             return;
         }
 
-        /*#if mobile
+        #if mobile
         // (the phone's keyboard shows up while something is typed)
         var keyboardWanted:Bool = typingIP || typingNickname;
         if (lime.app.Application.current.window.textInputEnabled != keyboardWanted)
             lime.app.Application.current.window.textInputEnabled = keyboardWanted;
-        #end*/
+        #end
 
         var nicknameTapped:Bool = FlxG.mouse.justPressed && nicknameText.visible && FlxG.mouse.overlaps(nicknameText);
         if ((FlxG.keys.justPressed.TAB || nicknameTapped) && !typingIP && !typingNickname) {
@@ -620,12 +625,12 @@ class MultiplayerMenuState extends MusicBeatState
             // Esperando alguém entrar (ou o host responder): ESC cancela
             if (NetworkManager.busy) {
                 // the host's internet address, to send to the other player (it isn't shown whole: people stream the game)
-                if (FlxG.keys.justPressed.C && Upnp.result == Upnp.OPEN && Upnp.externalIp != null) {
+                if ((FlxG.keys.justPressed.C #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonX.justPressed #end) && Upnp.result == Upnp.OPEN && Upnp.externalIp != null) {
                     lime.system.Clipboard.text = Upnp.externalIp;
                     FlxG.sound.play(Paths.sound('confirmMenu'));
                     showNotice(t('upnp_copied', "Your IP was copied! Paste it to your friend."));
                 }
-                if (controls.BACK) {
+                if (controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end) {
                     FlxG.sound.play(Paths.sound('cancelMenu'));
                     NetworkManager.cancel();
                 }
@@ -646,7 +651,7 @@ class MultiplayerMenuState extends MusicBeatState
                 }
             }
 
-            if (controls.BACK) {
+            if (controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end) {
                 FlxG.sound.play(Paths.sound('cancelMenu'));
                 MusicBeatState.switchState(new camellia.ExtrasState());
             }
@@ -662,7 +667,7 @@ class MultiplayerMenuState extends MusicBeatState
             if (controls.UI_LEFT_P) changeDifficulty(-1);
             if (controls.UI_RIGHT_P) changeDifficulty(1);
 
-            if (FlxG.keys.justPressed.SHIFT || FlxG.keys.justPressed.CONTROL) {
+            if (FlxG.keys.justPressed.SHIFT || FlxG.keys.justPressed.CONTROL #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonX.justPressed #end) {
                 FlxG.sound.play(Paths.sound('scrollMenu'));
                 setRole((currentRole == 'bf') ? 'dad' : 'bf');
                 sendLobbyView();
@@ -674,7 +679,7 @@ class MultiplayerMenuState extends MusicBeatState
                 openSetup(true);
             }
 
-            if (controls.BACK) {
+            if (controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end) {
                 FlxG.sound.play(Paths.sound('cancelMenu'));
                 NetworkManager.disconnect();
                 MusicBeatState.switchState(new camellia.ExtrasState());
@@ -683,7 +688,7 @@ class MultiplayerMenuState extends MusicBeatState
         else if (inLobby)
         {
             // O cliente também pode sair do lobby
-            if (controls.BACK) {
+            if (controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end) {
                 FlxG.sound.play(Paths.sound('cancelMenu'));
                 NetworkManager.disconnect();
                 leaveLobby();
@@ -816,7 +821,7 @@ class MultiplayerMenuState extends MusicBeatState
 
         if (controls.ACCEPT) startMatch();
 
-        if (controls.BACK) {
+        if (controls.BACK #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end) {
             FlxG.sound.play(Paths.sound('cancelMenu'));
             openSetup(false);
         }
@@ -909,7 +914,7 @@ class MultiplayerMenuState extends MusicBeatState
 
     // The one who joined, while an offer is open: ENTER takes it, ESC doesn't
     function answerOffer() {
-        if (FlxG.keys.justPressed.ENTER || testAcceptMods) {
+        if (FlxG.keys.justPressed.ENTER #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonA.justPressed #end || testAcceptMods) {
             var offer = pendingOffer;
             pendingOffer = null;
             FlxG.sound.play(Paths.sound('confirmMenu'));
@@ -925,7 +930,7 @@ class MultiplayerMenuState extends MusicBeatState
                 showNotice(t('mod_failed', "The mod couldn't be saved."));
             }
         }
-        else if (FlxG.keys.justPressed.ESCAPE || FlxG.keys.justPressed.BACKSPACE) {
+        else if (FlxG.keys.justPressed.ESCAPE || FlxG.keys.justPressed.BACKSPACE #if TOUCH_CONTROLS_ALLOWED || touchPad?.buttonB.justPressed #end) {
             pendingOffer = null;
             NetworkManager.send("MOD_DECLINE");
             FlxG.sound.play(Paths.sound('cancelMenu'));
