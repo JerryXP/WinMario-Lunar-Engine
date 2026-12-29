@@ -31,7 +31,7 @@ jobs:
     permissions: write-all
     uses: ./.github/workflows/mac-universal.yml
     with:
-      os: macos-26-xlarge
+      os: macos-26
       archName: ARM64
       buildArgs: "mac -final -D HXCPP_ARM64"
       exportPath: macos
