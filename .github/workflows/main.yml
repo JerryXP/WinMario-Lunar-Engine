@@ -104,3 +104,15 @@ jobs:
     # artifactName: LunarEngine-ios
     # cachePath: LunarEngine.build-ios
     # artifactPath: "export/release/ios/build/Release-iphoneos/*.ipa"
+
+  # this version is indev or unfinished.
+  # it's on hold.
+  # BuildSwitch:
+    # name: Nintendo Switch
+    # os: ubuntu-26.04
+    # exportPath: switch
+    # buildArgs: "switch"
+    # cacheLibrariesPath: LunarEngine.1.5.mobile-cache
+    # artifactName: LunarEngine-switch
+    # cachePath: LunarEngine.build-switch
+    # artifactPath: "export/release/switch/bin/*.nro"
