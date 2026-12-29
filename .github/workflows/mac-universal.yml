@@ -1,6 +1,9 @@
 on:
   workflow_call:
     inputs:
+      os:
+        required: true
+        type: string
       archName:
         required: true
         type: string
@@ -30,7 +33,7 @@ env:
 jobs:
   build:
     name: Build (${{ inputs.archName }})
-    runs-on: macos-latest
+    runs-on: ${{ inputs.os }}
     timeout-minutes: 25
     steps:
       - name: Checkout

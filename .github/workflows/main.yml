@@ -15,63 +15,62 @@ jobs:
       setupScript: sh ./setup/unix.sh
       CACHE_NAME: LunarEngine.1.5.desktop-cache
 
-  BuildMacos:
-    name: macOS (${{ matrix.archName }})
+  BuildMacosArm64:
+    name: macOS (ARM64)
     needs: BuildDesktopCache
     permissions: write-all
-    strategy:
-      max-parallel: 1
-      matrix:
-        include:
-          - archName: ARM64
-            buildArgs: "mac -final -D HXCPP_ARM64"
-            cachePath: LunarEngine.build-mac-arm64
-            artifactName: LunarEngine-mac-arm64
-          - archName: Intel
-            buildArgs: "mac -final -64 -D HXCPP_M64"
-            cachePath: LunarEngine.build-mac-intel
-            artifactName: LunarEngine-mac-intel
-    uses: ./.github/workflows/mac-universal.yml 
+    uses: ./.github/workflows/mac-universal.yml
     with:
-      archName: ${{ matrix.archName }}
-      buildArgs: ${{ matrix.buildArgs }}
+      os: macos-26
+      archName: ARM64
+      buildArgs: "mac -final -D HXCPP_ARM64"
       exportPath: macos
-      cachePath: ${{ matrix.cachePath }}
+      cachePath: LunarEngine.build-mac-arm64
       cacheLibrariesPath: LunarEngine.1.5.desktop-cache
-      artifactName: ${{ matrix.artifactName }}
+      artifactName: LunarEngine-mac-arm64
       artifactPath: export/release/macos/bin/*
 
-  BuildDesktop:
-    name: Build Desktop
+  BuildMacosIntel:
+    name: macOS (Intel)
     needs: BuildDesktopCache
     permissions: write-all
-    strategy:
-      matrix:
-        include:
-          - name: Windows
-            os: windows-2022
-            buildArgs: "windows -final"
-            exportPath: windows
-            artifactName: LunarEngine-windows
-            cacheLibrariesPath: LunarEngine.1.5.desktop-cache
-            cachePath: LunarEngine.build-windows
-            artifactPath: export\release\windows\bin\*
-          - name: Linux
-            os: ubuntu-22.04
-            buildArgs: "linux -final"
-            exportPath: linux
-            artifactName: LunarEngine-linux
-            cachePath: LunarEngine.build-linux
-            cacheLibrariesPath: LunarEngine.1.5.desktop-cache
-            artifactPath: export/release/linux/bin/*
+    uses: ./.github/workflows/mac-universal.yml
+    with:
+      os: macos-26-intel
+      archName: Intel
+      buildArgs: "mac -final -64 -D HXCPP_M64"
+      exportPath: macos
+      cachePath: LunarEngine.build-mac-intel
+      cacheLibrariesPath: LunarEngine.1.5.desktop-cache
+      artifactName: LunarEngine-mac-intel
+      artifactPath: export/release/macos/bin/*
 
+  BuildWindows:
+    name: Windows
+    needs: BuildDesktopCache
+    permissions: write-all
     uses: ./.github/workflows/build.yml
     with:
-      name: ${{ matrix.name }}
-      os: ${{ matrix.os }}
-      buildArgs: ${{ matrix.buildArgs }}
-      cacheLibrariesPath: ${{ matrix.cacheLibrariesPath }}
-      exportPath: ${{ matrix.exportPath }}
-      artifactName: ${{ matrix.artifactName }}
-      artifactPath: ${{ matrix.artifactPath }}
-      cachePath: ${{ matrix.cachePath }}
+      name: Windows
+      os: windows-2025
+      buildArgs: "windows -final"
+      exportPath: windows
+      artifactName: LunarEngine-windows
+      cacheLibrariesPath: LunarEngine.1.5.desktop-cache
+      cachePath: LunarEngine.build-windows
+      artifactPath: export\release\windows\bin\*
+
+  BuildLinux:
+    name: Linux
+    needs: BuildDesktopCache
+    permissions: write-all
+    uses: ./.github/workflows/build.yml
+    with:
+      name: Linux
+      os: ubuntu-26.04
+      buildArgs: "linux -final"
+      exportPath: linux
+      artifactName: LunarEngine-linux
+      cacheLibrariesPath: LunarEngine.1.5.desktop-cache
+      cachePath: LunarEngine.build-linux
+      artifactPath: export/release/linux/bin/*
