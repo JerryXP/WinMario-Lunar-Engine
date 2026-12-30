@@ -76,7 +76,7 @@ class PauseSubState extends MusicBeatSubstate
 
 	override function create()
 	{
-		if(!VsliceOptions.LOW_QUALITY || ClientPrefs.data.gridsPause) {
+		if(!VsliceOptions.LOW_QUALITY) {
 			var grid:FlxBackdrop = new FlxBackdrop(FlxGridOverlay.createGrid(80, 80, 160, 160, true, 0x7FFFFFFF, 0x0));
 			grid.velocity.set(40, 40);
 			grid.alpha = 0;
