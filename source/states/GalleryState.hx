@@ -31,6 +31,7 @@ class GalleryState extends MusicBeatState
     var isDragging:Bool = false;
     var lastMouseX:Float = 0;
     var lastMouseY:Float = 0;
+    var lastPinchDist:Float = 0;
 
     // "Save a copy": the picture saved anywhere, without looking for it in the game's folders
     var saveButton:FlxSprite;
@@ -285,14 +286,14 @@ class GalleryState extends MusicBeatState
                 isDragging = false;
                 var t0 = FlxG.touches.list[0];
                 var t1 = FlxG.touches.list[1];
-                var curDist = FlxMath.distanceBetween(t0, t1);
-                var prevDist = FlxMath.distanceBetween(
-                    FlxPoint.weak(t0.screenX - t0.deltaScreenX, t0.screenY - t0.deltaScreenY),
-                    FlxPoint.weak(t1.screenX - t1.deltaScreenX, t1.screenY - t1.deltaScreenY)
-                );
-                if (prevDist > 0 && curDist != prevDist)
+
+                var p0 = flixel.math.FlxPoint.weak(t0.screenX, t0.screenY);
+                var p1 = flixel.math.FlxPoint.weak(t1.screenX, t1.screenY);
+                var curDist = p0.distanceTo(p1);
+
+                if (lastPinchDist > 0 && curDist != lastPinchDist)
                 {
-                    var newScale = FlxMath.bound(imageSprite.scale.x * (curDist / prevDist), 0.1, 15);
+                    var newScale = flixel.math.FlxMath.bound(imageSprite.scale.x * (curDist / lastPinchDist), 0.1, 15);
                     var oldMidX = imageSprite.x + imageSprite.width / 2;
                     var oldMidY = imageSprite.y + imageSprite.height / 2;
 
@@ -302,6 +303,11 @@ class GalleryState extends MusicBeatState
                     imageSprite.x = oldMidX - imageSprite.width / 2;
                     imageSprite.y = oldMidY - imageSprite.height / 2;
                 }
+                lastPinchDist = curDist;
+            }
+            else
+            {
+                lastPinchDist = 0;
             }
             #end
 

@@ -87,18 +87,36 @@ class StorageUtil
 		if(ClientPrefs.data.storageType == "INTERNAL") return;
 		if (!isAPI33){
 			trace("Requesting EXTERNAL_STORAGE");
-			AndroidPermissions.requestPermissions(['READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']);
+			try {
+				AndroidPermissions.requestPermissions(['READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']);
+			} catch (e:Dynamic) {
+				trace('requestPermissions failed: $e');
+			}
 		}
 
-		if (!AndroidEnvironment.isExternalStorageManager())
-		{
-			// if (AndroidVersion.SDK_INT >= AndroidVersionCode.S)
-			// 	AndroidSettings.requestSetting('REQUEST_MANAGE_MEDIA');
-			AndroidSettings.requestSetting('MANAGE_APP_ALL_FILES_ACCESS_PERMISSION');
+		var has_MANAGE_EXTERNAL_STORAGE = false;
+		try {
+			has_MANAGE_EXTERNAL_STORAGE = AndroidEnvironment.isExternalStorageManager();
+			if (!has_MANAGE_EXTERNAL_STORAGE)
+			{
+				AndroidSettings.requestSetting('MANAGE_APP_ALL_FILES_ACCESS_PERMISSION');
+				has_MANAGE_EXTERNAL_STORAGE = AndroidEnvironment.isExternalStorageManager();
+			}
+		} catch (e:Dynamic) {
+			trace('isExternalStorageManager failed: $e');
 		}
-		var has_MANAGE_EXTERNAL_STORAGE = AndroidEnvironment.isExternalStorageManager();
-		var has_READ_EXTERNAL_STORAGE = AndroidPermissions.getGrantedPermissions().contains('android.permission.READ_EXTERNAL_STORAGE');
-		//var has_READ_MEDIA_IMAGES = AndroidPermissions.getGrantedPermissions().contains('android.permission.READ_MEDIA_IMAGES');
+
+		var has_READ_EXTERNAL_STORAGE = false;
+		if (!isAPI33) {
+			try {
+				var granted = AndroidPermissions.getGrantedPermissions();
+				if (granted != null)
+					has_READ_EXTERNAL_STORAGE = granted.contains('android.permission.READ_EXTERNAL_STORAGE');
+			} catch (e:Dynamic) {
+				trace('getGrantedPermissions failed: $e');
+			}
+		}
+
 		if ((isAPI33 && !has_MANAGE_EXTERNAL_STORAGE)
 			|| (!isAPI33 && !has_READ_EXTERNAL_STORAGE))
 			CoolUtil.showPopUp('If you accepted the permissions you are all good!' + '\nIf you didn\'t then expect a crash' + '\nPress OK to see what happens',
@@ -114,8 +132,8 @@ class StorageUtil
 enum abstract StorageType(String) from String to String
 {
 	final forcedPath = '/storage/emulated/0/';
-	final packageNameLocal = 'com.mikolka9144.pslice';
-	final fileLocal = 'PSliceEngine';
+	final packageNameLocal = 'com.winmario.LunarEngine';
+	final fileLocal = 'LunarEngine';
 
 	//* Important note
 	// These hold cached directories from methods 

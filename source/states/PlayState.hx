@@ -743,17 +743,17 @@ class PlayState extends MusicBeatState
 		#if LUA_ALLOWED
         // "SCRIPTS FOLDER" SCRIPTS
         for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'luaScript/'))
+        {
+            if (!NativeFileSystem.exists(folder)) continue;
             #if linux
             for (file in CoolUtil.sortAlphabetically(NativeFileSystem.readDirectory(folder)))
             #else
             for (file in NativeFileSystem.readDirectory(folder))
             #end
-       
-        {
-            #if LUA_ALLOWED
-            if (file.toLowerCase().endsWith('.lua'))
-                new FunkinLua(folder + file);
-            #end
+            {
+                if (file.toLowerCase().endsWith('.lua'))
+                    new FunkinLua(folder + file);
+            }
         }
         #end
 
@@ -3112,7 +3112,7 @@ public function gradientTimebar(?dadColor:FlxColor = null, ?bfColor:FlxColor = n
 			bfColor = FlxColor.fromRGB(boyfriend.healthColorArray[0], boyfriend.healthColorArray[1], boyfriend.healthColorArray[2]);
 
 		if (bfColor != null && dadColor != null) {
-			if (timeBar.leftBar != null)
+			if (timeBar.leftBar != null && timeBar.leftBar.pixels != null && timeBar.leftBar.pixels.readable)
 			{
 				timeBar.leftBar.pixels.fillRect(new Rectangle(0, 0, timeBar.leftBar.width, timeBar.leftBar.height), 0);
 
@@ -3210,7 +3210,7 @@ public function gradientTimebar(?dadColor:FlxColor = null, ?bfColor:FlxColor = n
 	}
 
 	public function gradientObject(object:FlxSprite, colors:Array<FlxColor>, ?rotate:Int = 90) {
-		if (object == null) return;
+		if (object == null || object.pixels == null || !object.pixels.readable) return;
 
 		object.pixels.fillRect(new Rectangle(0, 0, object.width, object.height), 0);
 
@@ -4595,7 +4595,7 @@ private function keyPressed(key:Int)
 	Conductor.songPosition = lastTime;
 
 	var spr:StrumNote = playableStrums.members[key];
-	if (strumsBlocked[key] != true && spr != null && spr.animation.curAnim.name != 'confirm')
+	if (strumsBlocked[key] != true && spr != null && spr.animation.curAnim != null && spr.animation.curAnim.name != 'confirm')
 	{
 		spr.playAnim('pressed');
 		spr.resetAnim = 0;

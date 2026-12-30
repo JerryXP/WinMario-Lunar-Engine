@@ -6,29 +6,33 @@ package backend;
 #end
 class CoolUtil
 {
-public static function checkForUpdates(url:String = null):String {
+	public static function checkForUpdates(url:String = null):String {
 		if (url == null || url.length == 0)
 			url = "https://raw.githubusercontent.com/JerryXP/WinMario-Lunar-Engine/main/gitVersion.txt";
 		var version:String = MainMenuState.lunarVersion.trim();
 		if(ClientPrefs.data.checkForUpdates) {
 			trace('checking for updates...');
-			var http = new haxe.Http(url);
-			http.onData = function (data:String)
-			{
-				var newVersion:String = data.split('\n')[0].trim();
-				trace('version online: $newVersion, your version: $version');
-				if(newVersion != version) {
-					trace('versions arent matching! please update');
-					version = newVersion;
-					http.onData = null;
-					http.onError = null;
-					http = null;
+			try {
+				var http = new haxe.Http(url);
+				http.onData = function (data:String)
+				{
+					var newVersion:String = data.split('\n')[0].trim();
+					trace('version online: $newVersion, your version: $version');
+					if(newVersion != version) {
+						trace('versions arent matching! please update');
+						version = newVersion;
+						http.onData = null;
+						http.onError = null;
+						http = null;
+					}
 				}
+				http.onError = function (error) {
+					trace('error: $error');
+				}
+				http.request();
+			} catch (e:Dynamic) {
+				trace('Update check failed: $e');
 			}
-			http.onError = function (error) {
-				trace('error: $error');
-			}
-			http.request();
 		}
 		return version;
 	}
@@ -138,6 +142,9 @@ public static function checkForUpdates(url:String = null):String {
 	
 	inline public static function dominantColor(sprite:flixel.FlxSprite):Int
 	{
+		if (sprite == null || sprite.pixels == null || !sprite.pixels.readable)
+			return FlxColor.WHITE;
+		
 		var countByColor:Map<Int, Int> = [];
 		for(col in 0...sprite.frameWidth)
 		{

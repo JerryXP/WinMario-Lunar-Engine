@@ -43,9 +43,7 @@ import states.InitState;
 	public var healTxt:Bool = true; // Health Counter
 	public var comboNotehx:Bool = true; // Note Combo
 	public var introvideoCutscene:String = 'WinZinc'; // Intro Video
-	#if desktop
 	public var playSongOST:Bool = false; // Access Songs through Soundtrack State
-	#end
 	public var clock:String = '12 Hour'; // Clock type
 	public var showWatermark:Bool = false; // Show a Watermark throught the Game.
 

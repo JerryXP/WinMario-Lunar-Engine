@@ -387,7 +387,8 @@ class Project extends HXProject
 		// ============================================================
 		// EXPERIMENT_CRASH_TOOLS.apply();
 		PROFILE_BUILD.apply();
-		EXPERIMENT_COMPRESSED_TEXTURES.apply();
+		// EXPERIMENT_COMPRESSED_TEXTURES.apply();
+		EXPERIMENT_COMPRESSED_TEXTURES.disable();
 		// Compiles mod support for Lunar Engine. Feel free to disable if you're making a source mod
 		MODS_ALLOWED.apply(isDesktop() || isMobile() || isSwitch());
 
@@ -683,7 +684,7 @@ class Project extends HXProject
 		if (debug)
 		{
 			// These defines are mostly for testing (aren't required to be used)
-			if (!isSwitch())
+			if (!isSwitch() && !isAndroid())
 			{
 				addHaxelib("hxcpp-debug-server");
 			}
@@ -852,7 +853,11 @@ class Project extends HXProject
 			config.set("android.ndk-version", "27.3");
 			config.set("android.minimum-sdk-version", "26");
 			config.set("android.target-sdk-version", "35");
-			// TODO(verify): <java if="android" path="source/external/android/java" />
+
+			// Inject MANAGE_EXTERNAL_STORAGE into the generated AndroidManifest.xml
+			config.push("android.permission", "android.permission.MANAGE_EXTERNAL_STORAGE");
+
+			this.architectures = [Architecture.ARMV7];
 			javaPaths.push("source/external/android/java");
 			if (!debug)
 				keystore = new Keystore("key.keystore", "LunarEngine", "LunarEngine", "LunarEngine");
