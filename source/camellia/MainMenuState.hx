@@ -21,9 +21,33 @@ import mikolka.vslice.ui.title.TitleState;
 import converters.ConverterState;
 import funkin.vis.dsp.SpectralAnalyzer;
 import mikolka.compatibility.ModsHelper;
+#if ONLINE_ALLOWED
 import online.backend.NetworkManager;
+#end
+#if TOUCH_CONTROLS_ALLOWED
 import mobile.backend.TouchUtil;
 import mobile.backend.AssetUtil;
+#end
+import haxe.Json;
+
+// New MainMenuState Object shii
+typedef MainMenuObjectsData =
+{
+	var storyx:Float;
+	var storyy:Float;
+
+	var freeplayx:Float;
+	var freeplayy:Float;
+
+	var optionsx:Float;
+	var optionsy:Float;
+
+	var extrasx:Float;
+	var extrasy:Float;
+
+	var creditsx:Float;
+	var creditsy:Float;
+}
 
 class MainMenuState extends MusicBeatState {
 	public static var lunarVersion:String = '1.5.1'; // This is also used for Discord RPC
@@ -178,6 +202,9 @@ class MainMenuState extends MusicBeatState {
 		logo.scale.set(0.6, 0.6);
 		logo.updateHitbox();
 
+		var openData:String = Paths.getTextFromFile('images/menuObjects.json');
+		var menuJSON:MainMenuObjectsData = tjson.TJSON.parse(openData);
+		
 		add(objs = new FlxTypedSpriteGroup<MainMenuOption>());
 		for (i => option in list) {
 			var select:Void->Void = () -> {};
@@ -191,7 +218,7 @@ class MainMenuState extends MusicBeatState {
 						MusicBeatState.switchState(new StoryMenuState());
 						FlxG.sound.playMusic(Paths.music('playTheme'));
 					};
-					position.set(50, 300);
+					position.set(menuJSON.storyx, menuJSON.storyy);
 
 				case 'freeplay':
 					select = () -> {
@@ -218,7 +245,6 @@ class MainMenuState extends MusicBeatState {
 							curSelected = -1;
 							changeSelection(1);
 
-							// Restore UI elements hidden by selectItem()
 							borderBot.transitionTween(true, 0);
 							FlxTween.tween(borderBot.scrollTitle, {y: FlxG.height - borderBot.scrollTitle.height, alpha: 0.05}, 0.5, {ease: FlxEase.quintOut});
 							FlxTween.tween(mainMenuTile, {x: 0}, 0.75, {ease: FlxEase.cubeOut});
@@ -231,10 +257,8 @@ class MainMenuState extends MusicBeatState {
 								obj.visible = true;
 								obj.x = (i == 0) ? 50 : (i == 1) ? 325 : (i == 2) ? 50 : (i == 3) ? 230 : 410;
 
-								// 1. Reset the group's alpha FIRST so it stops overriding children
 								obj.alpha = 1;
 
-								// 2. Start children at 0 and tween them to their proper individual alphas
 								obj.bg.alpha = 0;
 								obj.text.alpha = 0;
 								FlxTween.tween(obj.bg, {alpha: (i == curSelected) ? 1 : 0.6}, 0.35, {ease: FlxEase.quintOut});
@@ -248,25 +272,25 @@ class MainMenuState extends MusicBeatState {
 							});
 						});
 					};
-					position.set(325, 300);
+					position.set(menuJSON.freeplayx, menuJSON.freeplayy);
 
 				case 'options':
 					select = () -> {
 						FlxG.mouse.visible = false;
 						goToOptions();
 					};
-					position.set(50, 505);
+					position.set(menuJSON.optionsx, menuJSON.optionsy);
 
 				case 'extras':
 					select = () -> {
 						ExtrasState.fromMainMenu = true;
 						FlxG.switchState(new ExtrasState());
 					};
-					position.set(230, 505);
+					position.set(menuJSON.extrasx, menuJSON.extrasy);
 
 				case 'credits':
 					select = () -> {MusicBeatState.switchState(new CreditsState());};
-					position.set(410, 505);
+					position.set(menuJSON.creditsx, menuJSON.creditsy);
 			}
 
 			var obj = new MainMenuOption(option, select, art);

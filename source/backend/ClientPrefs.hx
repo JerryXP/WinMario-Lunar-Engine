@@ -9,6 +9,7 @@ import states.InitState;
 // Add a variable here and it will get automatically saved
 @:structInit class SaveVariables {
 	// VS. WINMARIO SETTINGS
+	// custom states for me only
 	public var pcWidgets:Bool = true;
 	public var pcLight:Bool = false;
 	public var strictLogin:Bool = false;
@@ -20,7 +21,9 @@ import states.InitState;
 	public var showComboNumLune:Bool = true; // Show the Combo Num Sprites
 	public var showRatingLune:Bool = true; // Show the Combo Rating Sprites
 	public var shadedNote:String = 'OFF'; // Color Note
-	public var gridsPause:Bool = true; // This setting was added all thanks to dude who complains about "optimization"
+	// public var gridsPause:Bool = true; 
+	// This setting was added all thanks to dude who complains about "optimization"
+	// 12/30/2026 -> That affects me too but I don't complain. suck to suck.
 	public var debugkeysLunar:Bool = true; // Allow users to press "debug_1" & "debug_2" in MainMenuState & PlayState
 	public var showKeyViewer:Bool = false; // It displays How many Keys are being displayed.
 	public var keyViewerOffset:Array<Int> = [0, 0]; // X, Y offset for key viewer

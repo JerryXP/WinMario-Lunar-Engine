@@ -35,11 +35,11 @@ class LunarSettings extends BaseOptionsMenu
 			['OFF', 'ON', 'ON (legacy)']);
 		addOption(option);
 
-		var option:Option = new Option('Grids on Pause Menu',
-			'(some 1 dude complain about this. ugh...)\nIf unchecked, the grids on Pause Menu will be off.',
-			'gridsPause',
-			BOOL);
-		addOption(option);
+		// var option:Option = new Option('Grids on Pause Menu',
+		// 	'(some 1 dude complain about this. ugh...)\nIf unchecked, the grids on Pause Menu will be off.',
+		// 	'gridsPause',
+		// 	BOOL);
+		// addOption(option);
 
 		var option:Option = new Option('Debug Keys',
 			'If Disabled, you won\'t be able to go to the Chart or Character Editor in PlayState, & it disables pressing 7 
