@@ -218,7 +218,7 @@ class LunarSettings extends BaseOptionsMenu
 
 	function onChangeKeyViewerColor()
 	{
-		// Si estamos en PlayState, actualizar el color del keyViewer
+		// If we are in PlayState, update the keyViewer color.
 		if(PlayState.instance != null && PlayState.instance.keyViewer != null)
 		{
 			PlayState.instance.keyViewer.updateKeyColors();
