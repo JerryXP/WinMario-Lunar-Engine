@@ -57,6 +57,9 @@ import online.substates.OnlineResultsSubstate;
 import online.substates.OnlineResultsSubstate.OnlineStats;
 import online.substates.VictorySubstate;
 #end
+#if MODCHART_ALLOWED
+import modchart.Manager;
+#end
 
 /**
  * This is where all the Gameplay stuff happens and is managed
@@ -350,6 +353,10 @@ class PlayState extends MusicBeatState
 	public var playerStrums:FlxTypedGroup<StrumNote> = new FlxTypedGroup<StrumNote>();
 	public var grpNoteSplashes:FlxTypedGroup<NoteSplash> = new FlxTypedGroup<NoteSplash>();
 	public var grpHoldSplashes:FlxTypedGroup<SustainSplash> = new FlxTypedGroup<SustainSplash>();
+
+	#if MODCHART_ALLOWED
+	public var modchart:Manager;
+	#end
 
 	public var camZooming:Bool = false;
 	public var camZoomingMult:Float = 1;
@@ -1496,6 +1503,16 @@ class PlayState extends MusicBeatState
 			canPause = true;
 			generateStaticArrows(0);
 			generateStaticArrows(1);
+
+			#if MODCHART_ALLOWED
+			if (modchart == null)
+			{
+    			modchart = new Manager();
+    			modchart.cameras = [camHUD];
+    			noteGroup.add(modchart);
+			}
+			#end
+
 			for (i in 0...playerStrums.length)
 			{
 				setOnScripts('defaultPlayerStrumX' + i, playerStrums.members[i].x);
@@ -5211,6 +5228,9 @@ override function destroy()
 	backend.NoteTypesConfig.clearNoteTypesData();
 
 	NoteSplash.configs.clear();
+	#if MODCHART_ALLOWED
+	modchart = null;
+	#end
 	instance = null;
 	super.destroy();
 }

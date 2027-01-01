@@ -1579,6 +1579,35 @@ class FunkinLua {
 		ExtraFunctions.implement(this);
 		CustomSubstate.implement(this);
 		ShaderFunctions.implement(this);
+		#if MODCHART_ALLOWED
+		Lua_helper.add_callback(lua, "addModifier", function(name:String, ?field:Int = -1) {
+			if (modchart.Manager.instance != null) modchart.Manager.instance.addModifier(name, field);
+		});
+		Lua_helper.add_callback(lua, "setPercent", function(name:String, value:Float, ?player:Int = -1, ?field:Int = -1) {
+			if (modchart.Manager.instance != null) modchart.Manager.instance.setPercent(name, value, player, field);
+		});
+		Lua_helper.add_callback(lua, "getPercent", function(name:String, ?player:Int = 0, ?field:Int = 0):Float {
+			return modchart.Manager.instance != null ? modchart.Manager.instance.getPercent(name, player, field) : 0;
+		});
+		Lua_helper.add_callback(lua, "setMod", function(name:String, beat:Float, value:Float, ?player:Int = -1, ?field:Int = -1) {
+			if (modchart.Manager.instance != null) modchart.Manager.instance.set(name, beat, value, player, field);
+		});
+		Lua_helper.add_callback(lua, "easeMod", function(name:String, beat:Float, length:Float, value:Float = 1, ?ease:String = 'linear', ?player:Int = -1, ?field:Int = -1) {
+			if (modchart.Manager.instance != null) modchart.Manager.instance.ease(name, beat, length, value, LuaUtils.getTweenEaseByString(ease), player, field);
+		});
+		Lua_helper.add_callback(lua, "addMod", function(name:String, beat:Float, length:Float, value:Float = 1, ?ease:String = 'linear', ?player:Int = -1, ?field:Int = -1) {
+			if (modchart.Manager.instance != null) modchart.Manager.instance.add(name, beat, length, value, LuaUtils.getTweenEaseByString(ease), player, field);
+		});
+		Lua_helper.add_callback(lua, "setAddMod", function(name:String, beat:Float, value:Float, ?player:Int = -1, ?field:Int = -1) {
+			if (modchart.Manager.instance != null) modchart.Manager.instance.setAdd(name, beat, value, player, field);
+		});
+		Lua_helper.add_callback(lua, "aliasMod", function(name:String, alias:String, ?field:Int = 0) {
+			if (modchart.Manager.instance != null) modchart.Manager.instance.alias(name, alias, field);
+		});
+		Lua_helper.add_callback(lua, "addPlayfield", function() {
+			if (modchart.Manager.instance != null) modchart.Manager.instance.addPlayfield();
+		});
+		#end
 		DeprecatedFunctions.implement(this);
 		EventLoader.implement(this);
 		#if TOUCH_CONTROLS_ALLOWED

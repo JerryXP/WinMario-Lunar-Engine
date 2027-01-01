@@ -1,4 +1,4 @@
-name: Build the game
+name: Build the Engine
 
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
     with:
       os: ubuntu-26.04
       setupScript: sh ./setup/unix.sh
-      CACHE_NAME: LunarEngine.1.5.desktop-cache
+      CACHE_NAME: LunarEngine.1.6.desktop-cache
   
   # If the PlayState on Mobile is Fixed then it will be re-enabled.
   # BuildMobileCache:
@@ -36,7 +36,7 @@ jobs:
       buildArgs: "mac -final -D HXCPP_ARM64"
       exportPath: macos
       cachePath: LunarEngine.build-mac-arm64
-      cacheLibrariesPath: LunarEngine.1.5.desktop-cache
+      cacheLibrariesPath: LunarEngine.1.6.desktop-cache
       artifactName: LunarEngine-mac-arm64
       artifactPath: export/release/macos/bin/*
 
@@ -51,7 +51,7 @@ jobs:
       buildArgs: "mac -final -64 -D HXCPP_M64"
       exportPath: macos
       cachePath: LunarEngine.build-mac-intel
-      cacheLibrariesPath: LunarEngine.1.5.desktop-cache
+      cacheLibrariesPath: LunarEngine.1.6.desktop-cache
       artifactName: LunarEngine-mac-intel
       artifactPath: export/release/macos/bin/*
 
@@ -66,7 +66,7 @@ jobs:
       buildArgs: "windows -final"
       exportPath: windows
       artifactName: LunarEngine-windows
-      cacheLibrariesPath: LunarEngine.1.5.desktop-cache
+      cacheLibrariesPath: LunarEngine.1.6.desktop-cache
       cachePath: LunarEngine.build-windows
       artifactPath: export\release\windows\bin\*
 
@@ -81,7 +81,7 @@ jobs:
       buildArgs: "linux -final"
       exportPath: linux
       artifactName: LunarEngine-linux
-      cacheLibrariesPath: LunarEngine.1.5.desktop-cache
+      cacheLibrariesPath: LunarEngine.1.6.desktop-cache
       cachePath: LunarEngine.build-linux
       artifactPath: export/release/linux/bin/*
 
@@ -95,7 +95,7 @@ jobs:
      #  os: ubuntu-26.04
      #  exportPath: android
      #  buildArgs: "android"
-     #  cacheLibrariesPath: LunarEngine.1.5.mobile-cache
+     #  cacheLibrariesPath: LunarEngine.1.6.mobile-cache
      #  artifactName: LunarEngine-android
      #  cachePath: LunarEngine.build-android
      #  artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
@@ -110,7 +110,7 @@ jobs:
     #   os: macos-26
     #   exportPath: ios/LunarEngine/haxe/build/Release-iphoneos-64/
     #   buildArgs: "ios -nosign -final"
-    #   cacheLibrariesPath: LunarEngine.1.5.mobile-cache
+    #   cacheLibrariesPath: LunarEngine.1.6.mobile-cache
     #   artifactName: LunarEngine-ios
     #   cachePath: LunarEngine.build-ios
     #   artifactPath: "export/release/ios/build/Release-iphoneos/*.ipa"
@@ -127,7 +127,7 @@ jobs:
     #   os: ubuntu-26.04
     #   exportPath: switch
     #   buildArgs: "switch"
-    #   cacheLibrariesPath: LunarEngine.1.5.mobile-cache
+    #   cacheLibrariesPath: LunarEngine.1.6.mobile-cache
     #   artifactName: LunarEngine-switch
     #   cachePath: LunarEngine.build-switch
     #   artifactPath: "export/release/switch/bin/*.nro"

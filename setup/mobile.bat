@@ -15,6 +15,7 @@ haxelib git openfl https://github.com/FunkinCrew/openfl.git c4fa1dcfc384f07bb537
 :: haxelib git lime https://github.com/Psych-Slice/lime-pslice.git c6ed780a33cfc07d3fd2fd7325c1428236bc4b61 --quiet
 haxelib git lime https://github.com/JerryXP/lime-LE.git 87c3b2f1a71c345713d1ae3448ebac5dcf3cdc05 --quiet
 haxelib install hxp 1.3.1 --quiet
+haxelib git funkin-modchart https://github.com/JerryXP/FunkinModchart.git f8a3f6e1fc6d503b118c39b7d68405a43133b071 --quiet --skip-dependencies
 
 haxelib install flixel-ui 2.6.5  --quiet --skip-dependencies
 haxelib install flixel-addons 3.3.2 --quiet --skip-dependencies
