@@ -161,12 +161,6 @@ class Project extends HXProject
 	static final DISCORD_ALLOWED:FeatureFlag = "DISCORD_ALLOWED";
 
 	/**
-	 * `-DMODCHART_ALLOWED`
-	 * Allows users to make custom Modcharts!
-	 */
-	static final MODCHART_ALLOWED:FeatureFlag = "MODCHART_ALLOWED";
-
-	/**
 	 * `-DONLINE_ALLOWED`
 	 * Enabled if you want people play with other people around the world.
 	 */
@@ -408,7 +402,6 @@ class Project extends HXProject
 		HSCRIPT_ALLOWED.apply(isDesktop() || isMobile() || isSwitch());
 		LUA_ALLOWED.apply(isCPP() || isSwitch());
 
-		MODCHART_ALLOWED.apply(true);
 		DISCORD_ALLOWED.apply(isDesktop() && !isHashLink() && !isSwitch() && !isMobile());
 		ONLINE_ALLOWED.apply(isDesktop() && !isHashLink() && !isSwitch() && !isMobile());
 		BASE_GAME_FILES.apply(true);
@@ -675,15 +668,6 @@ class Project extends HXProject
 			setHaxedef("DISCORD_DISABLE_IO_THREAD");
 			if (isLinux() || isSwitch())
 				setHaxedef("NO_PRECOMPILED_HEADERS");
-		}
-
-		if (MODCHART_ALLOWED.isEnabled())
-		{
-			setHaxedef("FM_ENGINE", "PSLICE");
-			setHaxedef("FM_ENGINE_VERSION", "1.0");
-
-			addHaxelib("funkin-modchart");
-			addHaxeMacro("modchart.backend.macros.Macro.includeFiles()");
 		}
 
 		if (isSwitch())
